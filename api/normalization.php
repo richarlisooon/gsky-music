@@ -9,8 +9,14 @@ require_once __DIR__ . '/config.php';
 $db = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 $db->set_charset('utf8mb4');
 
-// Добавляем колонку gain если её нет (один раз, потом операция мгновенная)
-$db->query("ALTER TABLE tracks ADD COLUMN IF NOT EXISTS gain FLOAT NULL DEFAULT NULL");
+// Добавляем колонку gain если её нет (один раз, потом операция мгновенная).
+// NOTE: синтаксис "ADD COLUMN IF NOT EXISTS" есть только в MariaDB —
+// на MySQL 8.x запрос падает с syntax error (на PHP 8+ ещё и исключением),
+// поэтому проверяем наличие колонки вручную.
+$gainCol = $db->query("SHOW COLUMNS FROM tracks LIKE 'gain'");
+if ($gainCol && $gainCol->num_rows === 0) {
+    $db->query("ALTER TABLE tracks ADD COLUMN gain FLOAT NULL DEFAULT NULL");
+}
 
 $method = $_SERVER['REQUEST_METHOD'];
 

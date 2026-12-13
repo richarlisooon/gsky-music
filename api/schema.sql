@@ -364,6 +364,22 @@ CREATE TABLE `suggestion_notifications` (
 -- Структура таблицы `tracks`
 --
 
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `track_tags`
+-- (на хостинге создавалась вручную; используется в get_profile_stats)
+--
+
+CREATE TABLE `track_tags` (
+  `track_id` int NOT NULL,
+  `tag` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  KEY `idx_tt_track` (`track_id`),
+  KEY `idx_tt_tag` (`tag`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
 CREATE TABLE `tracks` (
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `artist` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
