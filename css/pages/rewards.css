@@ -1,0 +1,862 @@
+/* ============================================================
+   НАГРАДЫ — «Церемония на сцене» G-SKY
+   Мир: ночная сцена. Софиты, афиша-постер главной награды,
+   виниловые конверты (пластинка выезжает при наведении),
+   перфорированные билеты сезона/архива, бегущая строка номинаций.
+   Адаптируется к темам сайта через --accent-* / --bg-* / --font-*.
+   Хуки фильтров (rewards.js) сохранены: .rw-card[data-category],
+   .rw-filter[data-filter], [data-year-block], #rewards-filter-status.
+   ============================================================ */
+
+/* 01. Основа и токены */
+#rewards-page {
+  --rw-line: var(--accent-20);
+  --rw-line-soft: var(--accent-10);
+  --rw-surface: var(--bg-card);
+  --rw-solid: var(--bg-overlay);
+  --rw-ink: var(--text-primary);
+  --rw-ink-2: var(--text-secondary);
+  --rw-ink-3: var(--text-muted);
+  --rw-accent: var(--accent-primary);
+  --rw-on-accent: var(--text-on-primary, #000);
+  --rw-display: var(--font-heading, var(--font-primary));
+  --rw-ease: cubic-bezier(.16, 1, .3, 1);
+  --rw-laurel: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M24 50C14 42 12 28 18 16M40 50c10-8 12-22 6-34'/><path d='M18 22l-7-2M16 30l-7 0M18 38l-7 2M46 22l7-2M48 30l7 0M46 38l7 2'/><path d='M32 20l4 8 9 1-6.5 6 1.5 9-8-4.5-8 4.5 1.5-9-6.5-6 9-1Z' fill='black' stroke='none'/></svg>");
+  --rw-ico-track: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 18V5l12-2v13'/><circle cx='6' cy='18' r='3'/><circle cx='18' cy='16' r='3'/></svg>");
+  --rw-ico-album: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='2.5'/></svg>");
+  --rw-ico-artist: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='9' y='2' width='6' height='12' rx='3'/><path d='M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8'/></svg>");
+  --rw-ico-cover: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='3'/><circle cx='9' cy='9' r='2'/><path d='m21 15-5-5-11 11'/></svg>");
+
+  flex-shrink: 0;
+  min-height: 100dvh;
+  padding-bottom: 120px;
+  background: transparent;
+  color: var(--rw-ink);
+  font-family: var(--font-primary);
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--rw-accent);
+}
+
+#rewards-page *,
+#rewards-page *::before,
+#rewards-page *::after {
+  box-sizing: border-box;
+}
+
+#rewards-page [hidden] {
+  display: none !important;
+}
+
+#rewards-page ::selection {
+  background: var(--accent-30);
+  color: var(--rw-ink);
+}
+
+.rewards-wrap {
+  max-width: 1700px;
+  margin: 0 auto;
+  padding: 28px 24px 0;
+}
+
+/* 02. Сцена */
+.rw-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--rw-line);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 90% at 50% 108%, var(--accent-15), transparent 62%),
+    linear-gradient(180deg, var(--rw-line-soft), transparent 58%),
+    var(--rw-surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+.rw-stage-beams {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(102deg, transparent 40%, var(--rw-line-soft) 46%, transparent 55%),
+    linear-gradient(258deg, transparent 40%, var(--rw-line-soft) 46%, transparent 55%);
+  pointer-events: none;
+}
+
+.rw-stage::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 420px;
+  height: 420px;
+  transform: translate(-50%, -50%);
+  background: var(--rw-accent);
+  opacity: .07;
+  -webkit-mask: var(--rw-laurel) center / contain no-repeat;
+  mask: var(--rw-laurel) center / contain no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+.rw-stage-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 48px;
+  align-items: center;
+  padding: 56px 48px 44px;
+}
+
+.rw-title {
+  margin: 0;
+  color: var(--rw-ink);
+  font-family: var(--rw-display);
+  font-size: clamp(48px, 6vw, 84px);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: .95;
+  text-transform: uppercase;
+  animation: rw-title-enter .6s var(--rw-ease) both;
+}
+
+.rw-title span {
+  display: block;
+  color: var(--rw-accent);
+}
+
+.rw-lede {
+  max-width: 52ch;
+  margin: 18px 0 28px;
+  color: var(--rw-ink-2);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.rw-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: var(--rw-accent);
+  color: var(--rw-on-accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-decoration: none;
+  box-shadow: 0 8px 24px var(--accent-20);
+  transition: box-shadow .2s ease, transform .2s var(--rw-ease);
+}
+
+.rw-cta:hover {
+  box-shadow: 0 12px 32px var(--accent-30);
+  transform: translateY(-2px);
+}
+
+/* Билет сезона */
+.rw-ticket {
+  position: relative;
+  padding: 22px 22px 22px 34px;
+  border: 1px solid var(--rw-line);
+  border-radius: 16px;
+  background: var(--rw-solid);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+}
+
+.rw-ticket::before {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 16px;
+  border-left: 2px dashed var(--rw-line);
+  content: "";
+}
+
+.rw-ticket-label {
+  color: var(--rw-ink-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.rw-ticket-year {
+  display: block;
+  margin: 8px 0 16px;
+  color: var(--rw-accent);
+  font-family: var(--rw-display);
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1;
+}
+
+.rw-ticket-stats {
+  margin: 0 0 14px;
+}
+
+.rw-ticket-stats>div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--rw-line-soft);
+}
+
+.rw-ticket-stats dt {
+  color: var(--rw-ink-3);
+  font-size: 12px;
+}
+
+.rw-ticket-stats dd {
+  margin: 0;
+  color: var(--rw-accent);
+  font-family: var(--rw-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.rw-ticket-archive {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--rw-ink-3);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.rw-ticket-archive:hover {
+  color: var(--rw-accent);
+}
+
+/* Бегущая строка номинаций */
+.rw-marquee {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-top: 1px solid var(--rw-line);
+  background: var(--rw-line-soft);
+  padding: 12px 0;
+}
+
+/* Строка-программа: статичная, читается целиком, без автопрокрутки */
+.rw-marquee-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 26px;
+  padding: 0 16px;
+}
+
+.rw-marquee-track span {
+  color: var(--rw-ink-3);
+  font-family: var(--rw-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.rw-marquee-track i {
+  color: var(--rw-accent);
+  font-style: normal;
+}
+
+/* 03. Фильтры */
+.rewards-filter-bar {
+  position: sticky;
+  top: 58px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 10px;
+  border: 1px solid var(--rw-line);
+  border-radius: 14px;
+  background: var(--rw-solid);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+
+.rewards-filters {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rw-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rw-ink-3);
+  font-family: var(--font-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s var(--rw-ease);
+}
+
+.rw-filter::before {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  background: currentColor;
+  opacity: .85;
+  -webkit-mask: var(--rw-ico-track) center / contain no-repeat;
+  mask: var(--rw-ico-track) center / contain no-repeat;
+  content: "";
+}
+
+.rw-filter[data-filter="all"]::before {
+  -webkit-mask-image: var(--rw-laurel);
+  mask-image: var(--rw-laurel);
+}
+
+.rw-filter[data-filter="album"]::before {
+  -webkit-mask-image: var(--rw-ico-album);
+  mask-image: var(--rw-ico-album);
+}
+
+.rw-filter[data-filter="artist"]::before {
+  -webkit-mask-image: var(--rw-ico-artist);
+  mask-image: var(--rw-ico-artist);
+}
+
+.rw-filter[data-filter="cover"]::before {
+  -webkit-mask-image: var(--rw-ico-cover);
+  mask-image: var(--rw-ico-cover);
+}
+
+.rw-filter span {
+  color: currentColor;
+  font-size: 10px;
+  opacity: .6;
+}
+
+.rw-filter:hover {
+  border-color: var(--rw-line);
+  background: var(--rw-line-soft);
+  color: var(--rw-ink);
+}
+
+.rw-filter:active {
+  transform: scale(.97);
+}
+
+.rw-filter.is-active {
+  border-color: transparent;
+  background: var(--rw-accent);
+  color: var(--rw-on-accent);
+}
+
+.rw-filter.is-active span {
+  opacity: .7;
+}
+
+.rewards-filter-status {
+  flex: 0 0 auto;
+  margin: 0 8px 0 0;
+  color: var(--rw-ink-3);
+  font-size: 11px;
+}
+
+/* 04. Сезоны / слэйт */
+.rw-year-block {
+  padding-top: 48px;
+  scroll-margin-top: 138px;
+}
+
+.rw-slate {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 24px;
+  padding: 0 4px 16px;
+  border-bottom: 1px solid var(--rw-line);
+}
+
+.rw-slate-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rw-year-num {
+  margin: 0;
+  color: var(--rw-accent);
+  font-family: var(--rw-display);
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1;
+}
+
+.rw-slate-chip {
+  padding: 5px 12px;
+  border: 1px solid var(--rw-line);
+  border-radius: 999px;
+  color: var(--rw-ink-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.rw-year-summary {
+  margin: 0;
+  color: var(--rw-ink-3);
+  font-size: 11px;
+  letter-spacing: .06em;
+  line-height: 1.65;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+/* 05. Постер главной награды */
+.rw-poster-row {
+  margin-bottom: 18px;
+}
+
+.rw-card--poster {
+  position: relative;
+  display: block;
+  min-height: 440px;
+  overflow: hidden;
+  border: 1px solid var(--rw-line);
+  border-radius: 20px;
+  background: var(--rw-surface);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+  transition: border-color .2s ease, box-shadow .25s ease, transform .25s var(--rw-ease);
+}
+
+.rw-card--poster:hover {
+  border-color: var(--accent-40);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .55);
+  transform: translateY(-4px);
+}
+
+.rw-card--poster .rw-card-cover {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  transition: background-size .6s var(--rw-ease);
+}
+
+.rw-card--poster:hover .rw-card-cover {
+  background-size: 106%;
+}
+
+.rw-card--poster .rw-card-cover::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .18), rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .82));
+  content: "";
+}
+
+.rw-card-place {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px;
+  background: var(--rw-accent);
+  color: var(--rw-on-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+}
+
+.rw-card-place::before {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  background: currentColor;
+  -webkit-mask: var(--rw-laurel) center / contain no-repeat;
+  mask: var(--rw-laurel) center / contain no-repeat;
+  content: "";
+}
+
+.rw-card--poster .rw-card-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 28px 32px;
+}
+
+.rw-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: var(--rw-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.rw-card-topline span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rw-card-topline span:first-child::before {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  background: currentColor;
+  -webkit-mask: var(--rw-ico-track) center / contain no-repeat;
+  mask: var(--rw-ico-track) center / contain no-repeat;
+  content: "";
+}
+
+.rw-card--album .rw-card-topline span:first-child::before {
+  -webkit-mask-image: var(--rw-ico-album);
+  mask-image: var(--rw-ico-album);
+}
+
+.rw-card--artist .rw-card-topline span:first-child::before {
+  -webkit-mask-image: var(--rw-ico-artist);
+  mask-image: var(--rw-ico-artist);
+}
+
+.rw-card--cover .rw-card-topline span:first-child::before {
+  -webkit-mask-image: var(--rw-ico-cover);
+  mask-image: var(--rw-ico-cover);
+}
+
+.rw-card:not(.rw-card--past) .rw-card-topline span:last-child {
+  display: none;
+}
+
+.rw-card-winner {
+  overflow: hidden;
+  margin: 0 0 6px;
+  color: var(--rw-ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rw-card-title {
+  overflow: hidden;
+  margin: 0;
+  color: var(--rw-ink);
+  font-family: var(--rw-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rw-card--poster .rw-card-title {
+  font-size: clamp(32px, 4vw, 56px);
+  white-space: normal;
+}
+
+/* 06. Виниловая полка */
+.rw-shelf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.rw-card--sleeve {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.rw-sleeve-art {
+  position: relative;
+  aspect-ratio: 1;
+  transition: transform .3s var(--rw-ease);
+}
+
+.rw-card--sleeve:hover .rw-sleeve-art {
+  transform: translateY(-4px);
+}
+
+.rw-disc {
+  position: absolute;
+  top: 4%;
+  right: 2%;
+  z-index: 0;
+  width: 92%;
+  height: 92%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at 50% 50%, #101010 0 2px, #1d1d1d 2px 4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+  transform: translateX(0);
+  transition: transform .45s var(--rw-ease);
+}
+
+.rw-disc::after {
+  position: absolute;
+  inset: 33%;
+  border-radius: 50%;
+  background: var(--rw-accent);
+  content: "";
+}
+
+.rw-disc::before {
+  position: absolute;
+  inset: 47%;
+  z-index: 1;
+  border-radius: 50%;
+  background: var(--bg-primary);
+  content: "";
+}
+
+.rw-card--sleeve:hover .rw-disc {
+  transform: translateX(30%);
+}
+
+.rw-card--sleeve .rw-card-cover {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--rw-line);
+  border-radius: 12px;
+  background-color: var(--bg-secondary);
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+
+.rw-card-cover--avatar {
+  background-position: center top;
+}
+
+.rw-card--sleeve .rw-card-body {
+  padding: 14px 4px 0;
+}
+
+.rw-card--sleeve .rw-card-title {
+  font-size: 20px;
+}
+
+/* 07. Архив — билеты */
+.rw-year-block--past {
+  padding-bottom: 48px;
+}
+
+.rw-stubs {
+  display: flex;
+}
+
+.rw-card--stub {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  min-height: 150px;
+  max-width: 560px;
+  overflow: hidden;
+  border: 1px solid var(--rw-line);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle 9px at 150px 0, var(--bg-primary) 98%, transparent),
+    radial-gradient(circle 9px at 150px 100%, var(--bg-primary) 98%, transparent),
+    var(--rw-solid);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  transition: border-color .2s ease, transform .25s var(--rw-ease);
+}
+
+.rw-card--stub:hover {
+  border-color: var(--accent-40);
+  transform: translateY(-3px);
+}
+
+.rw-card--stub::before {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 150px;
+  border-left: 2px dashed var(--rw-line);
+  content: "";
+}
+
+.rw-card--stub .rw-card-cover {
+  min-height: 150px;
+  background-position: center;
+  background-size: cover;
+  filter: saturate(.5);
+  transition: filter .2s ease;
+}
+
+.rw-card--stub:hover .rw-card-cover {
+  filter: saturate(.85);
+}
+
+.rw-card--stub .rw-card-body {
+  align-self: center;
+  padding: 20px 22px;
+}
+
+.rw-card--past .rw-card-topline span:last-child {
+  padding: 3px 9px;
+  border: 1px solid var(--rw-line);
+  border-radius: 999px;
+  color: var(--rw-ink-3);
+  font-size: 9px;
+}
+
+/* 08. Подвал */
+.rewards-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 4px;
+  border-top: 1px solid var(--rw-line);
+  color: var(--rw-ink-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.rewards-footer span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.rewards-footer span:first-child::before {
+  width: 16px;
+  height: 16px;
+  background: var(--rw-accent);
+  -webkit-mask: var(--rw-laurel) center / contain no-repeat;
+  mask: var(--rw-laurel) center / contain no-repeat;
+  content: "";
+}
+
+/* 09. Фокус и анимация */
+#rewards-page a:focus-visible,
+#rewards-page button:focus-visible {
+  outline: 2px solid var(--rw-accent);
+  outline-offset: 3px;
+}
+
+@keyframes rw-title-enter {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 10. Адаптив */
+@media (max-width: 980px) {
+  .rw-stage-inner {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 28px;
+    padding: 40px 32px 32px;
+  }
+
+  .rw-ticket-year { font-size: 48px; }
+  .rewards-filter-status { display: none; }
+  .rw-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  #rewards-page { padding-bottom: 96px; }
+  .rewards-wrap { padding: 16px 12px 0; }
+
+  .rw-stage-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 30px 22px 26px;
+  }
+
+  .rw-title { font-size: clamp(40px, 11vw, 60px); }
+  .rw-lede { margin: 14px 0 22px; font-size: 14px; }
+
+  .rw-ticket {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    column-gap: 20px;
+  }
+
+  .rw-ticket-year { grid-column: 2; grid-row: 1 / 3; margin: 0; font-size: 44px; }
+  .rw-ticket-stats, .rw-ticket-archive { grid-column: 1; }
+
+  .rewards-filter-bar { top: 54px; padding: 8px; }
+  .rewards-filters { width: 100%; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+  .rewards-filters::-webkit-scrollbar { display: none; }
+
+  .rw-year-block { padding-top: 36px; scroll-margin-top: 122px; }
+  .rw-year-num { font-size: 40px; }
+  .rw-card--poster { min-height: 360px; }
+  .rw-card--poster .rw-card-body { padding: 20px 22px; }
+}
+
+@media (max-width: 520px) {
+  .rw-title { font-size: clamp(34px, 10.5vw, 48px); }
+  .rw-cta { width: 100%; justify-content: center; }
+
+  .rw-slate { align-items: start; gap: 14px; }
+  .rw-slate-left { flex-direction: column; align-items: start; gap: 8px; }
+  .rw-year-summary { padding-top: 4px; font-size: 9px; }
+
+  .rw-shelf { grid-template-columns: 1fr; gap: 16px; }
+  .rw-card--sleeve { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .rw-sleeve-art { aspect-ratio: 1; }
+  .rw-card--sleeve .rw-card-body { padding: 0; }
+  .rw-card--sleeve .rw-card-title { font-size: 18px; white-space: normal; }
+  .rw-card--sleeve:hover .rw-disc { transform: translateX(18%); }
+
+  .rw-card--poster { min-height: 320px; }
+  .rw-card--poster .rw-card-title { font-size: 28px; }
+
+  .rw-card--stub { grid-template-columns: 108px minmax(0, 1fr); }
+  .rw-card--stub::before { left: 108px; }
+  .rw-card--stub { background:
+    radial-gradient(circle 9px at 108px 0, var(--bg-primary) 98%, transparent),
+    radial-gradient(circle 9px at 108px 100%, var(--bg-primary) 98%, transparent),
+    var(--rw-solid); }
+
+  .rewards-footer { flex-direction: column; align-items: start; gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #rewards-page *,
+  #rewards-page *::before,
+  #rewards-page *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

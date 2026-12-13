@@ -1,0 +1,1934 @@
+/* ============================================
+   GAYSKY MUSIC — NAVBAR STYLES
+   navbar.css
+============================================ */
+
+/* ============================================
+   GAYSKY MUSIC — NEW NAVBAR
+============================================ */
+header.navbar {
+  position: fixed;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 50px !important;
+  padding: 0 15px;
+  box-sizing: border-box;
+  background: var(--bg-secondary);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5), 0 1px 0 var(--accent-30);
+  gap: 0;
+}
+
+/* ---- Логотип ---- */
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  flex-shrink: 0;
+  margin-right: 32px;
+  padding: 4px 0;
+}
+
+.navbar-logo-img {
+  width: 46px;
+  height: 46px;
+  background-image: url("../../../images/logo.png");
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: var(--logo-filter);
+  transition: filter 0.4s ease, transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.navbar-logo-text {
+  font-family: var(--font-primary);
+  font-size: 22px;
+  color: #fff;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.navbar-logo-accent {
+  color: var(--accent-primary);
+  margin-left: 5px;
+}
+
+.navbar-logo:hover .navbar-logo-img {
+  transform: rotate(-5deg) scale(1.08);
+}
+
+/* ---- Навигационные ссылки ---- */
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-primary);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+  border-radius: 20px;
+  transition: color 0.25s ease, background 0.25s ease;
+  overflow: hidden;
+}
+
+.nav-link svg {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.nav-link span {
+  position: relative;
+  z-index: 1;
+}
+
+.nav-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent-15);
+  border-radius: 20px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.nav-link:hover {
+  color: #fff;
+}
+
+.nav-link:hover::before {
+  opacity: 1;
+}
+
+.nav-link.active {
+  color: var(--text-on-primary);
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  box-shadow: 0 2px 14px var(--accent-glow);
+}
+
+.nav-link.active::before {
+  display: none;
+}
+
+/* ---- Правая часть ---- */
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* ---- Ряд действий: грид / поиск / колокол / профиль ---- */
+.navbar-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.navbar-actions-cell {
+  position: relative;
+}
+
+.navbar-actions-cell-profile {
+  margin-left: 4px;
+}
+
+/* ---- Поиск ---- */
+.navbar-search {
+  position: static;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-search-toggle {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.65);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+.navbar-search-toggle:hover {
+  color: #fff;
+  background: var(--accent-15);
+}
+
+.navbar-search-toggle.active {
+  color: var(--text-on-primary);
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  box-shadow: 0 2px 14px var(--accent-glow);
+}
+
+/* Панель поиска — выпадает ПОД навбаром, ссылки слева остаются видны */
+.navbar-search-box {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(460px, calc(100vw - 32px));
+  background: rgba(8, 8, 18, 0.97);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 28px var(--accent-glow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  overflow: hidden;
+  z-index: 200;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.25s, border-color 0.2s;
+}
+
+.navbar-search-box.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: all;
+  transition-delay: 0s;
+}
+
+.navbar-search-box.open:focus-within {
+  border-color: var(--accent-primary);
+}
+
+.navbar-search-inner {
+  display: flex;
+  align-items: center;
+  padding: 0 14px 0 16px;
+  gap: 10px;
+}
+
+.navbar-search-inner form {
+  flex: 1;
+  min-width: 0;
+}
+
+.navbar-search-icon-sm {
+  color: rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+
+.navbar-search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  color: #fff;
+  font-family: var(--font-primary);
+  width: 100%;
+  font-size: 13px;
+  letter-spacing: 1px;
+  outline: none;
+  padding: 15px 0;
+  min-width: 0;
+  user-select: none;
+}
+
+.navbar-search-input {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  pointer-events: auto;
+}
+
+.navbar-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.navbar-search-kbd {
+  font-family: var(--font-primary);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  padding: 2px 5px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.navbar-search-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+  transition: color 0.2s, background 0.2s;
+  flex-shrink: 0;
+}
+
+.navbar-search-close:hover {
+  color: var(--accent-primary);
+  background: var(--accent-10);
+}
+
+/* ---- Дропдаун результатов ---- */
+.navbar-search-dropdown {
+  position: static;
+  overflow: hidden;
+  overflow-y: auto;
+  max-height: min(420px, calc(100vh - 120px));
+  display: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-30) transparent;
+  /* Изоляция от глобальных стилей */
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 6px 6px 0 !important;
+  scroll-padding: 6px 0 56px;
+  font-family: var(--font-primary);
+  font-size: 13px;
+  color: #fff;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.navbar-search-dropdown::-webkit-scrollbar {
+  width: 4px;
+}
+
+.navbar-search-dropdown::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 4px;
+  margin: 6px 0;
+}
+
+.navbar-search-dropdown::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--gradient-start), var(--gradient-end));
+  border-radius: 4px;
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+
+.navbar-search-dropdown::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+  box-shadow: 0 0 10px var(--accent-glow-strong);
+}
+
+.navbar-search-dropdown.has-results {
+  display: block;
+}
+
+/* ---- Жёсткий reset глобальных стилей внутри дропдауна ---- */
+.navbar-search-dropdown,
+.navbar-search-dropdown * {
+  box-sizing: border-box !important;
+  /* Сброс глобального .container */
+  background-image: none;
+}
+
+.navbar-search-dropdown div,
+.navbar-search-dropdown span,
+.navbar-search-dropdown button {
+  margin: 0;
+  padding: 0;
+  width: auto;
+  height: auto;
+  font-size: inherit;
+  line-height: normal;
+  background-image: none;
+}
+
+/* Дальше селекторы с префиксом .navbar-search-dropdown (специфичность 0,2,0),
+   чтобы перебить reset выше без россыпи !important. */
+
+/* ---- Заголовки секций ---- */
+.navbar-search-dropdown .nsd-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 6px;
+  font-family: var(--font-primary);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.navbar-search-dropdown .nsd-section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.09), transparent);
+}
+
+.navbar-search-dropdown .nsd-section-count {
+  order: 1;
+  color: var(--accent-primary);
+  opacity: 0.85;
+  letter-spacing: 0;
+}
+
+.navbar-search-dropdown .nsd-section-label::after {
+  order: 2;
+}
+
+/* ---- Строка результата ---- */
+.navbar-search-dropdown .nsd-item {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+  animation: nsdIn 0.22s ease both;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+
+.navbar-search-dropdown .nsd-item:last-child {
+  margin-bottom: 6px;
+}
+
+.navbar-search-dropdown .nsd-item:hover {
+  background: var(--accent-10);
+}
+
+.navbar-search-dropdown .nsd-item.focused {
+  background: var(--accent-15);
+  box-shadow: inset 0 0 0 1px var(--accent-30);
+}
+
+/* ---- Обложка + Play поверх неё ---- */
+.navbar-search-dropdown .nsd-cover {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 9px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.navbar-search-dropdown .nsd-cover-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.navbar-search-dropdown .nsd-item:hover .nsd-cover-play,
+.navbar-search-dropdown .nsd-item.focused .nsd-cover-play {
+  opacity: 1;
+}
+
+/* ---- Текст ---- */
+.navbar-search-dropdown .nsd-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.navbar-search-dropdown .nsd-title {
+  display: block;
+  font-family: var(--font-primary);
+  font-size: 13px;
+  line-height: 1.3;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.navbar-search-dropdown .nsd-title .hl,
+.navbar-search-dropdown .nsd-sub .hl {
+  color: var(--accent-primary);
+}
+
+.navbar-search-dropdown .nsd-sub {
+  display: block;
+  font-family: var(--font-primary);
+  font-size: 11px;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Подсказка Enter справа (на hover / при выборе стрелками) ---- */
+.navbar-search-dropdown .nsd-enter {
+  flex-shrink: 0;
+  font-family: var(--font-primary);
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 7px;
+  color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.navbar-search-dropdown .nsd-item:hover .nsd-enter,
+.navbar-search-dropdown .nsd-item.focused .nsd-enter {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ---- Пустой результат / загрузка ---- */
+.navbar-search-dropdown .nsd-empty {
+  padding: 30px 16px 32px;
+  text-align: center;
+  font-family: var(--font-primary);
+}
+
+.navbar-search-dropdown .nsd-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  color: var(--accent-primary);
+  background: var(--accent-10);
+  box-shadow: inset 0 0 0 1px var(--accent-20);
+}
+
+.navbar-search-dropdown .nsd-empty-title {
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 6px;
+}
+
+.navbar-search-dropdown .nsd-empty-sub {
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.navbar-search-dropdown .nsd-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 22px;
+  color: rgba(255, 255, 255, 0.4);
+  font-family: var(--font-primary);
+  font-size: 11px;
+}
+
+.navbar-search-dropdown .nsd-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent-20);
+  border-top-color: var(--accent-primary);
+  border-radius: 50%;
+  animation: nsdSpin 0.7s linear infinite;
+}
+
+@keyframes nsdSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nsdIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-search-dropdown .nsd-item {
+    animation: none;
+  }
+}
+
+/* ---- «Показать все» — закреплённая нижняя полоса ---- */
+.navbar-search-dropdown .nsd-show-all {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -6px;
+  padding: 13px 18px;
+  background: rgba(14, 14, 28, 0.98);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  color: var(--accent-primary);
+  font-family: var(--font-primary);
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.navbar-search-dropdown .nsd-show-all:hover {
+  background: var(--accent-10);
+}
+
+.navbar-search-dropdown .nsd-show-all-arrow {
+  transition: transform 0.15s ease;
+}
+
+.navbar-search-dropdown .nsd-show-all:hover .nsd-show-all-arrow {
+  transform: translateX(4px);
+}
+
+/* Секретная панель по слову "Секрет" — повышаем специфичность через
+   .navbar-search-dropdown, т.к. в блоке выше div/span/button жёстко
+   обнуляются (margin/padding/background-image). */
+.navbar-search-dropdown .nsd-secret-panel {
+  padding: 26px 16px 20px !important;
+  text-align: center;
+}
+
+.navbar-search-dropdown .nsd-secret-icon {
+  font-size: 30px;
+  margin-bottom: 8px !important;
+  animation: nsdSecretSpin 3.5s linear infinite;
+  display: inline-block;
+}
+
+@keyframes nsdSecretSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.navbar-search-dropdown .nsd-secret-title {
+  font-family: var(--font-primary);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 4px !important;
+}
+
+.navbar-search-dropdown .nsd-secret-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 14px !important;
+}
+
+.navbar-search-dropdown .nsd-secret-btn {
+  font-family: var(--font-primary);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  padding: 10px 20px !important;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #a855f7, #581c87) !important;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+.navbar-search-dropdown .nsd-secret-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.7);
+}
+
+.navbar-search-dropdown .nsd-secret-btn:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.navbar-search-dropdown .nsd-secret-btn.claimed {
+  background: linear-gradient(135deg, #22c55e, #15803d) !important;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+}
+
+/* ---- Оверлей полных результатов поиска (#search-results-overlay) ----
+   Стили для js/search.js. z-index выше навбара (1000): перекрывает весь экран. */
+.search-results-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  z-index: 2005;
+  display: none;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+}
+
+.search-results-container {
+  background: rgba(0, 0, 0, 0.95);
+  border: 2px solid var(--accent-glow);
+  border-radius: 15px;
+  padding: 25px;
+  max-width: 800px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 0 30px var(--accent-30);
+  margin-top: 20px;
+  z-index: 2005;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-primary) rgba(0, 0, 0, 0.4);
+}
+
+.search-results-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.search-results-container::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 10px;
+  margin: 5px 0;
+}
+
+.search-results-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.search-results-container::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-glow);
+  cursor: pointer;
+}
+
+.search-results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid var(--accent-30);
+}
+
+.search-results-title {
+  font-size: 24px;
+  color: var(--accent-primary);
+  font-family: var(--font-primary);
+  margin: 0;
+}
+
+.close-search-results {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.close-search-results:hover {
+  color: var(--accent-primary);
+}
+
+.search-results-stats {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin-bottom: 20px;
+  text-align: center;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  font-family: var(--font-primary);
+}
+
+.search-tracks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.search-track-result {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  background: var(--accent-10);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  gap: 15px;
+}
+
+.search-track-result:hover {
+  background: var(--accent-25);
+  border-color: var(--accent-glow);
+  transform: translateX(5px);
+}
+
+.search-track-cover {
+  width: 60px;
+  height: 60px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.search-track-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-track-main-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-primary);
+}
+
+.search-track-main-artist {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-primary);
+}
+
+.search-track-album {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-primary);
+}
+
+.search-track-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-family: var(--font-primary);
+}
+
+.search-track-play {
+  background: var(--accent-30);
+  border: 1px solid var(--accent-glow);
+  color: white;
+  padding: 8px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: var(--font-primary);
+  font-size: 12px;
+  transition: all 0.3s ease;
+}
+
+.search-track-play:hover {
+  background: var(--accent-glow);
+  transform: scale(1.05);
+}
+
+.search-track-number {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.search-match-type {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.match-badge {
+  background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+  color: var(--btn-text-color);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: bold;
+  font-family: var(--font-primary);
+}
+
+.match-badge.artist {
+  background: linear-gradient(45deg, #ff6b6b, #ffa500);
+}
+
+/* ---- Auth кнопки ---- */
+.nav-btn {
+  font-family: var(--font-primary);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+  padding: 8px 18px;
+  border-radius: 20px;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nav-btn-ghost {
+  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--border-color);
+  background: transparent;
+}
+
+.nav-btn-ghost:hover {
+  color: #fff;
+  border-color: var(--accent-primary);
+  background: var(--accent-10);
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+.nav-btn-glow {
+  color: var(--text-on-primary);
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  border: none;
+  font-weight: 700;
+  box-shadow: 0 0 18px var(--accent-glow);
+}
+
+.nav-btn-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 24px var(--accent-glow-strong);
+  filter: brightness(1.15);
+}
+
+.nav-btn-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent-primary);
+  border: 1px solid var(--border-color);
+  background: var(--accent-10);
+  font-size: 12px !important;
+}
+
+.nav-btn-profile:hover {
+  background: var(--accent-20);
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+/* ---- Нижняя бегущая черта ---- */
+.navbar-bottom-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.navbar-bottom-line-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+  opacity: 0.35;
+}
+
+@keyframes navbarScan {
+  0% {
+    transform: translateX(-60px);
+  }
+
+  100% {
+    transform: translateX(100vw);
+  }
+}
+
+/* ---- Кнопка чата — круглая иконка в правой части навбара ---- */
+.nav-chat-btn {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: rgba(255, 255, 255, 0.65);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+.nav-chat-btn:hover {
+  color: #fff;
+  background: var(--accent-15);
+}
+
+.nav-chat-btn.active {
+  color: var(--text-on-primary);
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  box-shadow: 0 2px 14px var(--accent-glow);
+}
+
+/* ---- Мобайл: скрываем navbar (там мобайл-меню) ---- */
+
+/* ---- Профиль дропдаун ---- */
+.navbar-profile-wrap {
+  position: relative;
+}
+
+.navbar-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 3px;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-primary);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  background: transparent;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  white-space: nowrap;
+}
+
+.navbar-profile-btn:hover {
+  color: #fff;
+  background: var(--accent-15);
+}
+
+.navbar-profile-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-30);
+}
+
+.navbar-profile-btn.open,
+.navbar-profile-btn.on-page {
+  color: var(--text-on-primary);
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  box-shadow: 0 2px 14px var(--accent-glow);
+}
+
+.navbar-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  color: var(--text-on-primary);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.navbar-profile-btn.open .navbar-profile-avatar,
+.navbar-profile-btn.on-page .navbar-profile-avatar {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.navbar-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.navbar-profile-btn #navbar-profile-name {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+
+.navbar-profile-caret {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.navbar-profile-btn.open .navbar-profile-caret {
+  transform: rotate(180deg);
+}
+
+.navbar-profile-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 220px;
+  background: rgba(10, 10, 22, 0.98);
+  border: 1px solid var(--accent-30);
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px var(--accent-10);
+  backdrop-filter: blur(24px);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 200;
+  transform-origin: top right;
+}
+
+.navbar-profile-panel::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 20px;
+  width: 11px;
+  height: 11px;
+  background: rgba(10, 10, 22, 0.98);
+  border-left: 1px solid var(--accent-30);
+  border-top: 1px solid var(--accent-30);
+  transform: rotate(45deg);
+  border-radius: 2px 0 0 0;
+}
+
+.navbar-profile-panel.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: all;
+}
+
+.npp-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 10px;
+}
+
+.npp-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-primary);
+  font-size: 15px;
+  color: var(--text-on-primary);
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.npp-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.npp-name {
+  font-family: var(--font-primary);
+  font-size: 13px;
+  color: #fff;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.npp-coins {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-primary);
+  font-size: 11px;
+  color: #f0a500;
+  margin-top: 3px;
+}
+
+.npp-coins-claim {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(240, 165, 0, 0.2);
+  border: 1px solid rgba(240, 165, 0, 0.4);
+  color: #f0a500;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0;
+  margin-left: 2px;
+}
+
+.npp-coins-claim:hover {
+  background: rgba(240, 165, 0, 0.4);
+  box-shadow: 0 0 8px rgba(240, 165, 0, 0.4);
+}
+
+.npp-coins.npp-diamonds {
+  color: #7fdcff;
+}
+
+.npp-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-20), transparent);
+  margin: 4px 0;
+}
+
+.npp-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--font-primary);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: color 0.2s, background 0.2s;
+  cursor: pointer;
+}
+
+.npp-item:hover {
+  color: #fff;
+  background: var(--accent-10);
+}
+
+.npp-item.active {
+  color: var(--text-on-primary);
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  box-shadow: 0 2px 14px var(--accent-glow);
+}
+
+.npp-item.active svg {
+  opacity: 1;
+}
+
+.npp-item svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.npp-item-danger {
+  color: rgba(255, 80, 80, 0.65);
+}
+
+.npp-item-danger:hover {
+  color: #ff5050;
+  background: rgba(255, 80, 80, 0.08);
+}
+
+@media (max-width: 768px) {
+  header.navbar {
+    display: none;
+  }
+}
+
+/* ============================================
+   МОДАЛКИ ПОВЕРХ NAVBAR
+   album-detail-page, user-profile-page
+   должны быть выше navbar (z-index: 1000)
+============================================ */
+
+/* user-profile и album-detail открываются над навбаром.
+   БЕЗ !important — иначе оно перебивает динамический z-index,
+   который JS выставляет при каждом открытии (adpStackCounter в
+   navigation.js), и обе модалки всегда получают одно и то же
+   значение 1100, а порядок между ними решается DOM-порядком
+   (album-detail-page всегда выше, т.к. идёт позже в HTML) —
+   именно так профиль всегда оказывался под альбомом, независимо
+   от того, что реально открывалось последним.
+   1100 всё равно достаточно, чтобы быть выше navbar (z-index:1000)
+   на случай если JS ещё не отработал (промежуточное состояние). */
+.adp-modal {
+  z-index: 1100;
+}
+
+/* ── Уведомления (feat invites) ── */
+.navbar-notif {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-notif-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.25s, background 0.25s, box-shadow 0.25s;
+  position: relative;
+}
+
+.navbar-notif-btn:hover {
+  color: #fff;
+  background: var(--accent-15);
+}
+
+.navbar-notif-btn.active {
+  color: var(--text-on-primary);
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  box-shadow: 0 2px 14px var(--accent-glow);
+}
+
+.navbar-notif-btn.has-notif {
+  color: var(--accent-primary, #00ff9d);
+}
+
+/* Обёртка колокольчика */
+.notif-bell-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbar-notif-btn.has-notif .notif-bell-icon {
+  animation: bell-shake 2.5s ease infinite;
+}
+
+@keyframes bell-shake {
+
+  0%,
+  80%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  85% {
+    transform: rotate(-12deg);
+  }
+
+  90% {
+    transform: rotate(10deg);
+  }
+
+  95% {
+    transform: rotate(-6deg);
+  }
+
+  98% {
+    transform: rotate(4deg);
+  }
+}
+
+/* Пульс-кольцо при наличии уведомлений */
+.notif-bell-ring {
+  display: none;
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-primary, #00ff9d);
+  animation: bell-ring-pulse 2.5s ease infinite;
+  pointer-events: none;
+}
+
+.navbar-notif-btn.has-notif .notif-bell-ring {
+  display: block;
+}
+
+@keyframes bell-ring-pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  70% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.navbar-notif-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  background: #ff4757;
+  color: white;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  pointer-events: none;
+}
+
+/* ── ПАНЕЛЬ УВЕДОМЛЕНИЙ ─────────────────────────────────── */
+.notif-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -8px;
+  width: 340px;
+  background: var(--bg-secondary, #141428);
+  border: 1px solid var(--accent-30, rgba(0, 255, 157, 0.25));
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  z-index: 1000;
+  overflow: hidden;
+  backdrop-filter: blur(20px);
+  animation: notif-panel-in 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+  transform-origin: top right;
+}
+
+@keyframes notif-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Стрелка-хвостик */
+.notif-panel::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 18px;
+  width: 12px;
+  height: 12px;
+  background: var(--bg-secondary, #141428);
+  border-left: 1px solid var(--accent-30, rgba(0, 255, 157, 0.25));
+  border-top: 1px solid var(--accent-30, rgba(0, 255, 157, 0.25));
+  transform: rotate(45deg);
+  border-radius: 2px 0 0 0;
+}
+
+.notif-panel-header {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px 0;
+  gap: 8px;
+}
+
+.notif-tabs-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.notif-tabs {
+  display: flex;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.notif-tab {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  font-size: 11px;
+  font-family: var(--font-primary);
+  letter-spacing: 0.5px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex: 1;
+  justify-content: center;
+}
+
+.notif-tab:hover {
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.notif-tab.active {
+  background: var(--accent-primary, #00ff9d);
+  color: var(--text-on-primary);
+  font-weight: 700;
+}
+
+.notif-tab.active .notif-tab-badge {
+  background: rgba(0, 0, 0, 0.25);
+  color: #000;
+}
+
+.notif-tab-badge {
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-close-btn {
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  line-height: 1;
+}
+
+.notif-close-btn:hover {
+  background: rgba(255, 71, 87, 0.15);
+  border-color: rgba(255, 71, 87, 0.3);
+  color: #ff4757;
+}
+
+/* Разделитель под хедером */
+.notif-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-20, rgba(0, 255, 157, 0.15)), transparent);
+  margin: 12px 0 0;
+}
+
+.notif-list {
+  max-height: 440px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-primary) transparent;
+}
+
+.notif-list::-webkit-scrollbar {
+  width: 3px;
+}
+
+.notif-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.notif-list::-webkit-scrollbar-thumb {
+  background: var(--accent-primary);
+  border-radius: 3px;
+}
+
+.notif-empty {
+  padding: 32px 24px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 13px;
+  font-family: var(--font-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-empty::before {
+  content: "🔔";
+  font-size: 28px;
+  opacity: 0.4;
+  display: block;
+}
+
+.notif-loading {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.notif-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background 0.15s;
+  position: relative;
+  font-family: var(--font-primary);
+}
+
+.notif-item:last-child {
+  border-bottom: none;
+}
+
+.notif-item:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.notif-item:hover::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent-primary);
+  border-radius: 0 2px 2px 0;
+}
+
+.notif-cover {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-text {
+  font-size: 13px;
+  margin-bottom: 3px;
+  line-height: 1.4;
+  color: var(--accent-primary)
+}
+
+.notif-track {
+  font-size: 11px;
+  color: white;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 8px;
+}
+
+/* Achievement notifications: never truncate the received date/time */
+.notif-item-achievement .notif-track {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.notif-item-achievement .notif-ach-time {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 11px;
+  opacity: 0.7;
+  color: white;
+}
+
+.notif-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.notif-btn {
+  padding: 5px 14px;
+  border-radius: 12px;
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-primary);
+  transition: all 0.2s;
+  flex: 1;
+  min-width: 72px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.notif-accept {
+  background: var(--accent-primary, #00ff9d);
+  color: var(--text-on-primary);
+}
+
+.notif-decline {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.notif-accept:hover {
+  filter: brightness(1.1);
+}
+
+.notif-decline:hover {
+  background: rgba(255, 71, 87, 0.2);
+  color: #ff4757;
+}
+
+/* ── MESSAGE NOTIFICATIONS ── */
+.notif-item-msg {
+  cursor: pointer;
+}
+
+.notif-msg-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-10, rgba(0, 255, 157, 0.1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent-primary, #00ff9d);
+  overflow: hidden;
+}
+
+.notif-msg-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notif-msg-avatar.group {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.notif-unread-count {
+  flex-shrink: 0;
+  align-self: center;
+  background: var(--accent-primary, #00ff9d);
+  color: var(--text-on-primary);
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Achievement notification items ────────────────────────── */
+.notif-item-achievement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.notif-item-achievement:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.notif-ach-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.notif-ach-rarity {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.notif-ach-rarity--bronze {
+  background: rgba(205, 127, 50, 0.2);
+  color: #cd7f32;
+}
+
+.notif-ach-rarity--silver {
+  background: rgba(192, 192, 192, 0.2);
+  color: #c0c0c0;
+}
+
+.notif-ach-rarity--gold {
+  background: rgba(255, 215, 0, 0.2);
+  color: #ffd700;
+}
+
+.notif-ach-rarity--legendary {
+  background: rgba(155, 89, 182, 0.25);
+  color: #c39bd3;
+}
+
+.notif-ach-dismiss {
+  flex-shrink: 0;
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s, background 0.15s;
+}
+
+.notif-ach-dismiss:hover {
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.notif-read-all-btn {
+  width: calc(100% - 28px);
+  margin: 6px 14px 4px;
+  padding: 6px 0;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  display: block;
+}
+
+.notif-read-all-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ========== МОБИЛЬНАЯ ВЕРСТКА (из media.css) ========== */
+@media (max-width: 768px) {
+
+  /* Мобильное меню */
+  .mobile-menu {
+    animation: fadeIn 0.3s ease;
+  }
+
+  .burger-menu:hover {
+    background: var(--accent-20) !important;
+    transform: scale(1.1);
+  }
+
+  /* Нижнее меню */
+  .mobile-bottom-menu {
+    box-shadow: none;
+    border-top: none;
+  }
+
+  .bottom-bar-item:active,
+  #bottom-bar-more:active {
+    background: var(--accent-10) !important;
+  }
+
+  .mobile-bottom-sheet .bottom-sheet-item:active {
+    transform: scale(0.92);
+  }
+
+  /* Панель уведомлений */
+  .notif-panel {
+    position: fixed !important;
+    bottom: 68px !important;
+    left: 8px !important;
+    right: 8px !important;
+    top: auto !important;
+    width: auto !important;
+    max-height: calc(100dvh - 130px) !important;
+    overflow-y: auto !important;
+    border-radius: 20px !important;
+    transform-origin: bottom center !important;
+    z-index: 1100 !important;
+  }
+
+  .notif-panel::before {
+    display: none !important;
+  }
+
+  @keyframes notif-panel-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95) translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+}

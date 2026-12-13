@@ -1,0 +1,978 @@
+/* ============================================================
+   СТРАНИЦА ПОЛЬЗОВАТЕЛЕЙ
+   Список пользователей, топ-5, карточки, чужой профиль (up-*)
+   ============================================================ */
+
+@media (max-width: 620px) {
+  #user-profile-page .up-tabs {
+    grid-row: 1;
+    grid-column: 1;
+    scrollbar-width: none;
+  }
+
+  #user-profile-page .up-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  #user-profile-page .up-tab-panel {
+    grid-row: 2;
+    grid-column: 1;
+  }
+}
+
+/* ========== СКРЫТИЕ ВСЕХ СТРАНИЦ ========== */
+#main-page,
+#albums-page,
+#album-detail-page,
+#rating-page,
+#rewards-page,
+#rate-page,
+#login-page,
+#register-page,
+#profile-page,
+#users-page,
+#user-profile-page,
+#videos-page {
+  display: none;
+}
+
+/* ========== ОТСТУП СНИЗУ ДЛЯ СТРАНИЦ БЕЗ СВОЕГО PADDING ========== */
+/* Чтобы контент не уходил под фиксированный плеер (82px) */
+#users-page,
+#videos-page,
+#rewards-page,
+#login-page,
+#register-page {
+  padding-bottom: 120px;
+}
+
+@media (min-width: 769px) {
+
+  #videos-page,
+  #rewards-page {
+    padding-bottom: 120px;
+  }
+}
+
+/* ========== ОБЩЕЕ СТРАНИЦЫ ПОЛЬЗОВАТЕЛЕЙ ========== */
+#users-page {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#users-page .search-info {
+  margin-top: 15px;
+}
+
+.users-search-container {
+  margin: 0 auto;
+}
+
+/* ========== ТОП-5 АРТИСТОВ (всегда сверху, не зависит от поиска) ========== */
+.users-top5-section {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 26px 20px 30px;
+  margin-bottom: 10px;
+  margin-top: 20px;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at top, var(--accent-10) 0%, transparent 60%),
+    var(--bg-secondary);
+  border: 1px solid var(--accent-20);
+  position: relative;
+  overflow: hidden;
+}
+
+.users-top5-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  color: var(--accent-primary);
+  font-family: var(--font-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.users-top5-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.users-top5-card {
+  position: relative;
+}
+
+/* Лёгкое золотое сияние у 1-го места, чтобы выделялся как лидер витрины */
+.users-top5-card--1 {
+  border-color: rgba(212, 160, 23, 0.55) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), 0 0 22px rgba(212, 160, 23, 0.18) !important;
+}
+
+.users-top5-card--1:hover {
+  box-shadow: 0 15px 35px rgba(212, 160, 23, 0.28) !important;
+}
+
+.users-top5-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-primary);
+  font-weight: 800;
+  font-size: 13px;
+  border: 2px solid var(--bg-secondary);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  background: var(--bg-secondary);
+  color: var(--accent-primary);
+  z-index: 2;
+}
+
+.users-top5-badge--1 {
+  background: linear-gradient(145deg, #ffe37a, #d4a017);
+  color: #4a3200;
+  box-shadow: 0 4px 14px rgba(212, 160, 23, 0.5);
+}
+
+.users-top5-badge--2 {
+  background: linear-gradient(145deg, #eef2f5, #b9c2c9);
+  color: #33383c;
+}
+
+.users-top5-badge--3 {
+  background: linear-gradient(145deg, #e3ad7c, #9c5e2e);
+  color: #3a2110;
+}
+
+.users-top5-empty {
+  width: 100%;
+  text-align: center;
+  color: var(--accent-primary);
+  opacity: 0.4;
+  font-size: 13px;
+  padding: 10px 0;
+}
+
+/* Карточки топ-5 — общий hover для chart-item */
+#top5-users-container .chart-item {
+  margin-right: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+  border: 1px solid transparent;
+  padding: 8px 12px;
+}
+
+#top5-users-container .chart-item:hover {
+  background: var(--accent-10);
+  border-color: var(--accent-30);
+  transform: translateX(5px);
+}
+
+/* ========== СПИСОК ПОЛЬЗОВАТЕЛЕЙ ========== */
+.users-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* --- Кнопка «Загрузить ещё» --- */
+.users-load-more-btn {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-basis: 100%;
+  white-space: nowrap;
+  margin: 14px 40% 0;
+  padding: 13px 30px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  border: none;
+  border-radius: 16px;
+  color: var(--btn-text-color, #000);
+  font-family: var(--font-primary);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 6px 20px var(--accent-30);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.users-load-more-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px var(--accent-40, var(--accent-30));
+  filter: brightness(1.08);
+}
+
+.users-load-more-btn:active {
+  transform: translateY(0);
+}
+
+.users-load-more-icon {
+  animation: users-load-more-bounce 1.6s ease-in-out infinite;
+}
+
+@keyframes users-load-more-bounce {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.users-load-more-count {
+  opacity: 0.75;
+  font-weight: 600;
+}
+
+.users-load-more-btn--loading {
+  cursor: default;
+  filter: none;
+  transform: none;
+}
+
+.users-load-more-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.25);
+  border-top-color: var(--btn-text-color, #000);
+  animation: users-load-more-spin 0.7s linear infinite;
+}
+
+@keyframes users-load-more-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Карточка пользователя --- */
+.user-card {
+  position: relative;
+  width: 190px;
+  background: var(--bg-secondary);
+  border-radius: 20px;
+  padding: 20px 15px;
+  text-align: center;
+  border: 1px solid var(--accent-20);
+  transition: all 0.3s ease;
+  font-family: var(--font-primary);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.user-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent-glow);
+  box-shadow: 0 15px 35px var(--accent-20);
+}
+
+.user-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  background-size: cover;
+  background-position: center;
+  border: 2px solid var(--accent-30);
+  box-shadow: 0 0 15px var(--accent-20);
+  transition: all 0.3s ease;
+}
+
+.user-card:hover .user-avatar {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.user-username {
+  font-size: 16px;
+  font-family: var(--font-primary);
+  margin-bottom: 8px;
+  color: white;
+  word-break: break-word;
+}
+
+.user-rating {
+  font-size: 13px;
+  margin-bottom: 4px;
+  font-family: var(--font-primary);
+  color: white;
+}
+
+.user-rating-value {
+  font-weight: bold;
+  font-family: var(--font-primary);
+  color: var(--accent-primary);
+  font-size: 12px
+}
+
+.user-songs-count {
+  font-size: 12px;
+  color: white;
+  font-family: var(--font-primary);
+}
+
+.user-reg-date {
+  font-size: 11px;
+  color: var(--accent-primary);
+  margin-top: 6px;
+  opacity: 0.7;
+}
+
+/* Своя карточка */
+.user-card--me {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 16px var(--accent-glow);
+  position: relative;
+}
+
+.user-card--me:hover {
+  box-shadow: 0 0 28px var(--accent-glow);
+}
+
+.user-card-me-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--accent-primary);
+  color: var(--btn-text-color, #000);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+}
+
+/* ======================================================
+   USER-PROFILE — МОДАЛКА КАК ДЕТАЛИ АЛЬБОМА
+====================================================== */
+
+#user-profile-page.adp-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-family: var(--font-primary);
+  color: white;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  background: var(--bg-primary, #0a0a0f);
+}
+
+#user-profile-page.adp-modal.adp-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Отменяем двойную анимацию появления на аватарке */
+#user-profile-page .adp-cover {
+  animation: none;
+  box-shadow: none;
+}
+
+/* Аватар — квадратная обложка */
+.up-avatar-cover {
+  border-radius: 20px !important;
+}
+
+/* Тело профиля */
+.up-profile-body {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  align-items: start;
+  gap: 8px 32px;
+}
+
+/* Секции */
+.up-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.up-section-icon {
+  font-size: 22px;
+}
+
+.up-section-title {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--accent-primary);
+  opacity: 0.4;
+  white-space: nowrap;
+}
+
+.up-section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--accent-20), transparent);
+}
+
+.up-empty {
+  text-align: center;
+  padding: 30px;
+  color: var(--accent-primary);
+  opacity: 0.4;
+  font-size: 14px;
+}
+
+/* Табы — боковое меню */
+.up-tabs {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.up-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-primary);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: normal;
+  line-height: 1.3;
+  text-align: left;
+  border-left: 2px solid transparent;
+}
+
+.up-tab:hover {
+  color: white;
+  background: var(--accent-10, rgba(255, 255, 255, 0.05));
+}
+
+.up-tab.active {
+  background: var(--accent-10, rgba(255, 255, 255, 0.06));
+  border-left: 2px solid var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.up-tab .ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.up-tab-panel {
+  display: none;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.up-tab-panel.active {
+  display: block;
+}
+
+/* Топ треков */
+.up-top-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.up-track-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.up-track-row:hover {
+  background: var(--accent-05);
+  border-color: var(--accent-20);
+}
+
+.up-track-pos {
+  font-size: 14px;
+  min-width: 32px;
+  text-align: center;
+  color: var(--accent-primary);
+  opacity: 0.4;
+}
+
+.up-track-pos.gold {
+  color: gold;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.up-track-pos.silver {
+  color: silver;
+  text-shadow: 0 0 10px rgba(192, 192, 192, 0.5);
+}
+
+.up-track-pos.bronze {
+  color: #cd7f32;
+  text-shadow: 0 0 10px rgba(205, 127, 50, 0.5);
+}
+
+.up-track-cover {
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-secondary);
+  flex-shrink: 0;
+}
+
+.up-track-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.up-track-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.up-track-feat {
+  font-size: 11px;
+  color: white;
+  opacity: 0.6;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.up-track-album {
+  font-size: 11px;
+  color: white;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.up-track-plays {
+  font-size: 11px;
+  color: white;
+  white-space: nowrap;
+  padding-right: 8px;
+}
+
+.up-track-rating {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 38px;
+  text-align: right;
+}
+
+/* Альбомы */
+.up-albums-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.up-album-card {
+  background: var(--bg-secondary);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--accent-20);
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+
+.up-album-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent-primary);
+  box-shadow: 0 12px 28px var(--accent-20);
+}
+
+.up-album-cover {
+  width: 100%;
+  aspect-ratio: 1;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-primary);
+}
+
+.up-album-info {
+  padding: 10px 12px 12px;
+}
+
+.up-album-title {
+  font-size: 13px;
+  color: var(--accent-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+
+.up-album-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--accent-15, rgba(255, 255, 255, .08));
+}
+
+.up-album-tracks {
+  font-size: 11px;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: .2px;
+}
+
+.up-album-rating {
+  font-size: 13px;
+  font-weight: bold;
+  flex: 0 0 auto;
+}
+
+.up-album-date {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, .55);
+  margin-top: 4px;
+  letter-spacing: .2px;
+}
+
+/* Оценки */
+.up-ratings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.up-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  border: 1px solid transparent;
+}
+
+.up-rating-row:hover {
+  background: var(--accent-05);
+  border-color: var(--accent-20);
+}
+
+.up-rating-cover {
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-secondary);
+  flex-shrink: 0;
+}
+
+.up-rating-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.up-rating-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.up-rating-artist {
+  font-size: 11px;
+  color: white;
+  margin-top: 2px;
+}
+
+.up-rating-val {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 36px;
+  text-align: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.up-rating-val-old {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.up-rating-val-arrow {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.up-rating-val-new {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── Responsive ── */
+@media (max-width: 620px) {
+  .up-profile-body {
+    grid-template-columns: 1fr;
+  }
+
+  .up-tabs {
+    position: static;
+    grid-column: 1;
+    grid-row: auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-bottom: 1px solid var(--accent-20);
+    padding-bottom: 10px;
+    margin-bottom: 6px;
+  }
+
+  .up-tab {
+    flex-shrink: 0;
+    border-left: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    white-space: nowrap;
+  }
+
+  .up-tab.active {
+    border-left: none;
+    border-bottom: 2px solid var(--accent-primary);
+  }
+
+  .up-tab-panel {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  #users-page .search-info {
+    margin-bottom: 0;
+  }
+
+  .up-albums-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+
+  .users-container {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 10px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .user-card {
+    width: 100% !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 12px !important;
+    cursor: pointer;
+  }
+
+  .user-card-inner {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    background: linear-gradient(135deg, var(--accent-10), rgba(0, 0, 0, 0.3)) !important;
+    border: 1px solid var(--accent-20) !important;
+    border-radius: 12px !important;
+    overflow: visible !important;
+    gap: 10px !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    transition: all 0.3s ease !important;
+  }
+
+  .user-card--me .user-card-inner {
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 0 12px var(--accent-glow) !important;
+  }
+
+  .user-card-inner:active {
+    transform: scale(0.98) !important;
+  }
+
+  .user-cover-wrapper {
+    position: relative !important;
+    width: 60px !important;
+    height: 60px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .user-card .user-avatar {
+    width: 60px !important;
+    height: 60px !important;
+    border-radius: 10px !important;
+    background-size: cover !important;
+    background-position: center !important;
+    border: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Рамка аватара в shop.css круглая — на мобилке аватар квадратный */
+  .user-cover-wrapper[class*="avatar-frame-"]::before {
+    border-radius: 12px !important;
+  }
+
+  .user-info {
+    flex: 1 !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    overflow: hidden !important;
+  }
+
+  .user-card .user-username,
+  .user-card .user-username.gradient-text {
+    position: static !important;
+    background: none !important;
+    background-image: none !important;
+    background-clip: unset !important;
+    -webkit-background-clip: unset !important;
+    border: none !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    display: block !important;
+    max-width: 100% !important;
+    color: var(--accent-primary) !important;
+    -webkit-text-fill-color: var(--accent-primary) !important;
+    animation: none !important;
+    -webkit-animation: none !important;
+    text-shadow: none !important;
+    will-change: unset !important;
+    -webkit-line-clamp: unset !important;
+    -webkit-box-orient: unset !important;
+  }
+
+  .user-username {
+    color: var(--accent-primary) !important;
+  }
+
+  .user-meta {
+    font-size: 12px !important;
+    color: var(--text-secondary, rgba(255, 255, 255, 0.5)) !important;
+    font-family: var(--font-primary) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  .user-meta .meta-separator {
+    opacity: 0.3 !important;
+  }
+
+  .user-reg-date {
+    font-size: 11px !important;
+    color: var(--accent-primary, #00eeff) !important;
+    opacity: 0.6 !important;
+    margin-top: 4px !important;
+  }
+
+  .user-card .user-rating,
+  .user-card>.user-songs-count {
+    display: none !important;
+  }
+
+  .user-card-me-badge {
+    position: absolute !important;
+    top: 4px !important;
+    right: 4px !important;
+    font-size: 9px !important;
+    padding: 2px 6px !important;
+    border-radius: 6px !important;
+  }
+
+  .user-card::after {
+    display: none !important;
+  }
+}
+
+/* Перф: много gradient-text на карточках сразу — бесконечная анимация
+   background-position дорогая. Статичный градиент, анимация только у заголовков. */
+.user-card .user-username.gradient-text,
+.up-album-card .user-username.gradient-text,
+.chart-item .user-username.gradient-text {
+  animation: none !important;
+  background-position: 0% 50% !important;
+}

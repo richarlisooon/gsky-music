@@ -1,0 +1,28 @@
+# Секреты — никогда не коммитить
+api/config.php
+
+# User content (остаётся на хостинге)
+music/
+uploads/
+videos/
+images/arts/
+images/avatars/
+images/achievements/
+images/videos/
+
+# ML-модели (скачиваемые бинарники)
+models/
+
+# Бинарники, логи, бэкапы
+api/ffmpeg_bin/
+api/getid3/
+*.log
+*.backup-*
+index.html.backup-*
+
+# Прочее
+.DS_Store
+Thumbs.db
+__pycache__/
+ftpscan.py
+ftpdl.py

@@ -1,0 +1,6 @@
+# Добавь эти правила в основной .htaccess сервера чтобы закрыть отладочные файлы
+# (или удали debug*.php / feat_debug.php файлы перед деплоем)
+<FilesMatch "^(debug|feat_debug|debug_dislikes|debug_feat_profile|check_errors|fix_feat_usernames)\.php$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>

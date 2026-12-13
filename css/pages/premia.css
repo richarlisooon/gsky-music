@@ -1,0 +1,26 @@
+#premia-page { min-height: 100dvh; padding-bottom: 140px; color: var(--text-primary); font-family: var(--font-primary); }
+.premia-wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.premia-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 24px 0 16px; }
+.premia-tab { padding: 10px 18px; border: 1px solid var(--accent-20); border-radius: 20px; background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 13px; cursor: pointer; }
+.premia-tab:hover { background: var(--accent-15); }
+.premia-tab.active { border-color: transparent; background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); color: var(--text-on-primary); }
+.premia-panel { padding: 28px 20px; border: 1px solid var(--accent-20); border-radius: 22px; background: var(--bg-card); text-align: center; }
+.premia-title { margin: 0 0 16px; font-family: var(--font-heading); font-size: 22px; }
+.premia-left b { display: block; font-size: 56px; line-height: 1.1; color: var(--accent-primary); }
+.premia-left span, .premia-empty, .premia-info { color: var(--text-muted); font-size: 14px; }
+.premia-empty { margin: 28px 0 0; }
+.premia-info { text-align: center; }
+.premia-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 16px; margin-top: 20px; }
+.premia-card { display: flex; flex-direction: column; min-width: 0; padding: 14px; border: 1px solid var(--accent-20); border-radius: 18px; overflow-wrap: anywhere; }
+.premia-card.voted { border-color: var(--accent-primary); background: var(--accent-10); }
+.premia-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.premia-card.person .premia-img { border-radius: 50%; }
+.premia-name { margin: 12px 0 4px; font-family: var(--font-heading); font-size: 19px; }
+.premia-artist { margin: 0 0 4px; color: var(--text-secondary); font-size: 13px; }
+.premia-rating { margin: 0 0 8px; color: var(--text-muted); font-size: 12px; }
+.premia-given { min-height: 18px; margin: auto 0 8px; color: var(--accent-primary); font-size: 13px; }
+.premia-vote { padding: 10px; border: 0; border-radius: 20px; background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); color: var(--text-on-primary); font: inherit; font-size: 13px; cursor: pointer; }
+.premia-vote:disabled { opacity: .4; cursor: default; }
+.premia-mine { margin: 16px 0 0; font-size: 14px; color: var(--text-secondary); }
+.premia-error { margin: 8px 0 0; color: #ff6b6b; font-size: 14px; }
+.premia-rating .rp-li-value { font-size: 14px; }

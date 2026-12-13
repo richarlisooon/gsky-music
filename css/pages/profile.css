@@ -1,0 +1,1915 @@
+/* ========== ПРОФИЛЬ (общее — логин/регистр) ========== */
+.login-container,
+.register-container {
+  max-width: 400px;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 10px;
+  margin: 20px auto 180px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  color: white;
+}
+
+.form-group input:not(.login-input) {
+  width: 95%;
+  padding: 10px;
+  background: #222;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 5px;
+}
+
+/* ========== ТЕКСТОВЫЕ КЛАССЫ РЕЙТИНГА ==========
+   Эффект: «металлический» статичный градиент + блик (glint), который пробегает
+   по тексту при наведении. Базовый вид рисуется один раз и ничего не
+   перерисовывает; бесконечная анимация есть только у одного элемента —
+   названия в плеере (.fot-song) у легендарных треков. */
+:root {
+  --tier-bronze: linear-gradient(100deg, #8f5a2c 0%, #dba26a 32%, #b06f3a 58%, #f0c493 82%, #a4672f 100%);
+  --tier-silver: linear-gradient(100deg, #8d96a1 0%, #f5f8fb 30%, #b4bcc6 58%, #ffffff 82%, #9aa3ae 100%);
+  --tier-gold: linear-gradient(100deg, #b98300 0%, #ffe27a 30%, #e2a900 58%, #fff4b8 82%, #c89600 100%);
+  --tier-legendary: linear-gradient(100deg,
+    #1f6d63 0%, #72f1b8 10%, #e1fff4 18%, #40e0d0 28%,
+    #58d5f7 39%, #d9f4ff 47%, #6a9cff 56%, #a78bfa 65%,
+    #f3e5ff 74%, #e38bd5 83%, #75e6c5 91%, #1f6d63 100%);
+  --tier-glint: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%);
+}
+
+.bronze-text { --tier: var(--tier-bronze); }
+.silver-text { --tier: var(--tier-silver); }
+.gold-text { --tier: var(--tier-gold); }
+
+
+.bronze-text,
+.silver-text,
+.gold-text{
+    background-image: linear-gradient(
+        90deg,
+        #25FBFF 0%,
+        #28D5E8 12%,
+        #FFD52A 25%,
+        #FF8A28 37%,
+        #F05D45 50%,
+        #36D66B 75%,
+        #25FBFF 100%
+    );
+
+    background-size: 250% 100%;
+    background-position: 0% 50%;
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+
+
+.ruby-text {
+  background: linear-gradient(90deg, #e80000, #fc445a, #c72437);
+  background-size: 400% 400%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rubyn 5s ease infinite;
+}
+
+/* Блик — только на десктопе с мышью, без perf-mode и без reduced-motion.
+   Меняется лишь background-position, и только у элемента под курсором. */
+@keyframes emerald-pulse {
+  0%, 100% {
+    text-shadow: 0 0 5px rgba(42, 220, 255, 0.58), 0 0 11px rgba(0, 205, 180, 0.40), 0 0 17px rgba(0, 170, 135, 0.20);
+  }
+  50% {
+    text-shadow: 0 0 8px rgba(120, 255, 239, 0.88), 0 0 17px rgba(0, 225, 195, 0.68), 0 0 28px rgba(0, 195, 145, 0.38);
+  }
+}
+
+@keyframes tier-glint-loop {
+  0% { background-position: 0% 0, 0 0; }
+  40%, 100% { background-position: 100% 0, 0 0; }
+}
+
+@media (hover: hover) and (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  html:not(.perf-mode) :is(.bronze-text, .silver-text, .gold-text):not(.track-rating):not(.rate-track-title){
+    background-image: var(--tier-glint), var(--tier);
+    background-size: 250% 100%, 100% 100%;
+    background-position: 0% 0, 0 0;
+  }
+
+  /* transition задан только в :hover — при уходе курсора блик не «едет» назад */
+  html:not(.perf-mode) :is(.bronze-text, .silver-text, .gold-text):not(.track-rating):not(.rate-track-title):hover{
+    background-position: 100% 0, 0 0;
+    transition: background-position 0.8s ease-out;
+  }
+
+  /* Название в плеере: редкий блик раз в 5 сек (2 сек ход + 3 сек покой —
+     в покое браузер ничего не перерисовывает). Длительность совпадает с
+     синхронизацией в core.js. */
+  
+}
+
+/* ====================================================
+   СТРАНИЦА ПРОФИЛЯ — НОВЫЙ ДИЗАЙН
+==================================================== */
+#profile-page {
+  font-family: var(--font-primary);
+  color: white;
+  padding-bottom: 180px;
+  /* body — flex-колонка фикс. высоты: без flex-shrink:0 страница с темой
+       (min-height:100vh) сжимается, и padding-bottom пропадает — низ уходит под плеер */
+  flex-shrink: 0;
+}
+
+/* ─── HERO ─── */
+.pp-hero {
+  /* Шапка — «стеклянная» плашка: вместо огромной размытой обложки сквозь неё
+       виден фон профиля (оформление/тема), поэтому свой фон у неё полупрозрачный. */
+  position: relative;
+  min-height: 240px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  width: calc(100% - 56px);
+  max-width: 1044px;
+  margin: 28px auto 0;
+  border-radius: 26px;
+  background: linear-gradient(135deg, rgba(10, 10, 18, 0.5), rgba(10, 10, 18, 0.22));
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--accent-30);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Размытая обложка из аватара больше не показывается (JS продолжает её
+   выставлять, но элемент скрыт) */
+.pp-hero-bg {
+  display: none;
+}
+
+/* Цветной отблеск темы в углу + линия-акцент снизу */
+.pp-hero-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 130% at 0% 0%, var(--accent-20), transparent 62%),
+    radial-gradient(ellipse 40% 110% at 100% 100%, var(--accent-10), transparent 65%);
+}
+
+.pp-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.pp-hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  padding: 32px 36px 34px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Аватар */
+.pp-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pp-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-secondary);
+  position: relative;
+  z-index: 1;
+  transition: filter 0.25s;
+}
+
+.pp-avatar.has-image {
+  cursor: grab;
+}
+
+.pp-avatar.dragging {
+  cursor: grabbing;
+}
+
+.pp-avatar-wrap:hover .pp-avatar {
+  filter: brightness(0.7);
+}
+
+.pp-avatar-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  z-index: 0;
+  animation: pp-ring 8s linear infinite;
+}
+
+@keyframes pp-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pp-avatar-btn {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-30);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.pp-avatar-wrap:hover .pp-avatar-btn {
+  opacity: 1;
+}
+
+/* Инфо */
+
+.pp-username-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.pp-username-wrap .pp-username {
+  margin-bottom: 0;
+}
+
+.pp-username-edit-btn {
+  flex-shrink: 0;
+  background: var(--accent-10);
+  border: 1px solid var(--accent-20);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--accent-primary);
+  opacity: 0.5;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.pp-username-edit-btn:hover {
+  opacity: 1;
+  background: var(--accent-20);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 10px var(--accent-glow);
+  transform: scale(1.1);
+}
+
+.pp-username-input {
+  font-size: 42px;
+  line-height: 1;
+  font-family: var(--font-primary);
+  font-weight: 700;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--accent-primary);
+  color: var(--text-primary);
+  outline: none;
+  width: 100%;
+  max-width: 500px;
+  padding: 4px 0;
+  letter-spacing: 0.5px;
+  margin-bottom: 20px;
+}
+
+.pp-username-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.pp-hero-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pp-username {
+  font-size: 42px;
+  line-height: 1;
+  margin-bottom: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pp-hero-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pp-action-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  gap: 8px;
+  border-radius: 12px;
+  font-family: var(--font-primary);
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease, color .2s ease;
+}
+
+.pp-action-btn svg {
+  width: 15px;
+  height: 15px;
+  opacity: .85;
+  flex-shrink: 0;
+}
+
+.pp-action-btn:hover {
+  color: #fff;
+  background: var(--accent-15);
+  border-color: var(--accent-50);
+  box-shadow: 0 6px 18px var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+.pp-action-btn:active {
+  transform: translateY(0);
+}
+
+.pp-save-btn,
+.pp-save-btn:hover {
+  color: var(--text-on-primary, #fff);
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  border-color: transparent;
+  box-shadow: 0 6px 18px var(--accent-glow);
+  filter: none;
+}
+
+.pp-save-btn:hover {
+  filter: brightness(1.08);
+}
+
+.pp-save-btn svg {
+  opacity: 1;
+}
+
+.pp-logout-btn {
+  border-color: rgba(255, 71, 87, 0.4);
+}
+
+.pp-logout-btn:hover {
+  background: rgba(255, 71, 87, 0.15);
+  border-color: #ff4757;
+  box-shadow: 0 0 10px rgba(255, 71, 87, 0.3);
+}
+
+/* ─── ТЕЛО ─── */
+.pp-body {
+  padding: 0 28px;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  align-items: start;
+  gap: 8px 40px;
+  margin-top: 44px;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+  overflow-anchor: none;
+}
+
+/* ─── ЗАГОЛОВОК СЕКЦИИ ─── */
+.pp-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+/* ─── БОКОВОЕ МЕНЮ ВКЛАДОК ─── */
+.pp-tabs {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  /* Шапка сайта — fixed, высотой 50px (z-index 1000), поэтому липнем ниже неё:
+       50px шапка + 20px отступ. Иначе список уезжает под навбар при скролле. */
+  position: sticky;
+  top: 70px;
+  z-index: 5;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: calc(100vh - 70px - 120px);
+  /* 120px — запас под плеер снизу */
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pp-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pp-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-primary);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: normal;
+  line-height: 1.3;
+  text-align: left;
+  border-left: 2px solid transparent;
+}
+
+.pp-tab:hover {
+  color: white;
+  background: var(--accent-10, rgba(255, 255, 255, 0.05));
+}
+
+.pp-tab.active {
+  background: var(--accent-10, rgba(255, 255, 255, 0.06));
+  border-left: 2px solid var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.pp-tab .ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.pp-tab-panel {
+  display: none;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.pp-tab-panel.active {
+  display: block;
+}
+
+.pp-section-icon {
+  font-size: 22px;
+}
+
+.pp-section-title {
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: var(--accent-primary);
+  opacity: 0.5;
+  white-space: nowrap;
+}
+
+.pp-section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--accent-30), transparent);
+}
+
+.pp-empty {
+  text-align: center;
+  padding: 30px;
+  color: var(--accent-primary);
+  opacity: 0.4;
+  font-size: 14px;
+}
+
+/* ─── СЕТКА СТАТОВ ─── */
+.pp-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.pp-stat-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-20);
+  border-radius: 18px;
+  padding: 20px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  cursor: default;
+
+}
+
+.pp-stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent-05) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.pp-stat-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-glow);
+  box-shadow: 0 8px 24px var(--accent-20);
+}
+
+.pp-stat-icon {
+  font-size: 26px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.pp-stat-value {
+  font-size: 28px;
+  font-family: var(--font-primary);
+  line-height: 1;
+  color: var(--accent-primary);
+}
+
+.pp-stat-value.big {
+  font-size: 22px;
+}
+
+.pp-stat-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: white;
+  text-transform: uppercase;
+}
+
+/* Скелетон загрузки */
+.pp-stat-skeleton {
+  background: linear-gradient(90deg,
+      var(--bg-secondary) 25%,
+      var(--accent-10) 50%,
+      var(--bg-secondary) 75%);
+  background-size: 200% 100%;
+  animation: pp-skeleton 1.4s infinite;
+  min-height: 110px;
+  border-color: transparent;
+}
+
+@keyframes pp-skeleton {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ─── МОИ РЕЛИЗЫ ─── */
+.pp-albums-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.pp-album-card {
+  background: var(--bg-secondary);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--accent-20);
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+
+.pp-album-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent-glow);
+  box-shadow: 0 12px 28px var(--accent-20);
+}
+
+.pp-album-cover {
+  width: 100%;
+  aspect-ratio: 1;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-primary);
+}
+
+.pp-album-info {
+  padding: 10px 12px 12px;
+}
+
+.pp-album-title {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+  color: var(--accent-primary)
+}
+
+.pp-album-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--accent-15, rgba(255, 255, 255, .08));
+}
+
+.pp-album-tracks {
+  font-size: 11px;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: .2px;
+}
+
+.pp-album-rating {
+  font-size: 13px;
+  font-weight: bold;
+  flex: 0 0 auto;
+}
+
+.pp-album-date {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, .55);
+  margin-top: 4px;
+  letter-spacing: .2px;
+}
+
+/* ─── ИЗБРАННЫЕ (переопределяем старые стили) ─── */
+#profile-page .favorite-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#profile-page .track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+  border: 1px solid transparent;
+}
+
+#profile-page .track:hover {
+  background: var(--accent-10);
+  border-color: var(--accent-20);
+  transform: translateX(4px);
+}
+
+/* ─── СТАТИСТИКА РЕЛИЗОВ ─── */
+.rs-top-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.rs-hours-card,
+.rs-likes-card {
+  cursor: default;
+}
+
+.rs-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.rs-likes-row {
+  display: flex;
+  gap: 28px;
+}
+
+.rs-likes-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rs-period-toggle {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--accent-20);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.rs-period-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-primary);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.rs-period-btn:hover {
+  color: white;
+}
+
+.rs-period-btn.active {
+  background: var(--accent-primary);
+  color: var(--bg-primary, #0d0d0d);
+}
+
+.rs-recent-block {
+  margin-bottom: 30px;
+}
+
+.rs-recent-title {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--accent-primary);
+  opacity: 0.6;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.rs-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rs-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.rs-recent-item:hover {
+  background: var(--accent-10);
+  border-color: var(--accent-20);
+}
+
+.rs-recent-cover {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-primary);
+}
+
+.rs-recent-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rs-recent-track {
+  font-size: 13px;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-recent-user {
+  font-size: 11px;
+  color: var(--accent-primary);
+  opacity: 0.7;
+}
+
+.rs-recent-rating {
+  font-family: var(--font-primary);
+  font-size: 16px;
+  flex-shrink: 0;
+  min-width: 34px;
+  text-align: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.rs-recent-rating:not(.bronze-text):not(.silver-text):not(.gold-text):not(.legendary-text) {
+  color: var(--accent-primary);
+}
+
+.rs-recent-rating-old {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.rs-recent-rating-arrow {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.rs-recent-rating-new {
+  font-size: 16px;
+}
+
+.rs-recent-date {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+  min-width: 70px;
+  text-align: right;
+}
+
+.rs-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rs-chart-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-20);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.rs-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.rs-chart-title {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: var(--accent-primary);
+  text-transform: uppercase;
+}
+
+.rs-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rs-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rs-bar-rank {
+  font-family: var(--font-primary);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  width: 18px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.rs-bar-cover {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-primary);
+}
+
+.rs-bar-track {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rs-bar-label {
+  font-size: 12px;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rs-bar-track-bg {
+  height: 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.rs-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-glow, var(--accent-primary)));
+  transition: width 0.5s ease;
+}
+
+.rs-bar-value {
+  font-family: var(--font-primary);
+  font-size: 12px;
+  color: var(--accent-primary);
+  width: 44px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+/* ====================================================
+   ДОСТИЖЕНИЯ / АЧИВКИ
+==================================================== */
+.pp-ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+/* Базовая карточка */
+.pp-ach-card {
+  position: relative;
+  border-radius: 16px;
+  padding: 18px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  cursor: default;
+  transition: transform 0.25s, box-shadow 0.25s;
+  overflow: hidden;
+  border: 1px solid transparent;
+}
+
+.pp-ach-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.pp-ach-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Не заработано */
+.pp-ach-card.locked {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.pp-ach-card.locked:hover {
+  transform: none;
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+
+/* ── РЕДКОСТИ ── */
+
+/* Бронза */
+.pp-ach-card.bronze {
+  background: linear-gradient(145deg, rgba(166, 127, 70, 0.15), rgba(130, 110, 81, 0.1));
+  border-color: rgba(166, 127, 70, 0.4);
+  box-shadow: 0 4px 16px rgba(166, 127, 70, 0.15);
+}
+
+.pp-ach-card.bronze:hover {
+  box-shadow: 0 8px 24px rgba(166, 127, 70, 0.35);
+  border-color: rgba(191, 163, 120, 0.7);
+}
+
+.pp-ach-card.bronze::before {
+  background: radial-gradient(ellipse at top, #a67f46, transparent);
+}
+
+/* Серебро */
+.pp-ach-card.silver {
+  background: linear-gradient(145deg, rgba(192, 192, 192, 0.12), rgba(150, 150, 150, 0.07));
+  border-color: rgba(192, 192, 192, 0.35);
+  box-shadow: 0 4px 16px rgba(200, 200, 200, 0.1);
+}
+
+.pp-ach-card.silver:hover {
+  box-shadow: 0 8px 24px rgba(200, 200, 200, 0.25);
+  border-color: rgba(220, 220, 220, 0.6);
+}
+
+.pp-ach-card.silver::before {
+  background: radial-gradient(ellipse at top, #c0c0c0, transparent);
+}
+
+/* Золото */
+.pp-ach-card.gold {
+  background: linear-gradient(145deg, rgba(247, 212, 70, 0.15), rgba(220, 180, 60, 0.08));
+  border-color: rgba(247, 212, 70, 0.4);
+  box-shadow: 0 4px 16px rgba(247, 212, 70, 0.15);
+}
+
+.pp-ach-card.gold:hover {
+  box-shadow: 0 8px 28px rgba(247, 212, 70, 0.35);
+  border-color: rgba(255, 230, 80, 0.7);
+}
+
+.pp-ach-card.gold::before {
+  background: radial-gradient(ellipse at top, #f7d446, transparent);
+}
+
+/* Легенда */
+.pp-ach-card.legendary {
+  background: linear-gradient(145deg, rgba(94, 255, 207, 0.1), rgba(185, 255, 94, 0.05), rgba(255, 94, 105, 0.08));
+  border-color: rgba(94, 255, 207, 0.5);
+  box-shadow: 0 4px 20px rgba(94, 255, 207, 0.18);
+  animation: none;
+}
+
+.pp-ach-card.legendary:hover {
+  box-shadow: 0 8px 32px rgba(94, 255, 207, 0.3);
+}
+
+.pp-ach-card.legendary::before {
+  background: radial-gradient(ellipse at top, #65D9FF, transparent);
+}
+
+@keyframes pp-ach-leg-border {
+  0% {
+    border-color: rgba(94, 255, 207, 0.5);
+  }
+
+  25% {
+    border-color: rgba(185, 255, 94, 0.5);
+  }
+
+  50% {
+    border-color: rgba(255, 228, 94, 0.5);
+  }
+
+  75% {
+    border-color: rgba(255, 94, 105, 0.5);
+  }
+
+  100% {
+    border-color: rgba(94, 255, 207, 0.5);
+  }
+}
+
+/* Секретная — тёмно-красно-фиолетовое переливание */
+.pp-ach-card.secret {
+  background: linear-gradient(145deg, rgba(139, 10, 60, 0.16), rgba(76, 14, 163, 0.12));
+  border-color: rgba(139, 10, 60, 0.45);
+  box-shadow: 0 4px 20px rgba(109, 20, 160, 0.2);
+  animation: pp-ach-secret-border 4s ease infinite;
+}
+
+.pp-ach-card.secret:hover {
+  box-shadow: 0 8px 30px rgba(139, 10, 60, 0.4);
+}
+
+.pp-ach-card.secret::before {
+  background: radial-gradient(ellipse at top, #8b0a3c, transparent);
+}
+
+@keyframes pp-ach-secret-border {
+  0% {
+    border-color: rgba(139, 10, 60, 0.6);
+  }
+
+  50% {
+    border-color: rgba(76, 14, 163, 0.6);
+  }
+
+  100% {
+    border-color: rgba(139, 10, 60, 0.6);
+  }
+}
+
+/* Карточка обезличенного секретного достижения (у другого пользователя, которого сам не открыл) */
+.pp-ach-card.secret-hidden {
+  filter: none;
+  opacity: 0.85;
+}
+
+.pp-ach-card.secret-hidden .pp-ach-name,
+.pp-ach-card.secret-hidden .pp-ach-desc {
+  color: rgba(220, 180, 255, 0.55);
+  font-style: italic;
+}
+
+/* Иконка */
+.pp-ach-icon {
+  font-size: 36px;
+  line-height: 1;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pp-ach-icon svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+}
+
+/* Секретные достижения — тот же размер, что и у остальных (36px) */
+.pp-ach-card.secret .pp-ach-icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.pp-ach-card.secret .pp-ach-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.pp-ach-card.secret:hover .pp-ach-icon {
+  transform: translateY(-2px) scale(1.06);
+  filter: drop-shadow(0 4px 10px rgba(208, 65, 170, 0.45));
+}
+
+.pp-ach-card.secret-hidden .pp-ach-icon {
+  opacity: 0.75;
+}
+
+/* Золотые достижения — тот же размер, что и у остальных (36px) */
+.pp-ach-card.gold .pp-ach-icon {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.pp-ach-card.gold .pp-ach-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.pp-ach-card.gold:hover .pp-ach-icon {
+  transform: translateY(-2px) scale(1.06);
+  filter: drop-shadow(0 4px 10px rgba(247, 212, 70, 0.4));
+}
+
+/* Наградные золотые карточки — как прочие наградные (44px) */
+.pp-ach-card.gold.is-award .pp-ach-icon,
+.pp-ach-card.gold.is-award .pp-ach-icon svg {
+  width: 44px;
+  height: 44px;
+}
+
+/* Легендарные иконки — радужное переливание, как у legendary-text/названия.
+   Градиент заливает весь диск медальона (форма иконки держится её собственной
+   маской внутри SVG), поэтому переливается и сама иконка, а не только фон. */
+.pp-ach-card.legendary .pp-ach-icon svg {
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='29' fill='black'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='29' fill='black'/></svg>") center / contain no-repeat;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='64'><defs><linearGradient id='g' x1='0' y1='0' x2='160' y2='0' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='%231f6d63'/><stop offset='.1' stop-color='%2372f1b8'/><stop offset='.18' stop-color='%23e1fff4'/><stop offset='.28' stop-color='%2340e0d0'/><stop offset='.39' stop-color='%2358d5f7'/><stop offset='.47' stop-color='%23d9f4ff'/><stop offset='.56' stop-color='%236a9cff'/><stop offset='.65' stop-color='%23a78bfa'/><stop offset='.74' stop-color='%23f3e5ff'/><stop offset='.83' stop-color='%23e38bd5'/><stop offset='.91' stop-color='%2375e6c5'/><stop offset='1' stop-color='%231f6d63'/><animateTransform attributeName='gradientTransform' type='translate' values='-96 0;0 0;-96 0' dur='4s' repeatCount='indefinite'/></linearGradient></defs><rect width='160' height='64' fill='url(%23g)'/></svg>");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-ach-card.legendary .pp-ach-icon svg {
+    background-image: linear-gradient(100deg, #1f6d63 0%, #72f1b8 10%, #e1fff4 18%, #40e0d0 28%, #58d5f7 39%, #d9f4ff 47%, #6a9cff 56%, #a78bfa 65%, #f3e5ff 74%, #e38bd5 83%, #75e6c5 91%, #1f6d63 100%);
+    background-size: 100% 100%;
+  }
+}
+
+/* Бейдж редкости */
+.pp-ach-rarity {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-family: var(--font-primary);
+}
+
+.bronze .pp-ach-rarity {
+  background: rgba(166, 127, 70, 0.25);
+  color: #bfa378;
+}
+
+.silver .pp-ach-rarity {
+  background: rgba(192, 192, 192, 0.2);
+  color: #d9d9d9;
+}
+
+.gold .pp-ach-rarity {
+  background: rgba(247, 212, 70, 0.2);
+  color: #f7e060;
+}
+
+.legendary .pp-ach-rarity {
+  background: rgba(94, 255, 207, 0.15);
+  color: #65D9FF;
+  text-shadow: 0 0 4px rgba(56, 232, 242, 0.32);
+  animation: none;
+  filter: none;
+}
+
+.secret .pp-ach-rarity {
+  background: rgba(139, 10, 60, 0.2);
+  color: #d6428f;
+  animation: pp-ach-secret-shimmer 4s ease infinite;
+}
+
+/* Название */
+.pp-ach-name {
+  font-size: 12px;
+  font-family: var(--font-primary);
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+
+.bronze .pp-ach-name {
+  color: #bfa378;
+}
+
+.silver .pp-ach-name {
+  color: #e0e0e0;
+}
+
+.gold .pp-ach-name {
+  color: #f7e060;
+}
+
+.legendary .pp-ach-name {
+  background: linear-gradient(90deg, #65D9FF, #A5ECFF, #FFFFFF, #668CFF, #65D9FF);
+  background-size: 100% 100%;
+  background-position: 50% 50%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 4px rgba(56, 232, 242, 0.32);
+  animation: none;
+  filter: none;
+}
+
+.secret .pp-ach-name {
+  background: linear-gradient(90deg, #8b0a3c, #6d28b4, #4c0ea3, #8b0a3c);
+  background-size: 300% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: pp-ach-secret-shimmer 4s ease infinite;
+}
+
+@keyframes pp-ach-secret-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Описание */
+.pp-ach-desc {
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* Дата */
+.pp-ach-date {
+  font-size: 9px;
+  margin-top: 2px;
+}
+
+/* Награды (awards) — чуть крупнее */
+.pp-ach-card.is-award {
+  grid-column: span 2;
+  flex-direction: row;
+  text-align: left;
+  padding: 16px 20px;
+  gap: 16px;
+}
+
+.pp-ach-card.is-award .pp-ach-icon {
+  font-size: 44px;
+  flex-shrink: 0;
+}
+
+.pp-ach-card.is-award .pp-ach-icon svg {
+  width: 44px;
+  height: 44px;
+}
+
+.pp-ach-card.is-award .pp-ach-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Разделитель: награды сверху, ачивки ниже */
+.pp-ach-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 4px;
+}
+
+.pp-ach-divider span {
+  font-size: 10px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.pp-ach-divider::before,
+.pp-ach-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ── Бейдж роли пользователя ──────────────────────────────────────── */
+.profile-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  margin-bottom: 16px;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary, rgba(255, 255, 255, 0.6));
+  width: fit-content;
+}
+
+.profile-role-badge[data-role="admin"] {
+  background: rgba(255, 215, 0, 0.12);
+  border-color: rgba(255, 215, 0, 0.35);
+  color: #ffd700;
+}
+
+.profile-role-badge[data-role="unlimited"] {
+  background: rgba(var(--accent-rgb, 120, 80, 255), 0.12);
+  border-color: rgba(var(--accent-rgb, 120, 80, 255), 0.35);
+  color: var(--accent-color, #a078ff);
+}
+
+/* ── Кнопка «Забрать монеты» под достижением ───────────────── */
+.pp-ach-claim-btn {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f5a623, #f7c948);
+  color: #1a1a2e;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  box-shadow: 0 4px 14px rgba(247, 201, 72, .25);
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+}
+
+.pp-ach-claim-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(247, 201, 72, .4);
+}
+
+.pp-ach-claim-btn:active {
+  transform: scale(.97);
+}
+
+.pp-ach-claim-btn:disabled {
+  opacity: .6;
+  cursor: default;
+  transform: none;
+}
+
+.pp-ach-claim-amount {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: .8;
+}
+
+.pp-ach-card.is-award .pp-ach-claim-btn {
+  width: auto;
+  align-self: flex-start;
+  padding: 7px 16px;
+}
+
+/* ── Карточка стрика: активное «Сохранение стрика» ── */
+.pp-stat-card--saver {
+  border-color: var(--accent-glow);
+}
+
+.pp-stat-saver {
+  position: relative;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.3px;
+  color: var(--text-primary, #fff);
+  background: var(--accent-20);
+  border: 1px solid var(--accent-glow);
+}
+
+/* ─── ЛЮБИМЫЕ ИСПОЛНИТЕЛИ ─── */
+.pp-fav-artists {
+  margin-top: 28px;
+}
+
+.pp-fav-title {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--accent-primary);
+  opacity: 0.7;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+}
+
+.pp-fav-period {
+  margin-left: 8px;
+  opacity: 0.6;
+  letter-spacing: 1px;
+  font-size: 11px;
+}
+
+.pp-fav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pp-fav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-20);
+  border-radius: 14px;
+  padding: 10px 16px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.pp-fav-item.clickable {
+  cursor: pointer;
+}
+
+.pp-fav-item.clickable:hover {
+  transform: translateX(4px);
+  border-color: var(--accent-glow);
+}
+
+.pp-fav-rank {
+  width: 22px;
+  text-align: center;
+  font-family: var(--font-primary);
+  font-size: 18px;
+  color: var(--accent-primary);
+}
+
+.pp-fav-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.pp-fav-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pp-fav-count {
+  font-size: 13px;
+  color: var(--text-muted, rgba(255, 255, 255, 0.6));
+  white-space: nowrap;
+}
+
+.pp-fav-count b {
+  color: var(--accent-primary);
+  font-size: 16px;
+  font-family: var(--font-primary);
+  font-weight: normal;
+}
+
+/* Страницы достижений по редкости */
+.pp-ach-pages {
+  margin: 0 0 16px;
+}
+
+.pp-ach-page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pp-ach-page-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, .12);
+  color: rgba(255, 255, 255, .68);
+  background: rgba(255, 255, 255, .035);
+  border-radius: 999px;
+  padding: 9px 15px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.pp-ach-page-btn:hover {
+  border-color: rgba(255, 255, 255, .3);
+  color: #fff;
+}
+
+.pp-ach-page-btn.active {
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+  border-color: rgba(255, 255, 255, .32);
+  box-shadow: 0 0 18px rgba(255, 255, 255, .06);
+}
+
+.pp-ach-page-btn.rarity-bronze.active {
+  border-color: rgba(191, 145, 91, .7);
+  background: rgba(166, 127, 70, .18);
+}
+
+.pp-ach-page-btn.rarity-silver.active {
+  border-color: rgba(210, 210, 220, .65);
+  background: rgba(192, 192, 192, .14);
+}
+
+.pp-ach-page-btn.rarity-gold.active {
+  border-color: rgba(247, 212, 70, .7);
+  background: rgba(247, 212, 70, .13);
+}
+
+.pp-ach-page-btn.rarity-legendary.active {
+  border-color: rgba(190, 120, 255, .7);
+  background: rgba(160, 90, 255, .14);
+}
+
+.pp-ach-page-btn.rarity-secret.active {
+  border-color: rgba(80, 210, 190, .7);
+  background: rgba(50, 190, 170, .13);
+}
+
+.pp-ach-page-heading {
+  grid-column: 1 / -1;
+  color: rgba(255, 255, 255, .62);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  padding: 2px 2px 5px;
+}
+
+/* ─── Кнопки в шапке профиля ─── */
+/* Загрузка видео убрана из профиля (элемент оставлен в DOM, т.к. на него
+   навешиваются обработчики в других скриптах) */
+#open-video-upload-modal {
+  display: none !important;
+}
+
+body {
+  overflow-anchor: none;
+}
+
+.avatar-animate {
+  animation: avatarReveal 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.stat-item-animate {
+  animation: statsSlide 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+.stat-item-animate:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.stat-item-animate:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.stat-item-animate:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.username-animate {
+  animation: usernameGlow 1.5s ease-in-out;
+}
+
+.track-animate {
+  animation: trackRowReveal 0.4s ease-out forwards;
+  opacity: 0;
+}
+
+.track-animate:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.track-animate:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.track-animate:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.track-animate:nth-child(4) {
+  animation-delay: 0.2s;
+}
+
+.track-animate:nth-child(5) {
+  animation-delay: 0.25s;
+}
+
+.track-animate:nth-child(6) {
+  animation-delay: 0.3s;
+}
+
+.track-animate:nth-child(7) {
+  animation-delay: 0.35s;
+}
+
+.track-animate:nth-child(8) {
+  animation-delay: 0.4s;
+}
+
+.track-animate:nth-child(9) {
+  animation-delay: 0.45s;
+}
+
+.track-animate:nth-child(10) {
+  animation-delay: 0.5s;
+}
+
+.section-fade-animate {
+  animation: sectionFadeIn 0.6s ease-out forwards;
+}
+
+@keyframes avatarReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-10deg);
+    box-shadow: 0 0 0 rgba(0, 238, 255, 0);
+  }
+
+  50% {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 0 30px var(--accent-glow-strong);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+}
+
+@keyframes statsSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes usernameGlow {
+  0% {
+    text-shadow: 0 0 5px var(--accent-glow);
+    transform: translateY(0);
+  }
+
+  50% {
+    text-shadow: 0 0 20px var(--accent-glow-strong), 0 0 30px var(--accent-primary);
+    transform: translateY(-3px);
+  }
+
+  100% {
+    text-shadow: 0 0 5px var(--accent-glow);
+    transform: translateY(0);
+  }
+}
+
+@keyframes trackRowReveal {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sectionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Мобильные ─── */
+
+@media (max-width: 768px) {
+  #profile-page {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .pp-hero {
+    width: calc(100% - 24px);
+    margin-top: 16px;
+    border-radius: 20px;
+  }
+
+  .pp-body {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-tabs {
+    position: static;
+    max-height: none;
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-bottom: 1px solid var(--accent-20);
+    padding-bottom: 10px;
+    margin-bottom: 6px;
+  }
+
+  .pp-tab {
+    flex-shrink: 0;
+    border-left: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    white-space: nowrap;
+  }
+
+  .pp-tab.active {
+    border-left: none;
+    border-bottom: 2px solid var(--accent-primary);
+  }
+
+  #profile-page .pp-tab-panel {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 620px) {
+  .pp-hero-content {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 16px 24px;
+    gap: 16px;
+  }
+
+  .pp-username {
+    font-size: 28px;
+  }
+
+  .pp-avatar {
+    width: 88px;
+    height: 88px;
+  }
+
+  .pp-avatar-ring {
+    inset: -3px;
+  }
+
+  .pp-body {
+    padding: 0 14px;
+  }
+
+  .pp-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pp-albums-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+
+  .rs-top-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rs-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rs-recent-date {
+    display: none;
+  }
+
+  .pp-ach-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pp-ach-card.is-award {
+    grid-column: span 2;
+  }
+
+}

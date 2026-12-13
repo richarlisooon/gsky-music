@@ -1,0 +1,5009 @@
+/* ============================================================
+   01. Общие стили мини-игр
+   ============================================================ */
+
+/* ============================================================
+   MINIGAMES — Мини-игры + Шахматы
+   ============================================================ */
+
+/* ── Страница ─────────────────────────────────────────────── */
+#minigames-page {
+  font-family: var(--font-primary);
+  height: 100%;
+}
+
+.mg-subtitle {
+  text-align: center;
+  color: var(--text-muted);
+  margin: 0 0 32px;
+  font-size: 15px;
+}
+
+/* ── Выбор игры ─────────────────────────────────────────── */
+.mg-game-select {
+  padding: 0 20px;
+  max-width: 900px;
+  margin: 0 auto;
+  margin-top: 20px;
+}
+
+.mg-games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.mg-game-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 32px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.mg-game-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--accent-05), transparent);
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.mg-game-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px var(--shadow-color);
+  border-color: var(--accent-primary);
+}
+
+.mg-game-card:hover::before {
+  opacity: 1;
+}
+
+.mg-game-card--soon {
+  cursor: default;
+  opacity: .55;
+}
+
+.mg-game-card--soon:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--border-color);
+}
+
+.mg-game-card--soon:hover::before {
+  opacity: 0;
+}
+
+.mg-game-icon {
+  font-size: 52px;
+  margin-bottom: 12px;
+}
+
+.mg-game-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+.mg-game-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.mg-game-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+}
+
+.mg-game-badge--soon {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+}
+
+/* ── Выбор соперника ────────────────────────────────────── */
+.mg-opponent-select {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.mg-section-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 20px;
+  color: var(--text-primary);
+}
+
+.mg-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  cursor: pointer;
+  padding: 8px 16px;
+  margin-bottom: 16px;
+  transition: border-color .2s, color .2s, background .2s;
+}
+
+.mg-back-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: rgba(0, 0, 0, .2);
+}
+
+/* Отступ сверху когда заголовок скрыт — управляется через JS */
+
+.mg-search-wrap {
+  margin-bottom: 16px;
+}
+
+.mg-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 16px;
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  font-family: var(--font-primary);
+  transition: border-color .15s;
+}
+
+.mg-search-input:focus {
+  border-color: var(--accent-primary);
+}
+
+.mg-opponents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mg-loading {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 40px 0;
+  font-size: 14px;
+}
+
+.mg-opponent-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px 16px;
+  transition: border-color .15s, background .15s;
+}
+
+.mg-opponent-item:hover {
+  border-color: var(--accent-30);
+  background: var(--bg-secondary);
+}
+
+.mg-opp-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-10);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-opp-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mg-opp-avatar-placeholder {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.mg-opp-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mg-opp-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mg-opp-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.mg-challenge-btn {
+  flex-shrink: 0;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s;
+  font-family: var(--font-primary);
+}
+
+.mg-challenge-btn:hover {
+  opacity: .85;
+  transform: scale(1.04);
+}
+
+/* ── Ожидание ────────────────────────────────────────────── */
+.mg-waiting-screen {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.mg-waiting-inner {
+  text-align: center;
+  padding: 60px 0 40px;
+}
+
+.mg-waiting-anim {
+  margin-bottom: 28px;
+}
+
+.mg-chess-loader {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 36px;
+}
+
+.mg-chess-loader span {
+  animation: mgBounce 1.2s ease-in-out infinite;
+  color: var(--accent-primary);
+}
+
+.mg-chess-loader span:nth-child(2) {
+  animation-delay: .2s;
+}
+
+.mg-chess-loader span:nth-child(3) {
+  animation-delay: .4s;
+}
+
+@keyframes mgBounce {
+
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+
+  40% {
+    transform: translateY(-16px);
+  }
+}
+
+.mg-waiting-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.mg-waiting-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ── Шахматная доска ─────────────────────────────────────── */
+.mg-chess-board-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+  gap: 16px;
+}
+
+.mg-chess-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+.mg-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px 14px;
+  flex: 1;
+  position: relative;
+  transition: border-color .2s;
+}
+
+.mg-player--white {
+  flex-direction: row-reverse;
+}
+
+.mg-player-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-primary);
+  overflow: hidden;
+}
+
+.mg-player-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.mg-player-color {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mg-player--white .mg-player-info {
+  text-align: right;
+}
+
+.mg-player-turn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  flex-shrink: 0;
+  transition: background .3s, box-shadow .3s;
+}
+
+.mg-turn-dot--active {
+  background: var(--accent-primary);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.mg-chess-status {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-align: center;
+  white-space: nowrap;
+  min-width: 90px;
+}
+
+.mg-chess-status--check {
+  color: #ff6060;
+  animation: mgPulse .6s ease-in-out infinite;
+}
+
+@keyframes mgPulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: .5;
+  }
+}
+
+/* ── Доска и координаты ──────────────────────────────────── */
+.mg-board-container {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.mg-coords-left {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  color: var(--text-muted);
+  padding-top: 2px;
+}
+
+.mg-coords-left span,
+.mg-coords-bottom span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: min(480px, calc(100vw - 80px));
+  height: min(480px, calc(100vw - 80px));
+  border: 2px solid var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, .5);
+}
+
+.mg-coords-left span {
+  height: calc(min(480px, calc(100vw - 80px)) / 8);
+  width: 16px;
+}
+
+.mg-coords-bottom {
+  display: flex;
+  margin-left: 20px;
+}
+
+.mg-coords-bottom span {
+  width: calc(min(480px, calc(100vw - 80px)) / 8);
+  height: 16px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mg-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: default;
+  transition: background .1s;
+  user-select: none;
+  height: 60px;
+  width: 60px;
+}
+
+.mg-cell--light {
+  background: #f0d9b5;
+}
+
+.mg-cell--dark {
+  background: #b58863;
+}
+
+.mg-cell--clickable {
+  cursor: pointer;
+}
+
+.mg-cell--clickable:hover {
+  filter: brightness(1.1);
+}
+
+.mg-cell--selected {
+  background: #7fc97f !important;
+}
+
+.mg-cell--last-move {
+  background: rgba(255, 215, 0, 0.45) !important;
+}
+
+/* Точка допустимого хода */
+.mg-cell--valid::after {
+  content: "";
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Взятие — кольцо по краю */
+.mg-cell--capture::after {
+  width: 90%;
+  height: 90%;
+  background: transparent;
+  border: 4px solid rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+}
+
+.mg-piece {
+  font-size: calc(min(480px, calc(100vw - 80px)) / 10);
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5));
+  transition: transform .1s;
+}
+
+.mg-cell--clickable:hover .mg-piece {
+  transform: scale(1.08);
+}
+
+/* ── Кнопки действий ────────────────────────────────────── */
+.mg-chess-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.mg-action-btn {
+  flex: 1;
+  padding: 11px 0;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.mg-action-btn:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+.mg-action-btn:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.mg-action-resign:hover:not(:disabled) {
+  border-color: #ff6060;
+  color: #ff6060;
+}
+
+/* ── Предложение ничьей ──────────────────────────────────── */
+.mg-draw-offer-bar {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-30);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.mg-draw-accept,
+.mg-draw-decline {
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: none;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+
+.mg-draw-accept {
+  background: #2ecc71;
+  color: #000;
+}
+
+.mg-draw-decline {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
+}
+
+.mg-draw-accept:hover,
+.mg-draw-decline:hover {
+  opacity: .8;
+}
+
+/* ── История ходов ────────────────────────────────────────── */
+.mg-move-history-wrap {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.mg-move-history-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin-bottom: 10px;
+}
+
+.mg-move-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-height: 80px;
+  overflow-y: auto;
+}
+
+.mg-move-pair b {
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+/* ── Экран конца игры ─────────────────────────────────────── */
+.mg-game-over {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.mg-game-over-inner {
+  text-align: center;
+  padding: 60px 0 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.mg-game-over-icon {
+  font-size: 72px;
+  animation: mgPopIn .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@keyframes mgPopIn {
+  from {
+    transform: scale(0);
+    opacity: 0
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1
+  }
+}
+
+.mg-game-over-title {
+  font-size: 36px;
+  font-weight: 900;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.mg-game-over-sub {
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.mg-play-again-btn {
+  padding: 14px 36px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s;
+  margin-top: 8px;
+}
+
+.mg-play-again-btn:hover {
+  opacity: .85;
+  transform: scale(1.04);
+}
+
+.mg-back-home-btn {
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 24px;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+
+.mg-back-home-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+/* ── Промоушен ───────────────────────────────────────────── */
+.mg-promo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, .75);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-promo-dialog {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 28px 32px;
+  text-align: center;
+}
+
+.mg-promo-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.mg-promo-pieces {
+  display: flex;
+  gap: 12px;
+}
+
+.mg-promo-btn {
+  width: 64px;
+  height: 64px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 36px;
+  cursor: pointer;
+  transition: border-color .15s, transform .1s;
+}
+
+.mg-promo-btn:hover {
+  border-color: var(--accent-primary);
+  transform: scale(1.1);
+}
+
+/* ── Game notif item ─────────────────────────────────────── */
+.notif-item-game {
+  cursor: default;
+}
+
+/* ── Адаптив ─────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .mg-chess-header {
+    gap: 6px;
+  }
+
+  .mg-player {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .mg-player-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  .mg-player-name {
+    font-size: 12px;
+  }
+
+  .mg-chess-status {
+    font-size: 11px;
+    min-width: 70px;
+  }
+
+  .mg-games-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   УГАДАЙ ТРЕК — GuessTrack Minigame
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Выбор сложности ─────────────────────────────────────── */
+.gt-difficulty-screen {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 20px 180px;
+}
+
+.gt-difficulty-title {
+  font-size: 28px;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gt-difficulty-sub {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 36px;
+}
+
+.gt-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .gt-diff-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gt-diff-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 28px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.gt-diff-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--accent-05), transparent);
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.gt-diff-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px var(--shadow-color);
+  border-color: var(--accent-primary);
+}
+
+.gt-diff-card:hover::before {
+  opacity: 1;
+}
+
+.gt-diff-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.gt-diff-name {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+}
+
+.gt-diff-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.gt-diff-tag {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.gt-diff-tag--easy {
+  background: rgba(0, 255, 100, 0.15);
+  color: #00ff64;
+}
+
+.gt-diff-tag--medium {
+  background: rgba(255, 200, 0, 0.15);
+  color: #ffc800;
+}
+
+.gt-diff-tag--hard {
+  background: rgba(255, 50, 50, 0.15);
+  color: #ff3232;
+}
+
+/* ── Игровой экран ───────────────────────────────────────── */
+.gt-game-screen {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 20px 180px;
+}
+
+.gt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 12px;
+}
+
+.gt-progress-wrap {
+  flex: 1;
+  background: var(--bg-secondary);
+  border-radius: 10px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.gt-progress-bar {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  transition: width .4s ease;
+}
+
+.gt-counter {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.gt-score-badge {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent-primary);
+  white-space: nowrap;
+}
+
+/* ── Плеер ───────────────────────────────────────────────── */
+.gt-player-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 32px;
+  text-align: center;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.gt-player-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--accent-05), transparent);
+  pointer-events: none;
+}
+
+.gt-note-icon {
+  font-size: 56px;
+  margin-bottom: 16px;
+  line-height: 1;
+}
+
+.gt-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+  border: none;
+  border-radius: 50px;
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+  letter-spacing: 1px;
+}
+
+.gt-play-btn:hover:not(:disabled) {
+  transform: scale(1.04);
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+
+.gt-play-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.gt-play-btn--playing {
+  animation: gt-pulse 1.2s infinite;
+}
+
+@keyframes gt-pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+
+  50% {
+    box-shadow: 0 0 36px var(--accent-glow-strong);
+  }
+}
+
+.gt-timer-bar-wrap {
+  margin-top: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  height: 6px;
+  overflow: hidden;
+}
+
+.gt-timer-bar {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  transition: width linear;
+}
+
+.gt-hint-text {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ── Варианты ответа (легкий) ────────────────────────────── */
+.gt-choices-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 500px) {
+  .gt-choices-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gt-choice-btn {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px 18px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: border-color .15s, background .15s, transform .1s;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gt-choice-btn:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+  background: var(--accent-05);
+  transform: translateY(-2px);
+}
+
+.gt-choice-btn:disabled {
+  cursor: not-allowed;
+}
+
+.gt-choice-btn--correct {
+  border-color: #00ff64 !important;
+  background: rgba(0, 255, 100, .12) !important;
+  color: #00ff64;
+}
+
+.gt-choice-btn--wrong {
+  border-color: #ff3232 !important;
+  background: rgba(255, 50, 50, .12) !important;
+  color: #ff3232;
+}
+
+.gt-choice-btn--reveal {
+  border-color: #00ff64 !important;
+  background: rgba(0, 255, 100, .08) !important;
+}
+
+.gt-choice-artist {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* ── Поле ввода (средний/сложный) ───────────────────────── */
+.gt-input-wrap {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.gt-answer-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px 18px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-family: inherit;
+  transition: border-color .15s;
+  outline: none;
+}
+
+.gt-answer-input:focus {
+  border-color: var(--accent-primary);
+}
+
+.gt-answer-input::placeholder {
+  color: var(--text-muted);
+}
+
+.gt-answer-input:disabled {
+  opacity: .5;
+}
+
+.gt-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  z-index: 100;
+  max-height: 240px;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-primary) transparent;
+}
+
+.gt-suggestions::-webkit-scrollbar {
+  width: 4px;
+}
+
+.gt-suggestions::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 0 12px 12px 0;
+}
+
+.gt-suggestions::-webkit-scrollbar-thumb {
+  background: var(--accent-primary);
+  border-radius: 4px;
+}
+
+.gt-suggestions::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-glow-strong);
+}
+
+.gt-suggestion-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background .1s;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.gt-suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.gt-suggestion-item:hover,
+.gt-suggestion-item.active {
+  background: var(--accent-10);
+}
+
+.gt-suggestion-empty {
+  padding: 12px 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.gt-search-note {
+  margin: -4px 2px 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.gt-suggestion-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.gt-suggestion-artist {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.gt-attempts-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.gt-attempt-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border-color);
+  transition: background .2s;
+}
+
+.gt-attempt-dot--used {
+  background: #ff3232;
+}
+
+.gt-attempt-dot--left {
+  background: var(--accent-primary);
+}
+
+.gt-submit-btn {
+  width: 100%;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+  border: none;
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s;
+  letter-spacing: 1px;
+}
+
+.gt-submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.gt-submit-btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Фидбэк после ответа ─────────────────────────────────── */
+.gt-feedback {
+  text-align: center;
+  padding: 16px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  font-weight: 700;
+  font-size: 15px;
+  animation: gt-fadein .3s ease;
+}
+
+@keyframes gt-fadein {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.gt-feedback--correct {
+  background: rgba(0, 255, 100, .12);
+  color: #00ff64;
+  border: 1px solid rgba(0, 255, 100, .3);
+}
+
+.gt-feedback--wrong {
+  background: rgba(255, 50, 50, .12);
+  color: #ff5555;
+  border: 1px solid rgba(255, 50, 50, .3);
+}
+
+.gt-feedback-answer {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.gt-next-btn {
+  display: block;
+  width: 100%;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+  border: none;
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .1s, box-shadow .15s;
+  letter-spacing: 1px;
+}
+
+.gt-next-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px var(--accent-glow);
+}
+
+/* ── Итоговый экран ──────────────────────────────────────── */
+.gt-result-screen {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 20px 180px;
+  text-align: center;
+}
+
+.gt-result-emoji {
+  font-size: 72px;
+  margin-bottom: 16px;
+  animation: gt-bounce .6s ease;
+}
+
+@keyframes gt-bounce {
+
+  0%,
+  100% {
+    transform: scale(1)
+  }
+
+  50% {
+    transform: scale(1.2)
+  }
+}
+
+.gt-result-title {
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gt-result-sub {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+}
+
+.gt-result-score-big {
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--accent-primary);
+  margin-bottom: 4px;
+  text-shadow: 0 0 32px var(--accent-glow);
+}
+
+.gt-result-score-label {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+}
+
+.gt-result-list {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.gt-result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+}
+
+.gt-result-item--correct {
+  border-color: rgba(0, 255, 100, .3);
+}
+
+.gt-result-item--wrong {
+  border-color: rgba(255, 50, 50, .3);
+}
+
+.gt-result-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.gt-result-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.gt-result-track {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gt-result-artist {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.gt-result-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.gt-result-btn {
+  padding: 14px 28px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: transform .1s;
+  border: none;
+}
+
+.gt-result-btn:hover {
+  transform: translateY(-2px);
+}
+
+.gt-result-btn--primary {
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+}
+
+.gt-result-btn--secondary {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+/* ── Блоки подсказок (средний/сложный) ───────────────────── */
+.gt-hint-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+
+.gt-hint-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .gt-hint-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.gt-hint-cell {
+  border-radius: 12px;
+  padding: 10px 12px;
+  border: 1.5px solid transparent;
+  transition: background .2s, border-color .2s;
+  min-width: 0;
+}
+
+.gt-hint-cell--correct {
+  background: rgba(0, 255, 100, 0.12);
+  border-color: rgba(0, 255, 100, 0.4);
+}
+
+.gt-hint-cell--partial {
+  background: rgba(255, 180, 0, 0.12);
+  border-color: rgba(255, 180, 0, 0.4);
+}
+
+.gt-hint-cell--wrong {
+  background: rgba(255, 50, 50, 0.10);
+  border-color: rgba(255, 50, 50, 0.35);
+}
+
+.gt-hint-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.gt-hint-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+.gt-hint-cell--correct .gt-hint-value {
+  color: #00e664;
+}
+
+.gt-hint-cell--partial .gt-hint-value {
+  color: #ffb400;
+}
+
+.gt-hint-cell--wrong .gt-hint-value {
+  color: #ff5555;
+}
+
+/* ============================================================
+   УГАДАЙ ОЦЕНКУ  (rg-*)
+   ============================================================ */
+
+/* ── Игровой экран ─────────────────────────────────────────── */
+.rg-game-screen {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 24px 180px;
+}
+
+.rg-gt-header {
+  margin-bottom: 8px;
+}
+
+/* ── Карточка трека ────────────────────────────────────────── */
+.rg-track-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 28px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 200px;
+}
+
+.rg-track-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--accent-05), transparent);
+  pointer-events: none;
+}
+
+/* ── Обложка трека ─────────────────────────────────────────── */
+.rg-track-cover-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rg-track-cover {
+  width: 130px;
+  height: 130px;
+  border-radius: 16px;
+  background: var(--bg-secondary) center/cover no-repeat;
+  flex-shrink: 0;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+}
+
+.rg-track-cover--empty {
+  background: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rg-track-cover--empty::after {
+  content: "♪";
+  font-size: 40px;
+  color: var(--text-muted);
+  opacity: .4;
+}
+
+/* ── Кнопка воспроизведения ────────────────────────────────── */
+.rg-play-btn {
+  position: absolute;
+  bottom: -10px;
+  right: -10px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  border: 3px solid var(--bg-card, #111);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 16px var(--accent-glow);
+  transition: transform .15s, box-shadow .15s;
+  color: var(--btn-text-color, #000);
+}
+
+.rg-play-btn:hover {
+  transform: scale(1.12);
+  box-shadow: 0 6px 24px var(--accent-glow);
+}
+
+.rg-play-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rg-play-btn--playing {
+  animation: rg-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes rg-pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+
+  50% {
+    box-shadow: 0 4px 32px var(--accent-glow), 0 0 0 8px var(--accent-05);
+  }
+}
+
+/* ── Текст трека ───────────────────────────────────────────── */
+.rg-track-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.rg-track-num {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.rg-track-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  line-height: 1.2;
+  transition: color .3s;
+}
+
+
+
+.rg-track-artist {
+  font-size: 16px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Легендарный tier-hint переливается */
+#rg-tier-label.legendary {
+  background: linear-gradient(90deg, #65D9FF, #4AAEFF, #A5ECFF, #FFFFFF, #668CFF);
+  background-size: 100% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 4px rgba(56, 232, 242, 0.32);
+  animation: none;
+}
+
+/* Легендарный value-badge переливается */
+.rg-value-badge.legendary-badge {
+  background: linear-gradient(90deg, #65D9FF, #4AAEFF, #A5ECFF, #FFFFFF, #668CFF);
+  background-size: 100% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: none;
+  text-shadow: 0 0 5px rgba(112, 223, 255, 0.55), 0 0 11px rgba(197, 139, 255, 0.32) !important;
+}
+
+/* ── Секция ползунка ───────────────────────────────────────── */
+.rg-slider-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 28px 28px 22px;
+  margin-bottom: 20px;
+}
+
+.rg-slider-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.rg-slider-hint {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.rg-value-badge-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.rg-value-badge {
+  font-size: 42px;
+  font-weight: 900;
+  min-width: 90px;
+  text-align: right;
+  transition: color .1s, text-shadow .1s;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Ползунок ──────────────────────────────────────────────── */
+.rg-slider-wrap {
+  margin-bottom: 12px;
+}
+
+.rg-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  outline: none;
+  cursor: pointer;
+  --rg-thumb-color: #cd7f32;
+  --rg-thumb-glow: #cd7f3288;
+}
+
+.rg-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--rg-thumb-color);
+  cursor: pointer;
+  border: 3px solid var(--bg-primary, #111);
+  box-shadow: 0 0 14px var(--rg-thumb-glow);
+  transition: transform .1s, box-shadow .1s, background .15s;
+}
+
+.rg-slider::-moz-range-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--rg-thumb-color);
+  cursor: pointer;
+  border: 3px solid var(--bg-primary, #111);
+  box-shadow: 0 0 14px var(--rg-thumb-glow);
+  transition: background .15s;
+}
+
+.rg-slider:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+.rg-slider:active::-moz-range-thumb {
+  transform: scale(1.2);
+}
+
+.rg-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 10px;
+}
+
+/* ── Кнопка подтверждения ──────────────────────────────────── */
+.rg-confirm-btn {
+  width: 100%;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+  border: none;
+  border-radius: 16px;
+  padding: 20px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: transform .1s, box-shadow .15s;
+  font-family: var(--font-primary);
+}
+
+.rg-confirm-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px var(--accent-glow);
+}
+
+.rg-confirm-btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Фидбэк ────────────────────────────────────────────────── */
+.rg-feedback {
+  border-radius: 20px;
+  padding: 24px 28px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.rg-feedback--perfect {
+  background: rgba(0, 255, 100, .10);
+  border: 1.5px solid rgba(0, 255, 100, .35);
+}
+
+.rg-feedback--close {
+  background: rgba(255, 200, 0, .10);
+  border: 1.5px solid rgba(255, 200, 0, .35);
+}
+
+.rg-feedback--far {
+  background: rgba(255, 80, 80, .10);
+  border: 1.5px solid rgba(255, 80, 80, .25);
+}
+
+.rg-fb-points {
+  font-size: 32px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.rg-feedback--perfect .rg-fb-points {
+  color: #00e664;
+}
+
+.rg-feedback--close .rg-fb-points {
+  color: #ffc800;
+}
+
+.rg-feedback--far .rg-fb-points {
+  color: #ff5555;
+}
+
+.rg-fb-compare {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.rg-fb-compare strong {
+  color: var(--text-primary);
+}
+
+/* Мини-шкала сравнения */
+.rg-compare-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  margin: 16px 0 8px;
+  overflow: visible;
+}
+
+.rg-compare-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+}
+
+.rg-compare-marker {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.rg-compare-marker--real {
+  background: #00e664;
+  box-shadow: 0 0 10px #00e664;
+  z-index: 2;
+}
+
+.rg-compare-marker--guess {
+  background: var(--accent-primary);
+  box-shadow: 0 0 10px var(--accent-glow);
+  z-index: 3;
+}
+
+.rg-compare-legend {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.rg-compare-legend span::before {
+  content: "●";
+  margin-right: 5px;
+}
+
+.rg-compare-legend .rg-leg-real {
+  color: #00e664;
+}
+
+.rg-compare-legend .rg-leg-guess {
+  color: var(--accent-primary);
+}
+
+/* ── Итоговый экран ────────────────────────────────────────── */
+.rg-result-screen {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 24px 180px;
+  text-align: center;
+}
+
+.rg-result-list {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 28px 0 36px;
+}
+
+.rg-result-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.rg-result-item--perfect {
+  border-color: rgba(0, 255, 100, .4);
+}
+
+.rg-result-item--close {
+  border-color: rgba(255, 200, 0, .35);
+}
+
+.rg-result-item--far {
+  border-color: rgba(255, 80, 80, .3);
+}
+
+.rg-ri-cover {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: var(--bg-secondary) center/cover no-repeat;
+  flex-shrink: 0;
+}
+
+.rg-ri-info {
+  min-width: 0;
+}
+
+.rg-ri-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rg-ri-artist {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rg-ri-detail {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.rg-ri-pts {
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rg-result-item--perfect .rg-ri-pts {
+  color: #00e664;
+}
+
+.rg-result-item--close .rg-ri-pts {
+  color: #ffc800;
+}
+
+.rg-result-item--far .rg-ri-pts {
+  color: #ff5555;
+}
+
+/* ── Мобилка ───────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .rg-track-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    gap: 18px;
+  }
+
+  .rg-track-text {
+    text-align: center;
+  }
+
+  .rg-track-cover {
+    width: 110px;
+    height: 110px;
+  }
+
+  .rg-track-title {
+    font-size: 20px;
+  }
+
+  .rg-value-badge {
+    font-size: 34px;
+  }
+
+  .rg-result-item {
+    grid-template-columns: 44px 1fr auto;
+  }
+
+  .rg-ri-cover {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   САПЁР — Minesweeper minigame
+   Использует переменные темы сайта (--bg-card, --accent-primary и т.д.)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Выбор сложности ─────────────────────────────────────── */
+.ms-difficulty-screen {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px 180px;
+}
+
+.ms-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .ms-diff-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .ms-diff-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ms-diff-reward {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #f7c948;
+}
+
+.gt-diff-tag--ultra {
+  background: rgba(190, 60, 255, 0.18);
+  color: #c85bff;
+}
+
+/* ── Игровой экран ───────────────────────────────────────── */
+.ms-game-screen {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 16px 180px;
+}
+
+.ms-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 14px 0 12px;
+}
+
+.ms-stat {
+  min-width: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 8px 16px;
+  font-size: 24px;
+}
+
+.ms-stat span {
+  font-size: 20px;
+}
+
+.ms-stat b {
+  font-family: var(--font-primary);
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-face {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+
+.ms-face:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+  box-shadow: 0 8px 24px var(--shadow-color);
+}
+
+.ms-face:active {
+  transform: scale(.95);
+}
+
+.ms-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.ms-level-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ms-level-label b {
+  color: var(--text-primary);
+}
+
+.ms-level-label .ms-lv-reward {
+  color: #f7c948;
+  margin-left: 6px;
+}
+
+.ms-tools {
+  display: flex;
+  gap: 8px;
+}
+
+.ms-tool-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+
+.ms-tool-btn:hover {
+  border-color: var(--accent-primary);
+}
+
+.ms-tool-btn.active {
+  border-color: var(--accent-primary);
+  background: var(--accent-05, rgba(255, 255, 255, .06));
+  color: var(--accent-primary);
+}
+
+/* ── Поле ────────────────────────────────────────────────── */
+.ms-board-wrap {
+  position: relative;
+}
+
+.ms-board-scroll {
+  overflow: auto;
+  max-height: calc(100vh - 260px);
+  min-height: 200px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-card);
+  padding: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ms-board {
+  --ms-cell: 40px;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 1px;
+  background: var(--border-color);
+  border-radius: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+.ms-cell {
+  width: var(--ms-cell);
+  height: var(--ms-cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--ms-cell) * 0.58);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  background: var(--bg-secondary);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 -3px 0 rgba(0, 0, 0, .28);
+  transition: background .08s;
+  overflow: hidden;
+}
+
+.ms-cell:not(.open):hover {
+  background: var(--accent-05, rgba(255, 255, 255, .1));
+  box-shadow: inset 0 0 0 1px var(--accent-primary), inset 0 -3px 0 rgba(0, 0, 0, .28);
+}
+
+.ms-cell.open {
+  background: rgba(0, 0, 0, .28);
+  box-shadow: none;
+  cursor: default;
+}
+
+.ms-cell.open[data-n] {
+  cursor: pointer;
+}
+
+.ms-cell.flag,
+.ms-cell.mine,
+.ms-cell.wrong {
+  font-size: calc(var(--ms-cell) * 0.5);
+}
+
+.ms-cell.mine {
+  background: rgba(255, 255, 255, .08);
+  box-shadow: none;
+}
+
+.ms-cell.boom {
+  background: rgba(255, 50, 50, .55) !important;
+}
+
+.ms-cell.wrong {
+  background: rgba(255, 200, 0, .25);
+}
+
+/* Цвета цифр */
+.ms-cell[data-n="1"] {
+  color: #4aa8ff;
+}
+
+.ms-cell[data-n="2"] {
+  color: #37d67a;
+}
+
+.ms-cell[data-n="3"] {
+  color: #ff5c5c;
+}
+
+.ms-cell[data-n="4"] {
+  color: #a97cff;
+}
+
+.ms-cell[data-n="5"] {
+  color: #ff9d3d;
+}
+
+.ms-cell[data-n="6"] {
+  color: #2fd5d5;
+}
+
+.ms-cell[data-n="7"] {
+  color: #e8e8e8;
+}
+
+.ms-cell[data-n="8"] {
+  color: #9a9a9a;
+}
+
+.ms-board.ms-over .ms-cell:not(.open) {
+  cursor: default;
+}
+
+.ms-board.ms-over .ms-cell:not(.open):hover {
+  background: var(--bg-secondary);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 -3px 0 rgba(0, 0, 0, .28);
+}
+
+.ms-board.ms-over .ms-cell.mine:hover {
+  background: rgba(255, 255, 255, .08);
+  box-shadow: none;
+}
+
+/* ── Оверлей результата ──────────────────────────────────── */
+.ms-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 16px;
+  z-index: 5;
+  padding: 16px;
+  animation: ms-fade .25s ease;
+}
+
+@keyframes ms-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.ms-overlay-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 28px 32px;
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+}
+
+.ms-overlay-emoji {
+  font-size: 64px;
+  margin-bottom: 8px;
+  animation: gt-bounce .6s ease;
+}
+
+.ms-overlay-title {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ms-overlay-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.ms-overlay-reward {
+  display: inline-block;
+  font-size: 22px;
+  font-weight: 800;
+  color: #1a1a2e;
+  background: linear-gradient(135deg, #f5a623, #f7c948);
+  padding: 8px 20px;
+  border-radius: 30px;
+  margin-bottom: 16px;
+}
+
+.ms-overlay-reward--note {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, .07);
+}
+
+.ms-overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.ms-overlay-actions .gt-result-btn {
+  flex: 1 1 auto;
+}
+
+.ms-hint {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .ms-stat {
+    min-width: 90px;
+    font-size: 20px;
+    padding: 6px 12px;
+  }
+
+  .ms-face {
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
+  }
+
+  .ms-board-scroll {
+    padding: 6px;
+    max-height: calc(100vh - 300px);
+  }
+
+  .ms-overlay-card {
+    padding: 22px 18px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ШАХМАТЫ — выбор режима и бота
+   ═══════════════════════════════════════════════════════════ */
+.mg-mode-select {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.mg-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 600px) {
+  .mg-mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mg-bot-select {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.mg-color-picker {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: -12px 0 28px;
+}
+
+.mg-color-pill {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  padding: 9px 20px;
+  cursor: pointer;
+  transition: border-color .2s, color .2s, background .2s, transform .15s;
+}
+
+.mg-color-pill:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.mg-color-pill--active {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background: var(--accent-10);
+}
+
+.mg-bot-note {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 24px;
+}
+
+.mg-bot-count {
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.mg-bot-count--yes {
+  color: #00ff64;
+}
+
+.mg-bot-count--no {
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   02. Match 3
+   ============================================================ */
+
+/* ═══════════════════════════════════════════════════════════
+   ТРИ В РЯД (m3-*)
+   Экраны выбора сложности и игры. Переиспользует gt-diff-* и
+   gt-result-btn из minigames.css, цвета — из переменных темы.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Выбор сложности ─────────────────────────────────────── */
+.m3-difficulty-screen {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px 180px;
+}
+
+.m3-diff-meta {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.m3-diff-record {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  color: var(--text-muted);
+}
+
+.m3-diff-record--has {
+  color: #f7c948;
+}
+
+.m3-rules {
+  margin-top: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 4px 20px;
+}
+
+.m3-rules summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-primary);
+  list-style: none;
+}
+
+.m3-rules summary::-webkit-details-marker {
+  display: none;
+}
+
+.m3-rules summary::before {
+  content: "▸ ";
+  color: var(--accent-primary);
+}
+
+.m3-rules[open] summary::before {
+  content: "▾ ";
+}
+
+.m3-rules-body {
+  padding: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.m3-rules-body h4 {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--accent-primary);
+  text-transform: uppercase;
+}
+
+.m3-rules-body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.m3-rules-body li {
+  margin: 3px 0;
+}
+
+.m3-rules-body b {
+  color: var(--text-primary);
+}
+
+/* ── Игровой экран ───────────────────────────────────────── */
+.m3-game-screen {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 16px 180px;
+}
+
+.m3-panel {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 10px;
+  margin: 14px 0 8px;
+}
+
+.m3-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 8px 10px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.m3-stat small {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.m3-stat b {
+  font-family: var(--font-primary);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.m3-stat--score b {
+  color: var(--accent-primary);
+  font-size: 28px;
+}
+
+.m3-stat--record b {
+  font-size: 18px;
+}
+
+.m3-bump {
+  animation: m3-bump .25s ease;
+}
+
+@keyframes m3-bump {
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+.m3-plus {
+  border-color: #4ade80;
+  box-shadow: 0 0 18px rgba(74, 222, 128, .45);
+}
+
+.m3-low {
+  border-color: #ff4d4d;
+  animation: m3-low .6s ease-in-out infinite;
+}
+
+.m3-low b {
+  color: #ff6b6b;
+}
+
+@keyframes m3-low {
+  50% {
+    box-shadow: 0 0 20px rgba(255, 77, 77, .6);
+  }
+}
+
+.m3-time-track {
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .08);
+  margin-bottom: 10px;
+}
+
+.m3-time-track i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  border-radius: inherit;
+  transition: width .15s linear;
+}
+
+.m3-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.m3-level-label b {
+  color: var(--text-primary);
+}
+
+.m3-toolbar {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.m3-level-label {
+  flex: 1 1 auto;
+}
+
+.m3-board-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.m3-board {
+  --m3-cell: 52px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, .05) 0% 25%, transparent 0% 50%) 0 0 / calc(var(--m3-cell) * 2) calc(var(--m3-cell) * 2),
+    var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 40px var(--shadow-color);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-sizing: content-box;
+}
+
+/* ── Клетки ──────────────────────────────────────────────── */
+.m3-tile {
+  --r: 0;
+  --c: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--m3-cell);
+  height: var(--m3-cell);
+  transform: translate(calc(var(--c) * var(--m3-cell)), calc(var(--r) * var(--m3-cell)));
+  transition: transform .2s cubic-bezier(.3, .7, .4, 1);
+  cursor: pointer;
+  padding: calc(var(--m3-cell) * 0.07);
+  box-sizing: border-box;
+}
+
+.m3-gem {
+  width: 100%;
+  height: 100%;
+  border-radius: 28%;
+  background: linear-gradient(145deg, var(--g1), var(--g2));
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, .45),
+    inset 0 -4px 6px rgba(0, 0, 0, .28),
+    0 3px 8px rgba(0, 0, 0, .35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .22s ease, opacity .22s ease, filter .2s;
+}
+
+.m3-gem svg {
+  width: 74%;
+  height: 74%;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35));
+}
+
+.m3-tile:hover .m3-gem {
+  filter: brightness(1.12);
+}
+
+.m3-c0 {
+  --g1: #ff7a8c;
+  --g2: #d6243f;
+}
+
+.m3-c1 {
+  --g1: #5bb8ff;
+  --g2: #1f6fd1;
+}
+
+.m3-c2 {
+  --g1: #55e594;
+  --g2: #1a9d55;
+}
+
+.m3-c3 {
+  --g1: #ffd95a;
+  --g2: #d89a00;
+}
+
+.m3-c4 {
+  --g1: #b58aff;
+  --g2: #6b34d6;
+}
+
+.m3-c5 {
+  --g1: #ffa04d;
+  --g2: #d9591a;
+}
+
+.m3-c6 {
+  --g1: #ff7fdc;
+  --g2: #c4268f;
+}
+
+.m3-sel .m3-gem {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px #fff, 0 0 18px rgba(255, 255, 255, .6);
+}
+
+/* бустер «линия» */
+.m3-th .m3-gem,
+.m3-tv .m3-gem {
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, .5), inset 0 -4px 6px rgba(0, 0, 0, .25), 0 0 0 2px rgba(255, 255, 255, .85), 0 0 14px var(--g1);
+  animation: m3-glow 1.2s ease-in-out infinite;
+}
+
+.m3-th .m3-gem svg,
+.m3-tv .m3-gem svg {
+  width: 80%;
+  height: 80%;
+}
+
+@keyframes m3-glow {
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
+/* бомба 3×3 */
+.m3-tx .m3-gem {
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, .5), inset 0 -4px 6px rgba(0, 0, 0, .3), 0 0 0 2px rgba(255, 255, 255, .85), 0 0 16px var(--g1);
+  animation: m3-pulse .9s ease-in-out infinite;
+}
+
+.m3-tx .m3-gem svg {
+  width: 82%;
+  height: 82%;
+}
+
+@keyframes m3-pulse {
+  50% {
+    transform: scale(1.07);
+    filter: brightness(1.2);
+  }
+}
+
+.m3-tx.m3-sel .m3-gem {
+  animation: none;
+}
+
+/* радуга */
+.m3-cb .m3-gem {
+  background: conic-gradient(#ff4d6d, #ffd34d, #4dff88, #4dd2ff, #a64dff, #ff4d6d);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .7), 0 0 16px rgba(255, 255, 255, .55);
+  animation: m3-spin 3s linear infinite;
+}
+
+.m3-cb .m3-gem svg {
+  width: 62%;
+  height: 62%;
+  animation: m3-spin 3s linear infinite reverse;
+}
+
+@keyframes m3-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.m3-cb.m3-sel .m3-gem {
+  animation: none;
+}
+
+.m3-zap .m3-gem {
+  filter: brightness(1.7) saturate(1.4);
+  transform: scale(1.12);
+}
+
+.m3-spawn .m3-gem {
+  animation: m3-spawn .35s ease;
+}
+
+@keyframes m3-spawn {
+  0% {
+    transform: scale(.3);
+  }
+
+  60% {
+    transform: scale(1.25);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.m3-pop .m3-gem {
+  transform: scale(0);
+  opacity: 0;
+  animation: none;
+}
+
+/* ── Темп таймера ── */
+.m3-tempo {
+  --m3-heat: 0;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: .5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: color-mix(in srgb, #ff5a4d calc(var(--m3-heat) * 100%), var(--accent-primary));
+  border: 1px solid color-mix(in srgb, #ff5a4d calc(var(--m3-heat) * 100%), var(--border-color));
+  background: color-mix(in srgb, #ff5a4d calc(var(--m3-heat) * 18%), transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.m3-tempo--hot {
+  animation: m3-low .6s ease-in-out infinite;
+}
+
+/* ── Взрыв бомбы 3×3 ── */
+.m3-blast {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  width: calc(var(--m3-cell) * 3);
+  height: calc(var(--m3-cell) * 3);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .95) 0%, rgba(255, 190, 80, .7) 40%, transparent 70%);
+  opacity: 0;
+  animation: m3-blast .38s ease-out;
+}
+
+@keyframes m3-blast {
+  0% {
+    opacity: 0;
+    transform: scale(.3);
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* ── Лучи и всплывающие надписи ──────────────────────────── */
+.m3-beam {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  animation: m3-beam .32s ease-out;
+}
+
+.m3-beam--row {
+  left: 0;
+  width: 100%;
+  height: var(--m3-cell);
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .85), transparent);
+}
+
+.m3-beam--col {
+  top: 0;
+  height: 100%;
+  width: var(--m3-cell);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent);
+}
+
+@keyframes m3-beam {
+  0% {
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.m3-float {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  font-weight: 800;
+  font-size: 18px;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .8), 0 0 12px var(--accent-primary);
+  white-space: nowrap;
+  animation: m3-float .95s ease-out forwards;
+}
+
+.m3-float--time {
+  color: #4ade80;
+  font-size: 20px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .8);
+}
+
+.m3-float--combo {
+  top: 38% !important;
+  font-size: 26px;
+  color: #ffd34d;
+  letter-spacing: 1px;
+  animation-duration: 1.1s;
+}
+
+@keyframes m3-float {
+  0% {
+    opacity: 0;
+    margin-top: 10px;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    margin-top: -36px;
+  }
+}
+
+/* ── Оверлей результата ──────────────────────────────────── */
+.m3-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 16px;
+  padding: 14px;
+  animation: ms-fade .25s ease;
+}
+
+.m3-overlay-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 24px 26px;
+  text-align: center;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+}
+
+.m3-ov-emoji {
+  font-size: 56px;
+  margin-bottom: 6px;
+  animation: gt-bounce .6s ease;
+}
+
+.m3-ov-title {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.m3-ov-score {
+  font-family: var(--font-primary);
+  font-size: 42px;
+  font-weight: 800;
+  color: var(--accent-primary);
+}
+
+.m3-ov-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.m3-ov-record {
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.m3-ov-record--new {
+  color: #1a1a2e;
+  background: linear-gradient(135deg, #f5a623, #f7c948);
+  padding: 7px 18px;
+  border-radius: 30px;
+  display: inline-block;
+}
+
+.m3-overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.m3-overlay-actions .gt-result-btn {
+  flex: 1 1 auto;
+  padding: 12px 18px;
+}
+
+.m3-start-hint,
+.m3-hint {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.m3-start-hint {
+  color: var(--accent-primary);
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+@media (max-width: 520px) {
+  .m3-stat b {
+    font-size: 20px;
+  }
+
+  .m3-stat--score b {
+    font-size: 22px;
+  }
+
+  .m3-overlay-card {
+    padding: 18px 16px;
+  }
+
+  .m3-ov-score {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .m3-tile,
+  .m3-gem {
+    transition-duration: .01s;
+  }
+
+  .m3-th .m3-gem,
+  .m3-tv .m3-gem,
+  .m3-tx .m3-gem,
+  .m3-cb .m3-gem,
+  .m3-cb .m3-gem svg {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   03. Block Blast
+   ============================================================ */
+
+/* ============================================================
+   BLOCK BLAST v2 — глянцевые плитки, подсветка линий,
+   анимации очистки, комбо-баннеры.
+   Игровая зона всегда тёмная, поэтому цвета одинаково ярки
+   в светлой и тёмной теме сайта.
+   ============================================================ */
+
+.bb-difficulty,
+.bb-screen {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ── Экран ── */
+.bb-screen {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: calc(100dvh - 94px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 18px calc(104px + env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+}
+
+.bb-screen>.mg-back-btn {
+  margin-bottom: 4px;
+}
+
+/* ── Очки ── */
+.bb-panel {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  width: min(100%, 500px);
+  margin: 8px auto;
+}
+
+.bb-stat {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 14px;
+  text-align: center;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #1a2147, #10163a);
+  border: 1px solid rgba(130, 150, 255, .28);
+  box-shadow: 0 6px 18px rgba(8, 10, 40, .28), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+.bb-stat small {
+  display: block;
+  color: rgba(200, 212, 255, .66);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .9px;
+}
+
+.bb-stat b {
+  display: block;
+  color: #fff;
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.bb-stat--score b {
+  background: linear-gradient(100deg, #7fd4ff, #b69cff, #ff8fbd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bb-stat b.is-bump {
+  animation: bb-bump .32s ease-out;
+}
+
+@keyframes bb-bump {
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.14);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ── Цель: Архитектор легенд ── */
+.bb-goal {
+  width: min(100%, 500px);
+  margin: 0 auto 4px;
+}
+
+.bb-goal-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.bb-goal-top span:first-child {
+  color: var(--text-secondary, var(--text-muted));
+}
+
+.bb-goal-bar {
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(140, 155, 230, .18);
+}
+
+.bb-goal-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4cc3ff, #9b7bff, #ff6fa8);
+  box-shadow: 0 0 12px rgba(155, 123, 255, .65);
+  transition: width .5s cubic-bezier(.3, .8, .3, 1);
+}
+
+.bb-goal.is-done .bb-goal-bar i {
+  background: linear-gradient(90deg, #ffc94d, #ff8f5a, #ff6fa8);
+  box-shadow: 0 0 14px rgba(255, 201, 77, .75);
+}
+
+.bb-goal.is-done .bb-goal-top span:last-child {
+  color: #ffc94d;
+}
+
+.bb-status {
+  min-height: 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 8px 0;
+}
+
+/* ── Поле ── */
+.bb-board-wrap {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 500px, max(260px, calc(100dvh - 470px)));
+  margin: 0 auto;
+  padding: 10px;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(110, 130, 255, .18), transparent 62%),
+    linear-gradient(165deg, #171e44, #0d1230);
+  border: 1px solid rgba(130, 150, 255, .3);
+  box-shadow: 0 20px 54px rgba(6, 8, 30, .55), inset 0 0 0 1px rgba(255, 255, 255, .04), inset 0 -34px 60px rgba(0, 0, 0, .25);
+}
+
+.bb-board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  aspect-ratio: 1;
+  touch-action: none;
+}
+
+.bb-cell {
+  position: relative;
+  min-width: 0;
+  border-radius: 22%;
+  background: rgba(140, 155, 230, .085);
+  box-shadow: inset 0 0 0 1px rgba(160, 175, 255, .06);
+  transition: background .12s, box-shadow .12s, filter .12s;
+}
+
+.bb-cell.is-alt {
+  background: rgba(140, 155, 230, .145);
+}
+
+/* Глянцевая плитка (на поле, в лотке и под курсором) */
+.bb-cell.is-filled,
+.bb-cell.is-burst,
+.bb-mini-grid i,
+.bb-drag-ghost i {
+  background: var(--k);
+  background: linear-gradient(155deg,
+      color-mix(in srgb, var(--k) 52%, #fff) 0%,
+      var(--k) 42%,
+      color-mix(in srgb, var(--k) 70%, #000) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    inset 0 -3px 0 rgba(0, 0, 0, .2),
+    inset 0 0 0 1px rgba(255, 255, 255, .16),
+    0 2px 6px rgba(0, 0, 0, .35);
+}
+
+.bb-cell.is-filled::after,
+.bb-cell.is-burst::after,
+.bb-mini-grid i::after,
+.bb-drag-ghost i::after {
+  content: "";
+  position: absolute;
+  left: 13%;
+  top: 11%;
+  width: 44%;
+  height: 20%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .42);
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+.bb-mini-grid i,
+.bb-drag-ghost i {
+  position: relative;
+  display: block;
+  border-radius: 22%;
+}
+
+/* Установка */
+.bb-cell.is-pop {
+  animation: bb-pop .3s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+@keyframes bb-pop {
+  0% {
+    transform: scale(.5);
+    filter: brightness(1.6);
+  }
+
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+}
+
+/* Подсказка при перетаскивании */
+.bb-cell.is-preview {
+  background: color-mix(in srgb, var(--pk) 55%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pk) 85%, #fff), 0 0 12px color-mix(in srgb, var(--pk) 55%, transparent);
+}
+
+.bb-cell.is-invalid {
+  background: rgba(255, 90, 100, .3);
+  box-shadow: inset 0 0 0 2px rgba(255, 100, 110, .75);
+}
+
+.bb-cell.is-willclear {
+  animation: bb-willclear .55s ease-in-out infinite alternate;
+  z-index: 1;
+}
+
+.bb-cell.is-filled.is-willclear {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 2px #fff, 0 0 14px var(--pk, #fff);
+}
+
+@keyframes bb-willclear {
+  from {
+    filter: brightness(1.05);
+  }
+
+  to {
+    filter: brightness(1.55);
+  }
+}
+
+/* Очистка линии */
+.bb-cell.is-burst {
+  z-index: 3;
+  animation: bb-burst .6s cubic-bezier(.3, .6, .3, 1) var(--d, 0ms) both;
+}
+
+@keyframes bb-burst {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+    opacity: 1;
+  }
+
+  30% {
+    transform: scale(1.2);
+    filter: brightness(2.4);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(.08) rotate(30deg);
+    filter: brightness(2);
+    opacity: 0;
+  }
+}
+
+/* Эффекты поверх поля */
+.bb-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.bb-particle {
+  position: absolute;
+  border-radius: 30%;
+  box-shadow: 0 0 8px currentColor;
+  will-change: transform, opacity;
+}
+
+.bb-float {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: clamp(16px, 4.2vw, 22px);
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .75), 0 0 14px rgba(120, 160, 255, .85);
+  animation: bb-float 1s ease-out forwards;
+}
+
+.bb-float.is-small {
+  font-size: clamp(12px, 3.2vw, 15px);
+  opacity: .9;
+  animation-duration: .8s;
+}
+
+.bb-float.is-big {
+  font-size: clamp(22px, 6vw, 32px);
+  color: #ffe27a;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .8), 0 0 18px rgba(255, 190, 60, .9);
+}
+
+@keyframes bb-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20%) scale(.6);
+  }
+
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(1.15);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -190%) scale(1);
+  }
+}
+
+.bb-combo {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 8;
+  transform: translate(-50%, -50%) scale(.6);
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bb-combo b {
+  display: block;
+  font-size: clamp(22px, 6.4vw, 36px);
+  font-weight: 900;
+  letter-spacing: .5px;
+  background: linear-gradient(100deg, #7fd4ff, #b69cff, #ff8fbd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .65));
+}
+
+.bb-combo span {
+  display: block;
+  margin-top: 2px;
+  font-size: clamp(12px, 3.4vw, 15px);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .8);
+}
+
+.bb-combo.is-great b {
+  background-image: linear-gradient(100deg, #ffe27a, #ff9f5a, #ff6fa8);
+}
+
+.bb-combo.is-epic b {
+  background-image: linear-gradient(100deg, #fff1a8, #ffc94d, #ff7ab0, #9b7bff);
+  font-size: clamp(26px, 7.4vw, 42px);
+}
+
+.bb-combo.is-show {
+  animation: bb-banner 1.3s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+
+@keyframes bb-banner {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.5);
+  }
+
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+
+  28% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -62%) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -90%) scale(.96);
+  }
+}
+
+.bb-board-wrap.is-shake {
+  animation: bb-shake .32s ease-out;
+}
+
+.bb-board-wrap.is-shake-big {
+  animation: bb-shake-big .45s ease-out;
+}
+
+@keyframes bb-shake {
+  20% {
+    transform: translate(-2px, 1px);
+  }
+
+  40% {
+    transform: translate(2px, -1px);
+  }
+
+  60% {
+    transform: translate(-1px, 1px);
+  }
+
+  80% {
+    transform: translate(1px, 0);
+  }
+}
+
+@keyframes bb-shake-big {
+  15% {
+    transform: translate(-4px, 2px) rotate(-.3deg);
+  }
+
+  35% {
+    transform: translate(4px, -2px) rotate(.3deg);
+  }
+
+  55% {
+    transform: translate(-3px, 2px);
+  }
+
+  75% {
+    transform: translate(2px, -1px);
+  }
+}
+
+/* ── Лоток с фигурами ── */
+.bb-pieces {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: min(100%, 500px);
+  margin: 14px auto 0;
+}
+
+.bb-piece {
+  container-type: inline-size;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  cursor: grab;
+  background: linear-gradient(160deg, #1a2147, #11173b);
+  border: 1px solid rgba(150, 165, 255, .24);
+  box-shadow: 0 6px 16px rgba(8, 10, 40, .25), inset 0 1px 0 rgba(255, 255, 255, .05);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform .15s, border-color .15s, box-shadow .15s, opacity .15s, filter .15s;
+}
+
+.bb-piece:hover:not(.is-used):not(.is-stuck):not(.is-dragging) {
+  transform: translateY(-3px);
+  border-color: rgba(170, 190, 255, .7);
+  box-shadow: 0 10px 22px rgba(8, 10, 40, .4), 0 0 16px rgba(120, 150, 255, .22);
+}
+
+.bb-piece:active:not(.is-used) {
+  cursor: grabbing;
+}
+
+.bb-piece.is-dragging {
+  opacity: .22;
+}
+
+.bb-piece.is-stuck {
+  opacity: .5;
+  filter: grayscale(.55);
+}
+
+.bb-piece.is-used {
+  opacity: .1;
+  pointer-events: none;
+  cursor: default;
+}
+
+.bb-piece.is-new {
+  animation: bb-slot-in .45s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+
+.bb-piece.is-shake {
+  animation: bb-slot-shake .35s ease-out;
+}
+
+@keyframes bb-slot-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(.8);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bb-slot-shake {
+  20% {
+    transform: translateX(-6px);
+  }
+
+  40% {
+    transform: translateX(6px);
+  }
+
+  60% {
+    transform: translateX(-4px);
+  }
+
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.bb-mini-grid {
+  --mc: 16px;
+  --mc: min(22px, calc(64cqw / max(var(--cols, 3), 3)), calc(72px / max(var(--rows, 3), 3)));
+  display: grid;
+  gap: max(2px, calc(var(--mc) * .12));
+  pointer-events: none;
+}
+
+.bb-mini-grid i {
+  width: var(--mc);
+  height: var(--mc);
+}
+
+/* Фигура под курсором */
+.bb-drag-ghost {
+  position: fixed;
+  z-index: 5000;
+  pointer-events: none;
+  display: grid;
+  transform: translate(-50%, -50%) scale(1.05);
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .45));
+  animation: bb-ghost-in .14s ease-out;
+}
+
+@keyframes bb-ghost-in {
+  from {
+    transform: translate(-50%, -50%) scale(.6);
+    opacity: .5;
+  }
+
+  to {
+    transform: translate(-50%, -50%) scale(1.05);
+    opacity: 1;
+  }
+}
+
+.bb-hint {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 12px auto;
+  max-width: 460px;
+}
+
+.bb-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px auto 0;
+  flex-wrap: wrap;
+}
+
+/* ── Конец игры ── */
+.bb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 6, 24, .74);
+  backdrop-filter: blur(8px);
+}
+
+.bb-overlay-card {
+  width: min(100%, 390px);
+  padding: 28px 24px;
+  border-radius: 26px;
+  text-align: center;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(120, 140, 255, .2), transparent 60%), linear-gradient(165deg, #1a2147, #0d1230);
+  border: 1px solid rgba(140, 160, 255, .35);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .08);
+  animation: bb-overlay-in .4s cubic-bezier(.3, 1.3, .5, 1);
+}
+
+@keyframes bb-overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.bb-over-icon {
+  font-size: 52px;
+  margin-bottom: 6px;
+}
+
+.bb-over-title {
+  font-size: 25px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.bb-over-score {
+  font-size: 46px;
+  font-weight: 900;
+  margin: 8px 0;
+  background: linear-gradient(100deg, #7fd4ff, #b69cff, #ff8fbd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bb-over-best,
+.bb-over-reward,
+.bb-over-goal {
+  color: rgba(205, 215, 255, .75);
+  margin: 5px 0 12px;
+}
+
+.bb-over-goal {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ── Адаптив ── */
+@media (max-height: 760px) {
+  .bb-screen {
+    padding-top: 4px;
+  }
+
+  .bb-board-wrap {
+    width: min(100%, 440px, max(240px, calc(100dvh - 420px)));
+    padding: 8px;
+  }
+
+  .bb-panel {
+    margin: 6px auto;
+  }
+
+  .bb-stat {
+    padding: 6px 12px;
+  }
+
+  .bb-stat b {
+    font-size: 22px;
+  }
+
+  .bb-status {
+    margin: 5px 0;
+    min-height: 18px;
+  }
+
+  .bb-piece {
+    min-height: 70px;
+  }
+
+  .bb-hint {
+    margin: 7px auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .bb-screen {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .bb-board-wrap {
+    padding: 7px;
+    border-radius: 18px;
+  }
+
+  .bb-board {
+    gap: 3px;
+  }
+
+  .bb-stat b {
+    font-size: 22px;
+  }
+
+  .bb-piece {
+    min-height: 78px;
+    border-radius: 14px;
+  }
+}
+
+/* ── Экономия ресурсов ── */
+html.perf-mode .bb-cell.is-willclear,
+html.perf-mode .bb-board-wrap.is-shake,
+html.perf-mode .bb-board-wrap.is-shake-big {
+  animation: none;
+}
+
+html.perf-mode .bb-overlay {
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .bb-cell.is-pop,
+  .bb-cell.is-willclear,
+  .bb-piece.is-new,
+  .bb-board-wrap.is-shake,
+  .bb-board-wrap.is-shake-big,
+  .bb-stat b.is-bump {
+    animation: none;
+  }
+
+  .bb-cell.is-burst {
+    animation-duration: .2s;
+  }
+}
+
+/* ============================================================
+   04. Игровая статистика
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════════════════
+   ИГРОВАЯ СТАТИСТИКА (вкладка профиля и профиля артиста)
+   Цвета берутся из переменных темы (--accent-*), поэтому вкладка
+   подстраивается под выбранную тему сайта.
+   ══════════════════════════════════════════════════════════════ */
+.gs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.gs-card--wide {
+  grid-column: 1 / -1;
+}
+
+.gs-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-20);
+  border-radius: 22px;
+  padding: 22px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: gsIn 0.45s cubic-bezier(.2, .7, .2, 1) forwards;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+
+.gs-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--accent-10) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.gs-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 2px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--accent-primary), transparent 70%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.gs-card:hover {
+  border-color: var(--accent-glow);
+  box-shadow: 0 8px 28px var(--accent-20);
+}
+
+@keyframes gsIn {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Шапка карточки ── */
+.gs-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  width: auto;
+  height: auto;
+  padding: 0 0 16px;
+  background: none;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.gs-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background: linear-gradient(135deg, var(--accent-20), var(--accent-05));
+  border: 1px solid var(--accent-30);
+  box-shadow: 0 4px 14px var(--accent-10);
+  flex-shrink: 0;
+}
+
+.gs-card-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.gs-card-title {
+  font-family: var(--font-primary);
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--accent-primary);
+}
+
+.gs-card-sub {
+  font-size: 11px;
+  color: var(--text-muted, rgba(255, 255, 255, 0.5));
+}
+
+/* ── Шахматы: крупное число ── */
+.gs-big {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0 2px;
+}
+
+.gs-big-num {
+  font-family: var(--font-primary);
+  font-size: 54px;
+  line-height: 1;
+  color: var(--accent-primary);
+  text-shadow: 0 0 24px var(--accent-40);
+}
+
+.gs-big-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ── Плашка сложности ── */
+.gs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--gs-c);
+  background: color-mix(in srgb, var(--gs-c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gs-c) 35%, transparent);
+  white-space: nowrap;
+}
+
+.gs-pill em {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 10px;
+  opacity: 0.65;
+}
+
+/* ── Строки со счётом ── */
+.gs-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+
+.gs-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.gs-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gs-row-main {
+  font-family: var(--font-primary);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--gs-c);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gs-trophy {
+  font-size: 18px;
+  filter: drop-shadow(0 0 8px rgba(255, 200, 40, 0.7));
+}
+
+.gs-row-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.gs-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.gs-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gs-c) 55%, transparent), var(--gs-c));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--gs-c) 60%, transparent);
+  transform-origin: left;
+  animation: gsBar 0.9s cubic-bezier(.2, .7, .2, 1) both 0.15s;
+}
+
+@keyframes gsBar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.gs-row--perfect .gs-bar i {
+  background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.6);
+}
+
+.gs-row--perfect .gs-row-main {
+  color: #fde047;
+}
+
+.gs-row--perfect .gs-row-sub {
+  color: rgba(253, 224, 71, 0.7);
+}
+
+.gs-row--empty .gs-row-main {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.gs-row--empty .gs-pill {
+  opacity: 0.6;
+}
+
+/* ── Сапёр ── */
+.gs-ms-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+
+.gs-ms-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.3fr) 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 3px solid var(--gs-c);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.gs-ms-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateX(3px);
+}
+
+.gs-ms-row--empty {
+  opacity: 0.6;
+}
+
+.gs-ms-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gs-ms-stat b {
+  font-family: var(--font-primary);
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 400;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-ms-stat--time b {
+  color: var(--gs-c);
+}
+
+.gs-ms-stat small {
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* ── Три в ряд ── */
+.gs-m3-rows {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  position: relative;
+}
+
+.gs-m3-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 3px solid var(--gs-c);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.gs-m3-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-2px);
+}
+
+.gs-m3-row b {
+  font-family: var(--font-primary);
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 400;
+  color: var(--gs-c);
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-m3-row small {
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.gs-m3-row--empty {
+  opacity: 0.6;
+}
+
+.gs-m3-row--empty b {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.gs-skel {
+  min-height: 170px;
+  border-radius: 20px;
+}
+
+@media (max-width: 720px) {
+  .gs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gs-ms-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .gs-m3-rows {
+    grid-template-columns: 1fr;
+  }
+
+  .gs-ms-row .gs-pill {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .gs-big-num {
+    font-size: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gs-card,
+  .gs-bar i {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Block Blast game statistics */
+.gs-bb-stats {
+  font-family: var(--font-primary);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gs-bb-stats>div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(139, 92, 246, .22);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(30, 27, 75, .42), rgba(8, 47, 73, .24));
+}
+
+.gs-bb-icon {
+  grid-row: span 2;
+  font-size: 25px;
+}
+
+.gs-bb-stats b {
+  font-family: var(--font-primary);
+  font-size: 25px;
+  line-height: 1.15;
+  font-weight: normal;
+  color: var(--text-primary, #fff);
+}
+
+.gs-bb-stats small {
+  font-family: var(--font-primary);
+  color: var(--text-secondary, #9ca3af);
+  font-size: 10px;
+  letter-spacing: .1px;
+}
+
+.gs-card--blockblast {
+  border-color: rgba(139, 92, 246, .3);
+}
+
+@media(max-width:520px) {
+  .gs-bb-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   05. Игровые рекорды
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════════════════
+   РЕКОРДЫ САЙТА — боковой блок на странице «Игры»
+   Цвета берутся из переменных темы, блок подстраивается под тему сайта.
+   ══════════════════════════════════════════════════════════════ */
+
+/* Главный экран «Игр»: слева выбор игры, справа рекорды */
+.mg-game-select {
+  max-width: 1280px;
+}
+
+.mg-home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: stretch;
+  /* панель рекордов тянется на высоту сетки игр */
+}
+
+.mg-home-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mg-home-main .mg-games-grid {
+  flex: 1;
+  grid-auto-rows: 1fr;
+}
+
+/* карточки игр выравниваются по высоте с панелью */
+
+.mg-records {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-20);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.mg-records::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--accent-10) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.mg-records>* {
+  position: relative;
+}
+
+/* ── Заголовок ── */
+.gr-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gr-head-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  background: var(--accent-15);
+  border: 1px solid var(--accent-30);
+  border-radius: 14px;
+}
+
+.gr-head-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gr-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--text-primary);
+}
+
+.gr-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ── Выбор игры (иконки) ── */
+.gr-games {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.gr-game {
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  background: var(--accent-05);
+  border: 1px solid var(--accent-15);
+  border-radius: 12px;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+
+.gr-game:hover {
+  background: var(--accent-15);
+  transform: translateY(-1px);
+}
+
+.gr-game.is-active {
+  background: var(--accent-25);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 14px var(--accent-30);
+}
+
+.gr-game-name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  padding: 2px 2px 0;
+}
+
+.gr-game-name em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ── Переключатель статистики ── */
+.gr-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--accent-05);
+  border: 1px solid var(--accent-15);
+  border-radius: 12px;
+}
+
+.gr-seg-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+
+.gr-seg-btn:hover {
+  color: var(--text-primary);
+}
+
+.gr-seg-btn.is-active {
+  background: var(--accent-25);
+  color: var(--text-primary);
+}
+
+/* ── Уровни сложности ── */
+.gr-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gr-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--accent-20);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s;
+}
+
+.gr-level:hover {
+  border-color: var(--accent-50);
+}
+
+.gr-level.is-active {
+  background: var(--accent-20);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+/* ── Список ── */
+.gr-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+}
+
+/* без прыжков высоты при смене таблицы */
+.gr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gr-item {
+  display: grid;
+  grid-template-columns: 26px 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  background: var(--accent-05);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+
+.gr-item:hover,
+.gr-item:focus-visible {
+  background: var(--accent-10);
+  border-color: var(--accent-30);
+  transform: translateX(2px);
+  outline: none;
+}
+
+.gr-item--me {
+  border-color: var(--accent-40);
+  background: var(--accent-10);
+}
+
+.gr-rank {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.gr-item--p1 .gr-rank,
+.gr-item--p2 .gr-rank,
+.gr-item--p3 .gr-rank {
+  color: #1a1a1a;
+  border-radius: 50%;
+}
+
+.gr-item--p1 .gr-rank {
+  background: linear-gradient(135deg, #ffe27a, #f5b301);
+}
+
+.gr-item--p2 .gr-rank {
+  background: linear-gradient(135deg, #f1f3f5, #aeb6bf);
+}
+
+.gr-item--p3 .gr-rank {
+  background: linear-gradient(135deg, #f0b27a, #c0702f);
+}
+
+.gr-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--accent-10);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--accent-30);
+}
+
+.gr-name-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+}
+
+.gr-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.gr-me {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-25);
+  color: var(--text-primary);
+}
+
+.gr-extra {
+  font-size: 11px;
+  color: var(--text-muted);
+  width: 100%;
+}
+
+.gr-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+
+.gr-val b {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-val small {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.gr-more {
+  align-self: center;
+  margin-top: 10px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--accent-20);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+
+.gr-more:hover {
+  background: var(--accent-10);
+  border-color: var(--accent-50);
+}
+
+.gr-empty {
+  padding: 26px 12px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  border: 1px dashed var(--accent-20);
+  border-radius: 14px;
+}
+
+.gr-retry {
+  display: block;
+  margin: 10px auto 0;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--accent-15);
+  border: 1px solid var(--accent-30);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.gr-skel {
+  height: 52px;
+  margin-bottom: 6px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, var(--accent-05), var(--accent-15), var(--accent-05));
+  background-size: 200% 100%;
+  animation: grShimmer 1.2s linear infinite;
+}
+
+@keyframes grShimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ── Адаптив: на узких экранах блок уходит под выбор игры ── */
+@media (max-width: 1050px) {
+  .mg-home-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .gr-body {
+    min-height: 0;
+  }
+
+  .mg-game-select {
+    max-width: 900px;
+  }
+}
+
+@media (max-width: 600px) {
+  .mg-records {
+    padding: 16px 12px 14px;
+    border-radius: 18px;
+  }
+
+  .gr-item {
+    grid-template-columns: 24px 34px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .gr-avatar {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-skel {
+    animation: none;
+  }
+
+  .gr-item,
+  .gr-game {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   06. Игровые звуки
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════════════════
+   Кнопка звука на странице «Игры» (js/game-sounds.js)
+   Видна только на странице игр (живёт внутри #minigames-page).
+   ══════════════════════════════════════════════════════════════ */
+.mg-sound-ctl {
+  position: fixed;
+  top: 64px;
+  right: 18px;
+  z-index: 50;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0;
+  padding: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-30);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+}
+
+.mg-sound-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-primary);
+  background: var(--accent-15);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background .2s, transform .2s, color .2s;
+}
+
+.mg-sound-btn:hover {
+  background: var(--accent-30);
+  transform: scale(1.06);
+}
+
+.mg-sound-ctl.is-muted .mg-sound-btn {
+  color: var(--text-muted);
+  background: transparent;
+}
+
+/* Ползунок громкости выезжает при наведении / фокусе */
+.mg-sound-ctl input[type="range"] {
+  width: 0;
+  margin: 0;
+  opacity: 0;
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+  transition: width .25s ease, margin .25s ease, opacity .2s ease;
+}
+
+.mg-sound-ctl:hover input[type="range"],
+.mg-sound-ctl:focus-within input[type="range"] {
+  width: 88px;
+  margin: 0 8px 0 10px;
+  opacity: 1;
+}
+
+.mg-sound-ctl.is-muted input[type="range"] {
+  opacity: .5;
+}
+
+@media (max-width: 768px) {
+
+  /* на телефонах навигация снизу, поэтому кнопку поднимаем к верху экрана */
+  .mg-sound-ctl {
+    top: 12px;
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .mg-sound-ctl input[type="range"],
+  .mg-sound-btn {
+    transition: none;
+  }
+}

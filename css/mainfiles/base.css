@@ -1,0 +1,635 @@
+/* ===== ИКОНКИ ===== */
+
+.ico {
+  display: inline-block;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  stroke: var(--accent-primary);
+}
+
+.fire-ico {
+  width: 0.9em;
+  height: 0.9em;
+  stroke: red;
+  fill: yellow;
+}
+
+.ico[fill="currentColor"] {
+  fill: var(--accent-primary);
+  stroke: none;
+}
+
+h1 .ico,
+h2 .ico,
+h3 .ico,
+h4 .ico,
+.gradient-text .ico,
+.section-title .ico,
+.chart-title .ico,
+.page-title-h2 .ico {
+  width: 1.1em;
+  height: 1.1em;
+  stroke: var(--accent-primary);
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+}
+
+.hero-badge .ico {
+  width: 1em;
+  height: 1em;
+  filter: drop-shadow(0 0 8px var(--accent-glow));
+}
+
+.pp-section-icon .ico,
+.up-section-icon .ico {
+  width: 18px;
+  height: 18px;
+  stroke: var(--accent-primary);
+  filter: drop-shadow(0 0 5px var(--accent-glow));
+}
+
+.pp-stat-icon .ico {
+  width: 20px;
+  height: 20px;
+  stroke: var(--accent-primary);
+  filter: drop-shadow(0 0 4px var(--accent-glow));
+}
+
+.rating-tab .ico {
+  width: 14px;
+  height: 14px;
+  vertical-align: -0.1em;
+}
+
+.rating-tab.active .ico {
+  stroke: var(--accent-primary);
+  filter: drop-shadow(0 0 4px var(--accent-glow));
+}
+
+.rating-icon .ico,
+.trb-star .ico,
+.album-meta-rating .ico,
+.adp-rating-stat .ico {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  stroke: none;
+  color: inherit;
+  filter: none;
+}
+
+.trb-bronze .ico {
+  fill: #cd7f32;
+  color: #cd7f32;
+}
+
+.trb-silver .ico {
+  fill: #a8a9ad;
+  color: #a8a9ad;
+}
+
+.trb-gold .ico {
+  fill: #ffd700;
+  color: #ffd700;
+}
+
+.album-rating.bronze .ico {
+  fill: #cd7f32;
+  color: #cd7f32;
+}
+
+.album-rating.silver .ico {
+  fill: #a8a9ad;
+  color: #a8a9ad;
+}
+
+.rw-card-crown .ico {
+  width: 28px;
+  height: 28px;
+  stroke: var(--accent-primary);
+  filter: drop-shadow(0 0 8px var(--accent-glow));
+}
+
+.rw-card-winner .ico {
+  width: 22px;
+  height: 22px;
+  stroke: var(--accent-primary);
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+}
+
+.rw-divider-star .ico {
+  width: 14px;
+  height: 14px;
+  stroke: var(--accent-primary);
+  opacity: 0.4;
+}
+
+.notif-close-btn .ico {
+  width: 14px;
+  height: 14px;
+  stroke: var(--text-muted);
+}
+
+.notif-close-btn:hover .ico {
+  stroke: var(--text-primary);
+}
+
+.notif-btn .ico {
+  width: 12px;
+  height: 12px;
+}
+
+.settings-section-title .ico {
+  width: 16px;
+  height: 16px;
+  stroke: var(--accent-primary);
+  vertical-align: -0.15em;
+  margin-right: 4px;
+}
+
+.releases-sort-toggle-btn .ico,
+.releases-tags-toggle-btn .ico,
+.releases-sort-item .ico {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  filter: none;
+}
+
+.chat-empty-icon .ico {
+  width: 40px;
+  height: 40px;
+  stroke: var(--accent-primary);
+  opacity: 0.4;
+}
+
+/* ===== ОСНОВА ===== */
+
+html {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-primary) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--gradient-start), var(--gradient-end));
+  border-radius: 10px;
+  border: 2px solid #0a0a0f;
+  background-clip: padding-box;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+  background-clip: padding-box;
+}
+
+body {
+  margin-inline: 0;
+  margin-top: 50px;
+  height: calc(100% - 100px);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  font-family: var(--font-primary);
+  background-color: #0a0a0f;
+  overflow-x: hidden;
+}
+
+a {
+  color: white;
+  text-decoration: none;
+}
+
+label {
+  color: white;
+  font-family: var(--font-primary);
+  font-size: 20px;
+}
+
+.mini {
+  font-family: var(--font-primary);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 10px;
+}
+
+/* Фон нарисован «по каналам»: красный = основной цвет темы,
+   зелёный = вторичный, синий = третий, чёрный = фон. SVG-фильтр (index.html)
+   красит каналы в цвета выбранной темы — см. js/app/appearance.js.
+   Волны используют прозрачное WebM-видео 1920×500, 25 FPS вместо GIF.
+   Пустые области кадра удалены: цветовая матрица обрабатывает только полосу
+   линий, а не весь экран. Геометрия ниже повторяет исходный object-fit: cover
+   для полного кадра 1920×1080, поэтому положение волн не меняется. */
+#bg-glow,
+#bg-animation {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#bg-glow {
+  z-index: -3;
+  background-color: #000;
+  background-image:
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 0%, rgba(0,0,0,.02) 25%, rgba(0,0,0,.09) 50%, rgba(0,0,0,.2) 75%, rgba(0,0,0,.35) 100%),
+    radial-gradient(circle 69.3vh at 25% 35%,
+      rgb(0,125,0) 0.0%,
+      rgb(0,122,0) 8.3%,
+      rgb(0,114,0) 16.7%,
+      rgb(0,102,0) 25.0%,
+      rgb(0,86,0) 33.3%,
+      rgb(0,68,0) 41.7%,
+      rgb(0,50,0) 50.0%,
+      rgb(0,35,0) 58.3%,
+      rgb(0,22,0) 66.7%,
+      rgb(0,13,0) 75.0%,
+      rgb(0,7,0) 83.3%,
+      rgb(0,4,0) 91.7%,
+      rgb(0,2,0) 100.0%),
+    radial-gradient(circle 56.1vh at 78% 72%,
+      rgb(72,0,0) 0.0%,
+      rgb(70,0,0) 8.3%,
+      rgb(64,0,0) 16.7%,
+      rgb(56,0,0) 25.0%,
+      rgb(46,0,0) 33.3%,
+      rgb(36,0,0) 41.7%,
+      rgb(26,0,0) 50.0%,
+      rgb(18,0,0) 58.3%,
+      rgb(11,0,0) 66.7%,
+      rgb(7,0,0) 75.0%,
+      rgb(4,0,0) 83.3%,
+      rgb(2,0,0) 91.7%,
+      rgb(1,0,0) 100.0%),
+    radial-gradient(circle 49.5vh at 72% 25%,
+      rgb(0,0,66) 0.0%,
+      rgb(0,0,64) 8.3%,
+      rgb(0,0,59) 16.7%,
+      rgb(0,0,52) 25.0%,
+      rgb(0,0,42) 33.3%,
+      rgb(0,0,33) 41.7%,
+      rgb(0,0,24) 50.0%,
+      rgb(0,0,16) 58.3%,
+      rgb(0,0,10) 66.7%,
+      rgb(0,0,6) 75.0%,
+      rgb(0,0,3) 83.3%,
+      rgb(0,0,2) 91.7%,
+      rgb(0,0,1) 100.0%);
+  background-blend-mode: normal, screen, screen, screen;
+  filter: url(#bg-tint-base);
+}
+
+#bg-animation {
+  z-index: -2;
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Исходная картинка остаётся основой, а два цветовых слоя темы
+     мягко подсвечивают её независимо друг от друга. */
+  background-image:
+    radial-gradient(
+      ellipse 76% 72% at 22% 34%,
+      color-mix(in srgb, var(--accent-primary, #00ff9d) 27%, transparent) 0%,
+      color-mix(in srgb, var(--accent-primary, #00ff9d) 12%, transparent) 42%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 72% 68% at 80% 27%,
+      color-mix(in srgb, var(--accent-secondary, #7a04eb) 27%, transparent) 0%,
+      color-mix(in srgb, var(--accent-secondary, #7a04eb) 12%, transparent) 44%,
+      transparent 78%
+    ),
+    url("../../images/space-background-neutral.png");
+  background-position: center, center, center center;
+  background-size: 100% 100%, 100% 100%, cover;
+  background-repeat: no-repeat;
+  background-blend-mode: screen, screen, normal;
+  filter: none;
+  opacity: 1;
+  pointer-events: none;
+}
+
+#bg-video {
+  display: none !important;
+}
+
+/* ===== ТЕКСТ ===== */
+
+.gradient-text {
+  background: linear-gradient(90deg, var(--gradient-start), var(--accent-secondary), var(--gradient-end));
+  background-size: 100% 100%;
+  background-position: 50% 50%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: none;
+}
+
+/* ===== ЗАГОЛОВКИ СТРАНИЦ ===== */
+
+.page-header-new {
+  text-align: center;
+  padding-top: 20px;
+}
+
+.page-title-h2 {
+  font-size: clamp(24px, 5vw, 48px);
+  font-family: var(--font-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.page-title-h2 .gradient-text {
+  display: flex;
+  align-items: center;
+}
+
+@keyframes icon-gradient {
+  0% {
+    stroke: var(--gradient-start);
+  }
+
+  50% {
+    stroke: var(--accent-secondary);
+  }
+
+  100% {
+    stroke: var(--gradient-start);
+  }
+}
+
+.page-title-icon {
+  animation: none;
+  stroke: var(--accent-primary);
+  vertical-align: middle;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+/* ========== ПРЕЛОАДЕР ========== */
+.page-preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #0a0a14 0%, #1a1a2f 100%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+  gap: 20px;
+}
+
+.page-preloader.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-spinner {
+  width: 60px;
+  height: 60px;
+  border: 4px solid var(--accent-20);
+  border-top: 4px solid var(--accent-primary);
+  border-right: 4px solid var(--accent-primary);
+  border-radius: 50%;
+  animation: spinner 1s linear infinite;
+  box-shadow: 0 0 20px var(--accent-30);
+}
+
+.preloader-text {
+  font-size: 24px;
+  font-family: var(--font-primary);
+  letter-spacing: 2px;
+  animation: textPulse 1.5s ease-in-out infinite;
+}
+
+/* ========== АНИМАЦИИ ========== */
+.page-transition {
+  animation: pageFadeIn 0.5s ease-out forwards;
+}
+
+.page-transition-out {
+  animation: pageFadeOut 0.3s ease-in forwards;
+}
+
+.page-title-animate {
+  animation: titleGlow 0.8s ease-out;
+}
+
+.tab-transition {
+  animation: tabSwitch 0.3s ease-out;
+}
+
+.hover-lift {
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0, 238, 255, 0.3);
+}
+
+.color-transition {
+  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes titleGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+    text-shadow: 0 0 0 rgba(0, 238, 255, 0);
+  }
+
+  50% {
+    opacity: 0.8;
+    transform: scale(1.02);
+    text-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    text-shadow: 0 0 0 rgba(0, 238, 255, 0);
+  }
+}
+
+@keyframes tabSwitch {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes spinner {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes textPulse {
+
+  0%,
+  100% {
+    opacity: 0.7;
+    text-shadow: 0 0 10px rgba(0, 238, 255, 0.3);
+  }
+
+  50% {
+    opacity: 1;
+    text-shadow: 0 0 20px rgba(0, 238, 255, 0.8);
+  }
+}
+
+/* titleGlow без text-shadow для мобиле */
+@keyframes m-title-glow-mobile {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.01);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 768px) {
+
+  /* Скролл у html, а не у body: плеер и нижнее меню fixed,
+       padding-bottom держит контент над ними. */
+  body {
+    width: 100%;
+    height: auto !important;
+    min-height: 100vh !important;
+    margin-left: 0;
+    display: block !important;
+    position: relative;
+    overflow: visible !important;
+    padding-bottom: 128px !important;
+  }
+
+  header {
+    display: none;
+  }
+
+  /* Нижний отступ на мобилке общий, у body. Свой padding-bottom страниц его дублирует. */
+  #videos-page,
+  #minigames-page,
+  #rewards-page {
+    padding-bottom: 0;
+  }
+
+  .page-header-new {
+    padding: 20px;
+  }
+
+  .gradient-text {
+    font-size: 22px;
+    animation-duration: 10s !important;
+    will-change: auto !important;
+  }
+
+  /* titleGlow — на самом gradient-text, не на родителе:
+       opacity родителя ломает background-clip:text в webkit. */
+  .page-title-animate .gradient-text,
+  .page-title-animate.gradient-text {
+    animation: m-title-glow-mobile 0.8s ease-out forwards !important;
+  }
+
+  .page-title-animate {
+    animation: none !important;
+  }
+
+  .page-title-icon {
+    animation: none !important;
+    stroke: var(--accent-primary) !important;
+    will-change: auto !important;
+  }
+
+  .preloader-spinner {
+    width: 50px;
+    height: 50px;
+    border-width: 3px;
+  }
+
+  .preloader-text {
+    font-size: 20px;
+  }
+}
+
+/* ===== ТИПОГРАФИКА: WIX MADEFOR DISPLAY + TEXT ===== */
+:is(h1, h2, h3, h4, h5, h6,
+  .navbar-logo-text, .section-title, .page-title-h2,
+  .hero-title, .home-header-title, .chart-title,
+  .rate-page-title, .rate-hero-title, .rewards-main-title,
+  .settings-page-title, .shop-page-title, .shop-hero-title,
+  .adp-title, .album-title, .pp-album-title) {
+  font-family: var(--font-heading) !important;
+  font-weight: 600;
+}

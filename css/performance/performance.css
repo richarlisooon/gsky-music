@@ -1,0 +1,931 @@
+/* ============================================================
+   01. Режим производительности
+   ============================================================ */
+
+/* =====================================================
+   РЕЖИМ ПРОИЗВОДИТЕЛЬНОСТИ (включается в настройках)
+   Убирает тяжёлые анимации/эффекты независимо от размера
+   экрана. Логика та же, что в mobile-performance.css,
+   но триггерится классом html.perf-mode, а не @media.
+   Подключать ПОСЛЕДНИМ (после animations.css и т.д.),
+   но перед mobile-performance.css — на мобиле объединятся.
+   ===================================================== */
+
+html.perf-mode .navbar,
+html.perf-mode header.navbar,
+html.perf-mode .mobile-bottom-menu,
+html.perf-mode .mobile-full-player,
+html.perf-mode .modal-overlay,
+html.perf-mode .modal-content,
+html.perf-mode .rate-card,
+html.perf-mode .rate-container,
+html.perf-mode .rp-hero-overlay,
+html.perf-mode .rp-card-rating-pill-inner,
+html.perf-mode .rp-li,
+html.perf-mode .notification-panel,
+html.perf-mode .notif-dropdown,
+html.perf-mode .player-bar,
+html.perf-mode .mini-player,
+html.perf-mode [style*="backdrop-filter"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Компенсируем потерю матового эффекта непрозрачным фоном */
+html.perf-mode .modal-content {
+  background: rgba(15, 15, 25, 0.97) !important;
+}
+
+html.perf-mode .player-bar,
+html.perf-mode .mini-player {
+  background: rgba(10, 10, 20, 0.98) !important;
+}
+
+html.perf-mode .rate-card,
+html.perf-mode .rate-container {
+  background: rgba(12, 12, 22, 0.97) !important;
+}
+
+/* ── 2. ТЯЖЁЛЫЕ BLUR-ФОНЫ ────────────────────────────── */
+html.perf-mode .full-player-overlay {
+  filter: brightness(0.2) saturate(2) !important;
+}
+
+html.perf-mode .rp-hero-bg {
+  filter: brightness(0.3) saturate(1.5) !important;
+}
+
+html.perf-mode .hero-glow,
+html.perf-mode .bg-glow,
+html.perf-mode .accent-glow-blob,
+html.perf-mode [class*="glow-blob"] {
+  filter: none !important;
+  opacity: 0 !important;
+}
+
+/* ── 3. БЕСКОНЕЧНЫЕ АНИМАЦИИ ─────────────────────────── */
+html.perf-mode .gradient-text {
+  animation: none !important;
+  background-size: 100% 100% !important;
+}
+
+html.perf-mode .page-title-h2 .gradient-text {
+  animation: none !important;
+  background-size: 100% 100% !important;
+}
+
+
+
+html.perf-mode .btn-pulse,
+html.perf-mode .now-playing-pulse,
+html.perf-mode .smart-player-glow,
+html.perf-mode .progress-glow,
+html.perf-mode .playing-indicator {
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+html.perf-mode .album-cover-animate {
+  animation: none !important;
+  transform: none !important;
+}
+
+html.perf-mode .navbar-bottom-line-fill {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+html.perf-mode .navbar-notif-btn.has-notif .notif-bell-icon {
+  animation: none !important;
+}
+
+html.perf-mode .navbar-notif-btn.has-notif .notif-bell-ring {
+  animation: none !important;
+  opacity: 0.5 !important;
+  transform: scale(1.2) !important;
+}
+
+html.perf-mode .gradient-shift {
+  animation: none !important;
+  background-position: 0% 50% !important;
+}
+
+html.perf-mode .track-animate,
+html.perf-mode .track-slide-animate,
+html.perf-mode .stat-item-animate {
+  animation-duration: 0.15s !important;
+  animation-delay: 0s !important;
+}
+
+html.perf-mode .hover-lift:hover,
+html.perf-mode .track-hover-animate:hover,
+html.perf-mode .rating-star:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* ── 4. ТЯЖЁЛЫЕ ПЕРЕХОДЫ ─────────────────────────────── */
+html.perf-mode .loading-spinner,
+html.perf-mode .tracks-loader-spinner,
+html.perf-mode .spinner {
+  transition-duration: unset !important;
+  animation-duration: 0.8s !important;
+}
+
+html.perf-mode .page-transition {
+  animation-duration: 0.2s !important;
+}
+
+/* Вращающиеся рамки аватаров — останавливаем */
+html.perf-mode [class*="frame"],
+html.perf-mode [class*="avatar"]::before,
+html.perf-mode [class*="avatar-frame-"]::before {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Пульсирующее сердечко у рамки "Максимум любви" — останавливаем */
+html.perf-mode .avatar-frame-max_love::after {
+  animation: none !important;
+  transform: translateX(-50%) !important;
+}
+
+/* Покачивание баклажана у секретной рамки "Баклажан" — останавливаем */
+html.perf-mode .avatar-frame-eggplant_quill::after {
+  animation: none !important;
+  transform: translateX(-50%) rotate(-15deg) !important;
+}
+
+/* Мерцание рулетки у фона "Джекпот" — останавливаем */
+html.perf-mode .artist-bg-lucky_spark {
+  animation: none !important;
+}
+
+/* Дымка и следы шин у фона профиля "На всех парах" — останавливаем */
+html.perf-mode #profile-page.profile-deco-gas_haze .gas-track-a,
+html.perf-mode #profile-page.profile-deco-gas_haze::before,
+html.perf-mode .adp-modal-inner.profile-deco-gas_haze::before {
+  animation: none !important;
+}
+
+/* Оформление профиля "Аркада" — останавливаем движение пола и спрайтов */
+html.perf-mode #profile-page.profile-deco-arcade::before,
+html.perf-mode .adp-modal-inner.profile-deco-arcade::before {
+  animation: none !important;
+}
+
+/* Бегущий блик у оформления карточки "Легенда коллабораций" — останавливаем,
+   возвращаем статичное положение по центру карточки */
+html.perf-mode .artist-bg-collab_legend::before {
+  animation: none !important;
+  left: 39% !important;
+}
+
+/* ── 5. will-change — снимаем везде, кроме прогресс-бара ─ */
+html.perf-mode * {
+  will-change: auto !important;
+}
+
+html.perf-mode .progress-bar-fill,
+html.perf-mode .wave-progress {
+  will-change: width !important;
+}
+
+/* ── 6. Анимированный фон (гифка) — полностью выключаем ── */
+html.perf-mode #bg-animation,
+html.perf-mode #bg-glow {
+  display: none !important;
+}
+
+/* ── 8. Прогресс-бар: обычный вместо волнового canvas ──
+   #wave-canvas рисуется через requestAnimationFrame 60 раз/сек —
+   самая тяжёлая анимация на сайте. В перф-режиме используем
+   лёгкий #progressFill (transform: scaleX), который и так
+   обновляется в player-core.js по событию timeupdate. */
+html.perf-mode #wave-canvas,
+html.perf-mode #mobile-progress-bg,
+html.perf-mode .progress-wave {
+  display: none !important;
+}
+
+html.perf-mode .progress-bg {
+  display: block !important;
+}
+
+html.perf-mode #progressFill {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: var(--accent-primary) !important;
+  opacity: 0.85 !important;
+  transform-origin: left center !important;
+  transform: scaleX(0);
+}
+
+/* Опускаем прогресс-бар на 7px, время поднимаем, чтобы совпало с баром */
+html.perf-mode .progress-container {
+  height: 6px !important;
+  overflow: hidden !important;
+  transform: translateY(7px) !important;
+}
+
+html.perf-mode #now-playing-current,
+html.perf-mode #now-playing-duration {
+  margin-top: 15px !important;
+}
+
+html.perf-mode #progressBar {
+  opacity: 0 !important;
+  pointer-events: auto !important;
+}
+
+/* ── 9. ГЛОБАЛЬНЫЙ РУБИЛЬНИК — глушим вообще все анимации
+   и transition на всех страницах сайта, а не только
+   перечисленные выше. Это финальная подстраховка на случай
+   анимаций, специфичных для конкретных страниц (профиль,
+   магазин, рейтинг и т.д.), которые не перечислены явно.
+   Исключение — .page-transition: она проигрывается один раз
+   при переходе между страницами, а не постоянно, так что
+   отключать её ради производительности смысла нет. */
+html.perf-mode *:not(.loading-spinner):not(.tracks-loader-spinner):not(.spinner):not(.preloader-spinner):not(.page-transition) {
+  animation: none !important;
+}
+
+html.perf-mode *,
+html.perf-mode *::before,
+html.perf-mode *::after {
+  transition: none !important;
+}
+
+/* ============================================================
+   02. Мобильная производительность
+   ============================================================ */
+
+/* =====================================================
+   МОБИЛЬНАЯ ОПТИМИЗАЦИЯ ПРОИЗВОДИТЕЛЬНОСТИ
+   Подключать ПОСЛЕДНИМ в index.html
+   Отключает тяжёлые эффекты только на мобильных
+   ===================================================== */
+
+@media (max-width: 768px) {
+
+  /* ── 1. BACKDROP-FILTER (самое дорогое) ──────────────
+       Заменяем blur на полупрозрачный фон                */
+
+  .navbar,
+  header.navbar,
+  .mobile-bottom-menu,
+  .mobile-full-player,
+  .modal-overlay,
+  .modal-content,
+  .rate-card,
+  .rate-container,
+  .rp-hero-overlay,
+  .rp-card-rating-pill-inner,
+  .rp-li,
+  .notification-panel,
+  .notif-dropdown,
+  .player-bar,
+  .mini-player,
+  [style*="backdrop-filter"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Компенсируем потерю матового эффекта */
+  .modal-content {
+    background: rgba(15, 15, 25, 0.97) !important;
+  }
+
+  .player-bar,
+  .mini-player {
+    background: rgba(10, 10, 20, 0.98) !important;
+  }
+
+  .rate-card,
+  .rate-container {
+    background: rgba(12, 12, 22, 0.97) !important;
+  }
+
+  /* ── 2. ТЯЖЁЛЫЕ blur-ФОНЫ (full player, hero) ───────── */
+
+  /* Full player — размытый фон обложки (blur 70px) */
+  .full-player-overlay {
+    filter: brightness(0.2) saturate(2) !important;
+    /* убираем blur, оставляем затемнение */
+  }
+
+  /* Hero на странице рейтинга */
+  .rp-hero-bg {
+    filter: brightness(0.3) saturate(1.5) !important;
+  }
+
+  /* Декоративные blur-пятна в main.css */
+  .hero-glow,
+  .bg-glow,
+  .accent-glow-blob,
+  [class*="glow-blob"] {
+    filter: none !important;
+    opacity: 0 !important;
+  }
+
+  /* ── 3. БЕСКОНЕЧНЫЕ АНИМАЦИИ ─────────────────────────
+       Оставляем только крутящийся спиннер загрузки       */
+
+  /* Градиентный текст — статичный градиент вместо анимации */
+  .gradient-text {
+    animation: none !important;
+    background-size: 100% 100% !important;
+  }
+
+  /* Заголовки страниц — статичный градиент без покадрового recalc */
+  .page-title-h2 .gradient-text {
+    animation: none !important;
+    background-size: 100% 100% !important;
+  }
+
+  .page-title-icon {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  /* Легендарный текст — статичный градиент и лёгкий text-shadow */
+  
+
+  
+
+  /* Пульсирующие glow-тени */
+  .btn-pulse,
+  .now-playing-pulse,
+  .smart-player-glow,
+  .progress-glow,
+  .playing-indicator {
+    animation: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Плавающая обложка альбома */
+  .album-cover-animate {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  /* Сканирующая полоска навбара */
+  .navbar-bottom-line-fill {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  /* Колокольчик уведомлений */
+  .navbar-notif-btn.has-notif .notif-bell-icon {
+    animation: none !important;
+  }
+
+  .navbar-notif-btn.has-notif .notif-bell-ring {
+    animation: none !important;
+    opacity: 0.5 !important;
+    transform: scale(1.2) !important;
+  }
+
+  /* Бесконечный градиент .gradient-shift */
+  .gradient-shift {
+    animation: none !important;
+    background-position: 0% 50% !important;
+  }
+
+  /* pulseGlow, smartGlow, nowPlayingGlow */
+  .smart-player-glow,
+  .playing-indicator {
+    animation: none !important;
+  }
+
+  /* Анимации плавной появки треков — ускоряем */
+  .track-animate,
+  .track-slide-animate,
+  .stat-item-animate {
+    animation-duration: 0.15s !important;
+    animation-delay: 0s !important;
+  }
+
+  /* Hover-эффекты трансформации (на тапе не нужны) */
+  .hover-lift:hover,
+  .track-hover-animate:hover,
+  .rating-star:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  /* ── 4. ТЯЖЁЛЫЕ ПЕРЕХОДЫ ─────────────────────────────
+       Сокращаем длительность transition                  */
+
+  /* Кроме спиннера загрузки — его не трогаем */
+  .loading-spinner,
+  .tracks-loader-spinner,
+  .spinner {
+    transition-duration: unset !important;
+    animation-duration: 0.8s !important;
+  }
+
+  /* page-transition можно оставить короткой */
+  .page-transition {
+    animation-duration: 0.2s !important;
+  }
+
+  /* Рамки аватаров на мобилке становятся квадратными (см. media.css) —
+       обычный transform: rotate() тут ломает форму по углам, поэтому,
+       как и для .adp-cover-wrap на десктопе, вращаем угол conic-gradient
+       через --frame-angle, а не сам элемент. Круглые рамки (десктоп)
+       это не трогает — там остаётся обычное вращение transform. */
+  #user-profile-page [class*="frame"],
+  #user-profile-page [class*="avatar"]::before,
+  #users-page [class*="avatar-frame-"]::before,
+  .user-cover-wrapper[class*="avatar-frame-"]::before,
+  .item-avatar-wrapper[class*="avatar-frame-"]::before {
+    transform: none !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-inferno::before,
+  .item-avatar-wrapper.avatar-frame-inferno::before {
+    background: conic-gradient(from var(--frame-angle), #ff4500, #ffd23f, #ff4500) !important;
+    animation: shop-frame-angle-spin 4s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-glacier::before,
+  .item-avatar-wrapper.avatar-frame-glacier::before {
+    background: conic-gradient(from var(--frame-angle), #00eaff, #c8faff, #0072ff, #00eaff) !important;
+    animation: shop-frame-angle-spin 5s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-toxic::before,
+  .item-avatar-wrapper.avatar-frame-toxic::before {
+    background: conic-gradient(from var(--frame-angle), #ccff00, #1a936f, #ccff00) !important;
+    animation: shop-frame-angle-spin 3s linear infinite, shop-frame-pulse 1.6s ease-in-out infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-royal::before,
+  .item-avatar-wrapper.avatar-frame-royal::before {
+    background: conic-gradient(from var(--frame-angle), #ffd700, #6a11cb, #ffd700) !important;
+    animation: shop-frame-angle-spin 6s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-aurora::before,
+  .item-avatar-wrapper.avatar-frame-aurora::before {
+    background: conic-gradient(from var(--frame-angle), #ff00ff, #00ffff, #ffff00, #ff00ff) !important;
+    animation: shop-frame-angle-spin 3.5s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-ruby::before,
+  .item-avatar-wrapper.avatar-frame-ruby::before {
+    background: conic-gradient(from var(--frame-angle), #ff1a3c, #6e0000, #ff5470, #6e0000, #ff1a3c) !important;
+    animation: shop-frame-angle-spin 4s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-sapphire_gem::before,
+  .item-avatar-wrapper.avatar-frame-sapphire_gem::before {
+    background: conic-gradient(from var(--frame-angle), #0a4bff, #001a66, #4fa6ff, #001a66, #0a4bff) !important;
+    animation: shop-frame-angle-spin 5s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-emerald_shard::before,
+  .item-avatar-wrapper.avatar-frame-emerald_shard::before {
+    background: conic-gradient(from var(--frame-angle), #00ffa2, #026b40, #6dffc4, #026b40, #00ffa2) !important;
+    animation: shop-frame-angle-spin 3.5s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-amethyst::before,
+  .item-avatar-wrapper.avatar-frame-amethyst::before {
+    background: conic-gradient(from var(--frame-angle), #b026ff, #3d0066, #e0aaff, #3d0066, #b026ff) !important;
+    animation: shop-frame-angle-spin 6s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-diamond_prime::before,
+  .item-avatar-wrapper.avatar-frame-diamond_prime::before {
+    background: conic-gradient(from var(--frame-angle), #ffffff, #7fdcff, #ffffff, #b98cff, #ffffff, #7fdcff, #ffffff) !important;
+    animation: shop-frame-angle-spin 2.5s linear infinite !important;
+    filter: brightness(1.2);
+  }
+
+  .user-cover-wrapper.avatar-frame-oracle_taste::before,
+  .item-avatar-wrapper.avatar-frame-oracle_taste::before {
+    background: repeating-conic-gradient(from var(--frame-angle),
+        transparent 0deg, transparent 2deg,
+        #9f7aea 4deg, #9f7aea 12deg,
+        transparent 14deg, transparent 18deg) !important;
+    animation: shop-frame-angle-spin 9s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-oldtimer::before,
+  .item-avatar-wrapper.avatar-frame-oldtimer::before {
+    background: repeating-conic-gradient(from var(--frame-angle),
+        transparent 0deg, transparent 3deg,
+        #f9a8d4 6deg, #f9a8d4 17deg,
+        transparent 20deg, transparent 26deg) !important;
+    animation: shop-frame-angle-spin 13s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-eternal_check::before,
+  .item-avatar-wrapper.avatar-frame-eternal_check::before {
+    background: repeating-conic-gradient(from var(--frame-angle), #0b1220 0deg 5deg, #f1f5f9 5deg 10deg) !important;
+    inset: -7px !important;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0) !important;
+    -webkit-mask-composite: xor !important;
+    mask-composite: exclude !important;
+    border: 3px solid transparent !important;
+    animation: shop-frame-angle-spin 24s linear infinite !important;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.5) !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-immortal::before,
+  .item-avatar-wrapper.avatar-frame-immortal::before {
+    background: conic-gradient(from var(--frame-angle), #1e3a8a, #60a5fa, #ffffff, #60a5fa, #1e3a8a, #60a5fa, #ffffff, #60a5fa, #1e3a8a) !important;
+    inset: -7px !important;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0) !important;
+    -webkit-mask-composite: xor !important;
+    mask-composite: exclude !important;
+    border: 3px solid transparent !important;
+    animation: shop-frame-angle-spin 7s linear infinite, shop-frame-pulse 3s ease-in-out infinite !important;
+    box-shadow: 0 0 10px rgba(96, 165, 250, 0.55) !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-pantheon::before,
+  .item-avatar-wrapper.avatar-frame-pantheon::before {
+    background: conic-gradient(from var(--frame-angle), #FEF08A, #FBBF24, #d97706, #FBBF24, #FEF08A) !important;
+    animation: shop-frame-angle-spin 6s linear infinite !important;
+  }
+
+  .user-cover-wrapper.avatar-frame-music_oracle::before,
+  .item-avatar-wrapper.avatar-frame-music_oracle::before {
+    background: repeating-conic-gradient(from var(--frame-angle), #f0abfc 0deg 6deg, transparent 6deg 9deg, #a78bfa 9deg 17deg, transparent 17deg 20deg, #22d3ee 20deg 25deg, transparent 25deg 29deg) !important;
+    inset: -7px !important;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0) !important;
+    -webkit-mask-composite: xor !important;
+    mask-composite: exclude !important;
+    border: 3px solid transparent !important;
+    animation: shop-frame-angle-spin 8s linear infinite !important;
+    box-shadow: 0 0 8px rgba(167, 139, 250, 0.45) !important;
+  }
+
+  /* Бикфордов шнур: на мобилке — упрощённое кольцо без SVG (без взрыва — экономим батарею) */
+  .user-cover-wrapper.avatar-frame-bomb_fuse::before,
+  .item-avatar-wrapper.avatar-frame-bomb_fuse::before {
+    background: conic-gradient(from var(--frame-angle),
+        #1c1410 0deg, #8a6a45 30deg, #1c1410 60deg, #8a6a45 90deg, #1c1410 120deg, #8a6a45 150deg,
+        #1c1410 180deg, #ff9d00 215deg, #fff7b0 225deg, #ff9d00 235deg,
+        #1c1410 270deg, #8a6a45 300deg, #1c1410 330deg, #1c1410 360deg) !important;
+    animation: shop-frame-angle-spin 5s linear infinite !important;
+  }
+
+  /* ── 5. will-change — убираем там, где уже не нужно ── */
+  * {
+    will-change: auto !important;
+  }
+
+  /* Только прогресс-бар плеера оставляем */
+  .progress-bar-fill,
+  .wave-progress {
+    will-change: width !important;
+  }
+
+  /* ── 6. ФОНОВАЯ АНИМАЦИЯ (ГИФКА) ─────────────────────
+       Гифка-фон — показываем и на мобиле */
+  #bg-animation,
+  #bg-glow {
+    display: block !important;
+  }
+}
+
+/* ── Поддержка prefers-reduced-motion ────────────────────
+   Для тех кто включил в системе "уменьшить движение"    */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .loading-spinner,
+  .tracks-loader-spinner {
+    animation-duration: 0.8s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* backdrop-filter на мобильном GPU дорогой — режем его здесь,
+   плотный фон добирает mobile-performance.css (из media.css) */
+@media (max-width: 768px) {
+
+  .navbar,
+  .navbar-mobile,
+  [class*="navbar"],
+  .modal,
+  .modal-content,
+  [class*="modal"],
+  [class*="overlay"],
+  [class*="popup"],
+  [class*="dropdown"],
+  [class*="card"],
+  [class*="panel"],
+  [class*="block"],
+  [class*="container"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ============================================================
+   03. Дополнительные исправления
+   ============================================================ */
+
+/* =====================================================================
+   ПРОИЗВОДИТЕЛЬНОСТЬ — подключать ПОСЛЕДНИМ (после mobile-performance.css).
+   Анимации не отключаются: убирается лишняя работа за кадр и всё,
+   что крутится вне экрана.
+===================================================================== */
+
+/* 1. Фон — гифка (img/bg-music.gif). Единственный фильтр на нём — лёгкая
+      цветовая матрица (перекраска под тему), без blur. */
+/* (фильтр на #bg-animation теперь нужен — это перекраска гифки под тему,
+   простая цветовая матрица, см. js/bg-tint.js) */
+
+/* 2. Анимации вне экрана ставятся на паузу (js/perf-fixes.js вешает класс).
+      Псевдоэлементы и потомки перечислены явно: animation-play-state
+      не наследуется, и без этого анимации ::before/::after шли бы дальше. */
+.anim-paused,
+.anim-paused::before,
+.anim-paused::after,
+.anim-paused *,
+.anim-paused *::before,
+.anim-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* 3. Блоки ниже первого экрана главной не рисуются, пока до них
+      не доскроллили (вместе с их анимациями и blur). */
+#main-page .charts-grid,
+#main-page .recent-ratings-section,
+#main-page .recent-achievements-section,
+#main-page .shared-playlists-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+/* 4. Телефоны и планшеты: backdrop-filter — самый дорогой статичный эффект.
+      Убираем везде, а не только у перечисленных в mobile-performance.css. */
+@media (max-width: 768px),
+(pointer: coarse) {
+
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* В лёгких режимах вместо видео остаётся один статичный кадр той же полосы.
+   Размеры и позиция совпадают с видео; фильтр сохраняет окраску темы. */
+html.perf-mode #bg-animation {
+  display: block !important;
+  background-image: url("../../../img/bg-music-poster.webp");
+  background-repeat: no-repeat;
+  background-position: center calc(50% + max(0.520833vw, 0.925926vh));
+  background-size: max(100vw, 177.777778vh) auto;
+  filter: url(#bg-tint-wave);
+  opacity: 0.45;
+}
+
+html.perf-mode #bg-video {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bg-animation {
+    background-image: url("../../../img/bg-music-poster.webp") !important;
+    background-repeat: no-repeat !important;
+    background-position: center calc(50% + max(0.520833vw, 0.925926vh)) !important;
+    background-size: max(100vw, 177.777778vh) auto !important;
+    filter: url(#bg-tint-wave);
+    opacity: 0.45;
+  }
+
+  #bg-video {
+    display: none !important;
+  }
+}
+
+/* 5. Компактный «Топ-5 пользователей»: косметика сохраняет цвета и статичные
+      изображения, но десятки бесконечных анимаций внутри пяти маленьких
+      карточек не должны непрерывно перерисовывать главную страницу. */
+#main-page #top5-users-container .chart-item,
+#main-page #top5-users-container .chart-item::before,
+#main-page #top5-users-container .chart-item::after,
+#main-page #top5-users-container .chart-item *,
+#main-page #top5-users-container .chart-item *::before,
+#main-page #top5-users-container .chart-item *::after {
+  animation: none !important;
+}
+
+/* Даже статичный SVG «Diamond Prime» с фильтрами дорого растрируется в
+   маленькой аватарке. В компактном топе используем тот же цветовой conic-
+   gradient без SVG; полноразмерное оформление профиля и магазина не меняется. */
+#main-page #top5-users-container .avatar-frame-diamond_prime::before {
+  background: conic-gradient(from 0deg, #ffffff, #7fdcff, #b98cff, #ffffff, #7fdcff, #ffffff) !important;
+  border-color: transparent !important;
+  box-shadow: 0 0 10px rgba(200, 235, 255, 0.55) !important;
+}
+
+/* 6. Награды: индикатор эфира остаётся видимым без бесконечного pulse. */
+#rewards-page .rw-live-dot {
+  animation: none !important;
+}
+
+/* =====================================================================
+   GSkyMusic — нейтральная основа + два цвета текущей темы
+   Исходная картинка сохраняет светотень, а цвет задаётся только темой.
+   ===================================================================== */
+#bg-animation {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -3 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-image: url("../../images/space-background-neutral.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  filter: none !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
+
+#bg-glow {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -2 !important;
+  display: block !important;
+  background-color: transparent !important;
+  background-image:
+    linear-gradient(110deg,
+      color-mix(in srgb, var(--accent-primary, #00ff9d) 48%, transparent) 0%,
+      color-mix(in srgb, var(--accent-primary, #00ff9d) 24%, var(--accent-secondary, #7a04eb) 76%) 48%,
+      color-mix(in srgb, var(--accent-secondary, #7a04eb) 48%, transparent) 100%),
+    radial-gradient(ellipse 66% 64% at 20% 32%,
+      color-mix(in srgb, var(--accent-primary, #00ff9d) 42%, transparent) 0%,
+      transparent 76%),
+    radial-gradient(ellipse 68% 66% at 82% 28%,
+      color-mix(in srgb, var(--accent-secondary, #7a04eb) 42%, transparent) 0%,
+      transparent 78%),
+    radial-gradient(ellipse 60% 48% at 53% 72%,
+      color-mix(in srgb, var(--accent-primary, #00ff9d) 18%, var(--accent-secondary, #7a04eb) 18%, transparent) 0%,
+      transparent 78%);
+  background-blend-mode: normal !important;
+  mix-blend-mode: color !important;
+  filter: none !important;
+  opacity: 0.88 !important;
+  pointer-events: none !important;
+}
+
+/* Видео не нужно: используется исходная статичная композиция. */
+#bg-video {
+  display: none !important;
+}
+
+/* В облегчённых режимах не подменяем нейтральную картинку синим постером. */
+html.perf-mode #bg-animation {
+  background-image: url("../../images/space-background-neutral.png") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bg-animation {
+    background-image: url("../../images/space-background-neutral.png") !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+}
+
+
+
+/* ============================================================
+   GSkyMusic — динамическая двухцветная подсветка фоновой картинки
+   Оба оттенка берутся из активной темы через CSS-переменные.
+   ============================================================ */
+#bg-glow {
+  display: none !important;
+}
+
+#bg-animation {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -2 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-color: #050708 !important;
+  background-image:
+    radial-gradient(
+      ellipse 78% 76% at 22% 30%,
+      color-mix(in srgb, var(--accent-primary, #00ff9d) 58%, transparent) 0%,
+      color-mix(in srgb, var(--accent-primary, #00ff9d) 30%, transparent) 38%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 78% 76% at 80% 28%,
+      color-mix(in srgb, var(--accent-secondary, #7a04eb) 58%, transparent) 0%,
+      color-mix(in srgb, var(--accent-secondary, #7a04eb) 30%, transparent) 40%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.02) 0%,
+      rgba(0, 0, 0, 0.12) 58%,
+      rgba(0, 0, 0, 0.58) 100%
+    ),
+    url("../../images/space-background-neutral.png") !important;
+  background-position: center, center, center, center !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, cover !important;
+  background-repeat: no-repeat !important;
+  background-blend-mode: screen, screen, multiply, normal !important;
+  filter: none !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
+
+#bg-video {
+  display: none !important;
+}
+
+html.perf-mode #bg-animation {
+  display: block !important;
+  background-image:
+    radial-gradient(
+      ellipse 78% 76% at 22% 30%,
+      color-mix(in srgb, var(--accent-primary, #00ff9d) 58%, transparent) 0%,
+      color-mix(in srgb, var(--accent-primary, #00ff9d) 30%, transparent) 38%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 78% 76% at 80% 28%,
+      color-mix(in srgb, var(--accent-secondary, #7a04eb) 58%, transparent) 0%,
+      color-mix(in srgb, var(--accent-secondary, #7a04eb) 30%, transparent) 40%,
+      transparent 78%
+    ),
+    linear-gradient(180deg, rgba(0,0,0,.02), rgba(0,0,0,.12) 58%, rgba(0,0,0,.58)),
+    url("../../images/space-background-neutral.png") !important;
+  background-blend-mode: screen, screen, multiply, normal !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bg-animation {
+    background-image:
+      radial-gradient(
+        ellipse 78% 76% at 22% 30%,
+        color-mix(in srgb, var(--accent-primary, #00ff9d) 58%, transparent) 0%,
+        color-mix(in srgb, var(--accent-primary, #00ff9d) 30%, transparent) 38%,
+        transparent 76%
+      ),
+      radial-gradient(
+        ellipse 78% 76% at 80% 28%,
+        color-mix(in srgb, var(--accent-secondary, #7a04eb) 58%, transparent) 0%,
+        color-mix(in srgb, var(--accent-secondary, #7a04eb) 30%, transparent) 40%,
+        transparent 78%
+      ),
+      linear-gradient(180deg, rgba(0,0,0,.02), rgba(0,0,0,.12) 58%, rgba(0,0,0,.58)),
+      url("../../images/space-background-neutral.png") !important;
+    background-blend-mode: screen, screen, multiply, normal !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+}
+
+
+
+
+
+/* Стрелки изменения порядка прямо на карточках загружаемых треков */
+.um-track-header-actions { display: flex; align-items: center; gap: 8px; }
+.um-track-move-controls { display: inline-flex; align-items: center; gap: 4px; }
+.um-track-move-btn {
+  width: 27px; height: 27px; padding: 0; border-radius: 7px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.045); color: rgba(255,255,255,.72);
+  font-size: 12px; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.um-track-move-btn:hover:not(:disabled) {
+  background: rgba(255,255,255,.12); border-color: var(--accent-primary, #00ff9d);
+  color: var(--text-primary, #fff);
+}
+.um-track-move-btn:disabled { opacity: .25; cursor: default; }

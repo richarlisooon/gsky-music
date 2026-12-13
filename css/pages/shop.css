@@ -1,0 +1,1628 @@
+/* ============================================================
+   01. Монеты и баланс
+   ============================================================ */
+
+/* ══════════════════════════════════════════════
+   coins.css — стили системы монеток
+   ══════════════════════════════════════════════ */
+
+/* ── SVG coin icon ───────────────────────────── */
+.coin-svg-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* ── Профиль: виджет вправо ──────────────────── */
+.pp-hero-content {
+  justify-content: space-between;
+  align-items: center !important;
+}
+
+/* ── Навбар ──────────────────────────────────── */
+.navbar-coins-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-coins-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(245, 166, 35, 0.12);
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  border-radius: 20px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  color: #f7c948;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 1;
+}
+
+.navbar-coins-btn:hover {
+  background: rgba(245, 166, 35, 0.22);
+  transform: scale(1.04);
+}
+
+.navbar-coins-btn:active {
+  transform: scale(0.97);
+}
+
+.navbar-coins-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.navbar-coins-count {
+  min-width: 18px;
+  text-align: center;
+}
+
+/* ── Профиль ─────────────────────────────────── */
+.profile-coins-widget {
+  margin-left: auto;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.coins-widget {
+  background: rgba(245, 166, 35, 0.07);
+  border: 1px solid rgba(245, 166, 35, 0.25);
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 240px;
+  max-width: 320px;
+}
+
+.coins-widget-balance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.coins-widget-balance .coins-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.coins-widget-balance .coins-amount {
+  font-size: 26px;
+  font-weight: 800;
+  color: #f7c948;
+  letter-spacing: -0.5px;
+}
+
+.coins-widget-balance .coins-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  align-self: flex-end;
+  padding-bottom: 2px;
+}
+
+.coins-widget-balance--diamonds {
+  margin-top: 6px;
+}
+
+.coins-widget-balance--diamonds .coins-amount {
+  color: #7fdcff;
+  font-size: 20px;
+}
+
+.coins-widget-today {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.coins-widget-today b {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.coins-bonus-btn {
+  background: linear-gradient(135deg, #f5a623, #f7c948);
+  color: #1a1a2e;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+}
+
+.coins-bonus-btn:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.coins-bonus-btn:disabled,
+.coins-bonus-btn.claimed {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.35);
+  cursor: default;
+  transform: none;
+}
+
+.coins-widget-costs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-top: 1px solid rgba(245, 166, 35, 0.15);
+  padding-top: 8px;
+}
+
+.coins-cost-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.coins-cost-val {
+  font-weight: 700;
+  color: #f7c948cc;
+}
+
+.coins-widget-free {
+  font-size: 12px;
+  color: #a0c4ff;
+  border-top: 1px solid rgba(160, 196, 255, 0.15);
+  padding-top: 8px;
+}
+
+/* ── Тост монеток ────────────────────────────── */
+.coin-toast {
+  box-shadow: 0 4px 20px rgba(245, 166, 35, 0.4);
+  user-select: none;
+}
+
+/* ── Пульсация счётчика при изменении баланса ─── */
+@keyframes coin-bump {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.28);
+    color: #f7c948;
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.coin-bump {
+  display: inline-block;
+  animation: coin-bump .45s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-bump {
+    animation: none;
+  }
+}
+
+/* ── Профиль: виджет монет (редизайн) ─────────── */
+.profile-coins-widget {
+  align-self: flex-end;
+}
+
+.coins-widget {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 280px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(245, 166, 35, 0.16), rgba(10, 10, 18, 0.35) 65%);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.coins-widget-balance {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(245, 166, 35, 0.18);
+}
+
+.coins-widget-balance--diamonds {
+  margin-top: 0;
+  border-color: rgba(127, 220, 255, 0.22);
+}
+
+.coins-widget-balance .coins-icon {
+  display: flex;
+  margin-bottom: 4px;
+}
+
+.coins-widget-balance .coins-amount {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.coins-widget-balance--diamonds .coins-amount {
+  font-size: 24px;
+}
+
+.coins-widget-balance .coins-label {
+  align-self: flex-start;
+  padding: 0;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.coins-widget-today {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.coins-widget-today+.coins-widget-today {
+  margin-top: -6px;
+}
+
+.coins-bonus-btn {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(245, 166, 35, 0.3);
+}
+
+.coins-bonus-btn:disabled,
+.coins-bonus-btn.claimed {
+  box-shadow: none;
+}
+
+.coins-widget-costs {
+  grid-column: 1 / -1;
+  gap: 4px;
+  padding-top: 10px;
+}
+
+.coins-cost-item {
+  font-size: 11px;
+}
+
+.coins-widget-free {
+  grid-column: 1 / -1;
+  font-size: 11px;
+}
+
+.coins-widget svg.coin-svg-icon {
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .coins-widget {
+    width: 100%;
+  }
+}
+
+/* Строки со статистикой: шрифт — как везде на сайте (Widock), без переносов */
+.coins-widget-today {
+  align-items: baseline;
+  padding: 0 4px 6px;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.coins-widget-today+.coins-widget-today {
+  margin-top: -4px;
+}
+
+.coins-widget-today .cwt-label {
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
+}
+
+.coins-widget-today .cwt-val {
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.coins-widget-today .cwt-val b {
+  color: #fff;
+  font-weight: 700;
+}
+
+.coins-widget-free {
+  padding: 8px 4px 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #b9d2ff;
+}
+
+/* ============================================================
+   02. Интерфейс магазина
+   ============================================================ */
+
+/* ══════════════════════════════════════════════════
+   МАГАЗИН МОНЕТОК
+   ══════════════════════════════════════════════════ */
+
+#shop-page {
+  margin-top: 50px !important;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-bottom: 100px;
+}
+
+.shop-page-title {
+  font-family: var(--font-primary);
+  font-size: 28px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.shop-balance {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-10);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 15px;
+  font-family: var(--font-primary);
+  letter-spacing: 1px;
+  color: var(--accent-primary);
+}
+
+.shop-balance--diamonds {
+  margin-left: 0;
+  color: #7fdcff;
+  border-color: rgba(127, 220, 255, 0.35);
+  background: rgba(127, 220, 255, 0.08);
+}
+
+/* Значок валюты «бриллианты» — переиспользуется в навбаре/профиле/магазине */
+.diamond-svg-icon {
+  vertical-align: -2px;
+  filter: drop-shadow(0 0 3px rgba(127, 220, 255, 0.6));
+}
+
+.shop-price-plus {
+  opacity: 0.55;
+  font-size: 0.85em;
+  margin: 0 1px;
+}
+
+.shop-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 4px;
+}
+
+.shop-tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-primary);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  cursor: pointer;
+  border-radius: 12px 12px 0 0;
+  transition: color 0.2s, background 0.2s;
+  position: relative;
+}
+
+.shop-tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--accent-05);
+}
+
+.shop-tab-btn.active {
+  color: var(--accent-primary);
+  background: var(--accent-10);
+}
+
+.shop-tab-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -5px;
+  height: 2px;
+  background: var(--accent-primary);
+  border-radius: 2px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.shop-item-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  transition: border-color 0.25s, transform 0.2s;
+  position: relative;
+  overflow: visible;
+}
+
+.shop-item-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+}
+
+.shop-item-card.active {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+.shop-item-preview {
+  width: 100%;
+  height: 64px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.shop-item-preview--custom {
+  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+}
+
+.shop-item-name {
+  font-family: var(--font-primary);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+}
+
+.shop-item-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.shop-item-tag {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.shop-item-tag--free {
+  background: rgba(0, 255, 130, 0.15);
+  color: #33ff9d;
+  border: 1px solid rgba(0, 255, 130, 0.3);
+}
+
+.shop-item-tag--owned {
+  background: var(--accent-10);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-color);
+}
+
+.shop-buy-btn,
+.shop-equip-btn,
+.shop-unequip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  border: none;
+  border-radius: 12px;
+  padding: 9px 16px;
+  font-family: var(--font-primary);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  width: 100%;
+}
+
+.shop-buy-btn {
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color);
+}
+
+.shop-buy-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+
+.shop-buy-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+/* Кнопки покупки премиальных рамок (монеты + бриллианты) */
+.shop-buy-btn--gem {
+  /* Тёмный фон — иначе светло-синяя иконка бриллианта сливается с градиентом
+       (раньше фон кнопки был почти тех же оттенков синего/фиолетового, что и сама иконка) */
+  background: linear-gradient(135deg, #241a3d, #0f1b3d);
+  border: 1px solid rgba(127, 220, 255, 0.45);
+  color: #eafcff;
+}
+
+.shop-buy-btn--gem:hover {
+  box-shadow: 0 4px 18px rgba(127, 220, 255, 0.5);
+}
+
+.shop-equip-btn {
+  background: var(--accent-10);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.shop-equip-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.shop-equip-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.shop-unequip-btn {
+  margin-top: 16px;
+  width: auto;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  padding: 8px 18px;
+}
+
+.shop-unequip-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--accent-primary);
+}
+
+.shop-hint {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.shop-section-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 28px 0 20px;
+}
+
+/* ══════════════════════════════════════════════════
+   ПРЕДМЕТЫ ЗА ДОСТИЖЕНИЯ
+   ══════════════════════════════════════════════════ */
+.shop-ach-section-title {
+  font-family: var(--font-primary);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+
+.shop-item-card--ach {
+  position: relative;
+  overflow: visible;
+}
+
+.shop-rarity-badge {
+  position: absolute;
+  top: -8px;
+  right: 10px;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 10px;
+  z-index: 2;
+}
+
+.shop-rarity-badge--common {
+  background: rgba(180, 180, 190, 0.25);
+  color: #cfd3da;
+  border: 1px solid rgba(180, 180, 190, 0.4);
+}
+
+.shop-rarity-badge--elite {
+  background: linear-gradient(135deg, #ff9d00, #ff2fb0);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 60, 170, 0.5);
+}
+
+.shop-rarity-badge--unique {
+  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.6);
+}
+
+.shop-item-card.shop-rarity-elite {
+  border-color: rgba(255, 60, 170, 0.35);
+}
+
+.shop-item-card.shop-rarity-elite.active,
+.shop-item-card.shop-rarity-elite:hover {
+  border-color: #ff2fb0;
+  box-shadow: 0 0 18px rgba(255, 60, 170, 0.45);
+}
+
+.shop-item-card.shop-rarity-unique {
+  border-color: rgba(124, 58, 237, 0.4);
+  background: linear-gradient(160deg, var(--bg-card), rgba(124, 58, 237, 0.08));
+}
+
+.shop-item-card.shop-rarity-unique.active,
+.shop-item-card.shop-rarity-unique:hover {
+  border-color: #7c3aed;
+  box-shadow: 0 0 22px rgba(124, 58, 237, 0.55);
+}
+
+/* «Бриллиант» — топовая рамка коллекции: мерцающая обводка карточки */
+.shop-item-card--diamond-tier {
+  border-color: rgba(127, 220, 255, 0.5);
+  background: linear-gradient(160deg, var(--bg-card), rgba(127, 220, 255, 0.10), rgba(185, 140, 255, 0.10));
+  position: relative;
+  /* overflow: visible (унаследовано от .shop-item-card) — иначе клипается
+       бейдж редкости, который намеренно чуть выступает за верхний край карточки. */
+}
+
+.shop-item-card--diamond-tier::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  /* совпадает с border-radius карточки */
+  /* Вращаем сам угол conic-gradient через CSS-переменную (как рамки в мобильной
+       версии), а не transform: rotate() на самом блоке — rotate() у прямоугольника
+       на всю карточку выносит углы за её пределы при повороте и "вылезает" наружу. */
+  background: conic-gradient(from var(--frame-angle, 0deg), transparent, rgba(255, 255, 255, 0.18), transparent 30%);
+  animation: shop-frame-angle-spin 6s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.shop-item-card--diamond-tier.active,
+.shop-item-card--diamond-tier:hover {
+  border-color: #ffffff;
+  box-shadow: 0 0 26px rgba(200, 235, 255, 0.65);
+}
+
+.shop-item-card.locked {
+  opacity: 0.55;
+  filter: grayscale(45%);
+}
+
+.shop-item-card.locked:hover {
+  opacity: 0.8;
+  filter: grayscale(20%);
+  transform: none;
+}
+
+.shop-locked-tag {
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed var(--border-color);
+  border-radius: 20px;
+  padding: 6px 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.shop-custom-color-block {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  padding: 16px 20px;
+  flex-wrap: wrap;
+}
+
+.shop-custom-color-info {
+  flex: 1;
+  min-width: 160px;
+}
+
+.shop-custom-color-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shop-custom-color-controls input[type="color"] {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
+}
+
+.coin-svg-icon {
+  vertical-align: -2px;
+}
+
+/* ── Живое превью своей карточки в магазине (плавающая панель) ── */
+.shop-preview-toggle {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  box-shadow: 0 4px 20px var(--accent-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-on-primary);
+  cursor: pointer;
+  z-index: 998;
+  border: none;
+  transition: transform 0.2s ease;
+}
+
+.shop-preview-toggle:hover {
+  transform: scale(1.06);
+}
+
+.shop-preview-toggle.open {
+  transform: scale(0.94);
+}
+
+.shop-preview-row {
+  position: fixed;
+  right: 24px;
+  bottom: 92px;
+  z-index: 997;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 240px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-secondary, #1a1a2e);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.shop-preview-row.open {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.shop-preview-card {
+  cursor: default;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.shop-preview-card:hover {
+  transform: none;
+}
+
+.shop-preview-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ── Пагинация витрин (страницы по 15 предметов) ── */
+.item-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 18px 0 6px;
+}
+
+.item-pager-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary, #1a1a2e);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s, color .15s, opacity .15s, transform .15s;
+}
+
+.item-pager-btn:hover:not(:disabled) {
+  background: var(--accent-primary);
+  color: var(--text-on-primary, #000);
+  transform: scale(1.06);
+}
+
+.item-pager-btn:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.item-pager-info {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 84px;
+  text-align: center;
+}
+
+.warning-text {
+  color: crimson;
+  font-size: 24px;
+}
+
+/* ── Предмет «Сохранение стрика» ── */
+.shop-streak-saver-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 64px;
+  border-radius: 12px;
+  font-size: 34px;
+  background: linear-gradient(135deg, var(--accent-20), transparent 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.shop-streak-saver-shield {
+  position: absolute;
+  right: calc(50% - 38px);
+  bottom: 6px;
+  font-size: 20px;
+}
+
+.shop-buy-btn.disabled-low-balance {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ══════════════════════════════════════════════════
+   ОФОРМЛЕНИЯ КАРТОЧКИ ЗА МОНЕТЫ И БРИЛЛИАНТЫ (магазин → «Фон карточки»)
+   Первые четыре — за монеты, остальные — за монеты + бриллианты.
+   Каждое работает на карточке артиста, в списке и в превью магазина;
+   на мобилке фон дублируется на .user-card-inner.
+   ══════════════════════════════════════════════════ */
+.user-card.artist-bg-cherry_dusk,
+.chart-item.artist-bg-cherry_dusk,
+.shop-item-preview.artist-bg-cherry_dusk {
+  background: radial-gradient(circle at 18% 28%, rgba(255, 255, 255, 0.55) 0 2px, transparent 3px), radial-gradient(circle at 72% 62%, rgba(255, 255, 255, 0.45) 0 2.5px, transparent 3.5px), radial-gradient(circle at 44% 82%, rgba(255, 255, 255, 0.4) 0 2px, transparent 3px), radial-gradient(circle at 86% 18%, rgba(255, 255, 255, 0.4) 0 2px, transparent 3px), linear-gradient(135deg, #7b2d6b, #c2477f 55%, #f08aa8) !important;
+  border: 1px solid rgba(255, 182, 213, 0.5) !important;
+  box-shadow: inset 0 0 16px rgba(255, 182, 213, 0.15) !important;
+}
+
+.user-card.artist-bg-deep_sea,
+.chart-item.artist-bg-deep_sea,
+.shop-item-preview.artist-bg-deep_sea {
+  background: repeating-linear-gradient(0deg, rgba(125, 211, 252, 0.10) 0 2px, transparent 2px 9px), radial-gradient(ellipse 80% 60% at 50% 120%, rgba(34, 211, 238, 0.35), transparent 70%), linear-gradient(180deg, #06233f, #031225) !important;
+  border: 1px solid rgba(34, 211, 238, 0.35) !important;
+  box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.12) !important;
+}
+
+.user-card.artist-bg-desert_dune,
+.chart-item.artist-bg-desert_dune,
+.shop-item-preview.artist-bg-desert_dune {
+  background: radial-gradient(circle at 82% 18%, rgba(254, 240, 138, 0.55), transparent 35%), repeating-linear-gradient(155deg, rgba(120, 53, 15, 0.28) 0 10px, transparent 10px 22px), linear-gradient(180deg, #b4691f, #5c2c0a) !important;
+  border: 1px solid rgba(253, 186, 116, 0.45) !important;
+  box-shadow: inset 0 0 18px rgba(253, 224, 71, 0.12) !important;
+}
+
+.user-card.artist-bg-retro_grid,
+.chart-item.artist-bg-retro_grid,
+.shop-item-preview.artist-bg-retro_grid {
+  background: repeating-linear-gradient(0deg, rgba(236, 72, 153, 0.35) 0 1px, transparent 1px 14px), repeating-linear-gradient(90deg, rgba(34, 211, 238, 0.28) 0 1px, transparent 1px 14px), radial-gradient(ellipse 90% 55% at 50% 100%, rgba(236, 72, 153, 0.55), transparent 70%), linear-gradient(180deg, #12062e, #2a0a4a) !important;
+  border: 1px solid rgba(236, 72, 153, 0.5) !important;
+  box-shadow: inset 0 0 18px rgba(236, 72, 153, 0.18) !important;
+}
+
+.user-card.artist-bg-nebula_ink,
+.chart-item.artist-bg-nebula_ink,
+.shop-item-preview.artist-bg-nebula_ink {
+  background: radial-gradient(ellipse 60% 50% at 20% 30%, rgba(168, 85, 247, 0.55), transparent 70%), radial-gradient(ellipse 55% 45% at 80% 70%, rgba(59, 130, 246, 0.5), transparent 70%), radial-gradient(ellipse 40% 35% at 60% 20%, rgba(236, 72, 153, 0.35), transparent 70%), linear-gradient(135deg, #090618, #0b1030) !important;
+  border: 1px solid rgba(167, 139, 250, 0.55) !important;
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.45) !important;
+  position: relative;
+}
+
+.user-card.artist-bg-nebula_ink::before,
+.chart-item.artist-bg-nebula_ink::before,
+.shop-item-preview.artist-bg-nebula_ink::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 12% 22%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 38% 74%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 63% 38%, #fff 0 1.2px, transparent 1.7px), radial-gradient(circle at 88% 82%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 76% 12%, #fff 0 1px, transparent 1.5px);
+  animation: shop-frame-pulse 3.5s ease-in-out infinite;
+}
+
+.user-card.artist-bg-molten_core,
+.chart-item.artist-bg-molten_core,
+.shop-item-preview.artist-bg-molten_core {
+  background: radial-gradient(ellipse 80% 60% at 50% 115%, rgba(251, 146, 60, 0.75), rgba(220, 38, 38, 0.4) 45%, transparent 75%), repeating-linear-gradient(115deg, transparent 0 18px, rgba(251, 146, 60, 0.22) 18px 19px, transparent 19px 40px), linear-gradient(180deg, #140404, #2b0a05) !important;
+  border: 1px solid rgba(251, 146, 60, 0.6) !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.4), inset 0 0 20px rgba(251, 146, 60, 0.2) !important;
+}
+
+.user-card.artist-bg-crystal_cave,
+.chart-item.artist-bg-crystal_cave,
+.shop-item-preview.artist-bg-crystal_cave {
+  background: linear-gradient(60deg, rgba(103, 232, 249, 0.28) 0 25%, transparent 25% 50%, rgba(165, 243, 252, 0.18) 50% 75%, transparent 75%) 0 0 / 90px 90px, linear-gradient(-60deg, rgba(45, 212, 191, 0.22) 0 30%, transparent 30% 60%, rgba(94, 234, 212, 0.15) 60%) 0 0 / 70px 70px, linear-gradient(135deg, #052e3a, #0e5a6b 55%, #073b4c) !important;
+  border: 1px solid rgba(103, 232, 249, 0.6) !important;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.4), inset 0 0 20px rgba(103, 232, 249, 0.15) !important;
+}
+
+.user-card.artist-bg-golden_vault,
+.chart-item.artist-bg-golden_vault,
+.shop-item-preview.artist-bg-golden_vault {
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 6px, transparent 6px 12px), linear-gradient(135deg, #6b3f04, #b8860b 35%, #e3b73c 50%, #a9760a 70%, #4d3002) !important;
+  border: 2px solid #FFD700 !important;
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.5), inset 0 0 24px rgba(255, 236, 150, 0.2) !important;
+  position: relative;
+}
+
+.user-card.artist-bg-golden_vault::before,
+.chart-item.artist-bg-golden_vault::before,
+.shop-item-preview.artist-bg-golden_vault::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.38) 50%, transparent 60%) 0 0 / 250% 100% no-repeat;
+  animation: bg-gold-sweep 4.5s linear infinite;
+}
+
+@keyframes bg-gold-sweep {
+  0% {
+    background-position: 130% 0;
+  }
+
+  100% {
+    background-position: -130% 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .user-card.artist-bg-cherry_dusk .user-card-inner {
+    background: radial-gradient(circle at 18% 28%, rgba(255, 255, 255, 0.55) 0 2px, transparent 3px), radial-gradient(circle at 72% 62%, rgba(255, 255, 255, 0.45) 0 2.5px, transparent 3.5px), radial-gradient(circle at 44% 82%, rgba(255, 255, 255, 0.4) 0 2px, transparent 3px), radial-gradient(circle at 86% 18%, rgba(255, 255, 255, 0.4) 0 2px, transparent 3px), linear-gradient(135deg, #7b2d6b, #c2477f 55%, #f08aa8) !important;
+  }
+
+  .user-card.artist-bg-deep_sea .user-card-inner {
+    background: repeating-linear-gradient(0deg, rgba(125, 211, 252, 0.10) 0 2px, transparent 2px 9px), radial-gradient(ellipse 80% 60% at 50% 120%, rgba(34, 211, 238, 0.35), transparent 70%), linear-gradient(180deg, #06233f, #031225) !important;
+  }
+
+  .user-card.artist-bg-desert_dune .user-card-inner {
+    background: radial-gradient(circle at 82% 18%, rgba(254, 240, 138, 0.55), transparent 35%), repeating-linear-gradient(155deg, rgba(120, 53, 15, 0.28) 0 10px, transparent 10px 22px), linear-gradient(180deg, #b4691f, #5c2c0a) !important;
+  }
+
+  .user-card.artist-bg-retro_grid .user-card-inner {
+    background: repeating-linear-gradient(0deg, rgba(236, 72, 153, 0.35) 0 1px, transparent 1px 14px), repeating-linear-gradient(90deg, rgba(34, 211, 238, 0.28) 0 1px, transparent 1px 14px), radial-gradient(ellipse 90% 55% at 50% 100%, rgba(236, 72, 153, 0.55), transparent 70%), linear-gradient(180deg, #12062e, #2a0a4a) !important;
+  }
+
+  .user-card.artist-bg-nebula_ink .user-card-inner {
+    background: radial-gradient(ellipse 60% 50% at 20% 30%, rgba(168, 85, 247, 0.55), transparent 70%), radial-gradient(ellipse 55% 45% at 80% 70%, rgba(59, 130, 246, 0.5), transparent 70%), radial-gradient(ellipse 40% 35% at 60% 20%, rgba(236, 72, 153, 0.35), transparent 70%), linear-gradient(135deg, #090618, #0b1030) !important;
+  }
+
+  .user-card.artist-bg-molten_core .user-card-inner {
+    background: radial-gradient(ellipse 80% 60% at 50% 115%, rgba(251, 146, 60, 0.75), rgba(220, 38, 38, 0.4) 45%, transparent 75%), repeating-linear-gradient(115deg, transparent 0 18px, rgba(251, 146, 60, 0.22) 18px 19px, transparent 19px 40px), linear-gradient(180deg, #140404, #2b0a05) !important;
+  }
+
+  .user-card.artist-bg-crystal_cave .user-card-inner {
+    background: linear-gradient(60deg, rgba(103, 232, 249, 0.28) 0 25%, transparent 25% 50%, rgba(165, 243, 252, 0.18) 50% 75%, transparent 75%) 0 0 / 90px 90px, linear-gradient(-60deg, rgba(45, 212, 191, 0.22) 0 30%, transparent 30% 60%, rgba(94, 234, 212, 0.15) 60%) 0 0 / 70px 70px, linear-gradient(135deg, #052e3a, #0e5a6b 55%, #073b4c) !important;
+  }
+
+  .user-card.artist-bg-golden_vault .user-card-inner {
+    background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 6px, transparent 6px 12px), linear-gradient(135deg, #6b3f04, #b8860b 35%, #e3b73c 50%, #a9760a 70%, #4d3002) !important;
+  }
+}
+
+/* Упрощённый режим производительности — мерцание звёзд и блик на золоте останавливаем */
+html.perf-mode .user-card.artist-bg-nebula_ink::before,
+html.perf-mode .chart-item.artist-bg-nebula_ink::before,
+html.perf-mode .shop-item-preview.artist-bg-nebula_ink::before,
+html.perf-mode .user-card.artist-bg-golden_vault::before,
+html.perf-mode .chart-item.artist-bg-golden_vault::before,
+html.perf-mode .shop-item-preview.artist-bg-golden_vault::before {
+  animation: none !important;
+}
+
+/* ══════════════════════════════════════════════════
+   НОВЫЙ МАКЕТ МАГАЗИНА: меню слева, контент по центру
+   ══════════════════════════════════════════════════ */
+.shop-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.shop-sidebar {
+  position: sticky;
+  top: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+}
+
+.shop-side-btn {
+  position: relative;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-primary);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  padding: 11px 14px 11px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.shop-side-btn:hover {
+  color: var(--text-primary);
+  background: var(--accent-05);
+}
+
+.shop-side-btn.active {
+  color: var(--accent-primary);
+  background: var(--accent-10);
+}
+
+.shop-side-btn.active::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent-primary);
+}
+
+.shop-main {
+  min-width: 0;
+}
+
+/* ── Hero ── */
+.shop-hero {
+  text-align: center;
+  padding: 6px 12px 22px;
+}
+
+.shop-hero-title {
+  font-family: var(--font-primary);
+  font-size: 34px;
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+
+.shop-hero-sub {
+  margin: 0 auto;
+  max-width: 640px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* ── Бегущая строка из карточек артистов ── */
+.shop-marquee {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 0 18px;
+  margin-bottom: 18px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.shop-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: shop-marquee-scroll 70s linear infinite;
+}
+
+.shop-marquee:hover .shop-marquee-track {
+  animation-play-state: paused;
+}
+
+/* margin вместо gap: тогда сдвиг ровно на -50% бесшовный */
+.shop-marquee-item {
+  flex: 0 0 auto;
+  margin-right: 16px;
+}
+
+.shop-marquee-card {
+  cursor: default;
+  pointer-events: none;
+}
+
+@keyframes shop-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+html.perf-mode .shop-marquee-track {
+  animation: none;
+}
+
+html.perf-mode .shop-marquee {
+  overflow-x: auto;
+}
+
+/* (экономия ресурсов для скина «Архитектор легенд» — см. блок BLOCK BLAST ниже) */
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-marquee-track {
+    animation: none;
+  }
+
+  .shop-marquee {
+    overflow-x: auto;
+  }
+}
+
+/* ── Блоки с горизонтальными списками ── */
+.shop-home-block {
+  margin-bottom: 26px;
+}
+
+.shop-home-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.shop-home-block-title {
+  margin: 0;
+  color: var(--accent-primary);
+  font-family: var(--font-primary);
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.shop-home-more {
+  background: transparent;
+  border: none;
+  color: var(--accent-primary);
+  font-family: var(--font-primary);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 6px 4px;
+}
+
+.shop-home-more:hover {
+  text-decoration: underline;
+}
+
+/* .shop-grid.shop-hlist — тот же .shop-grid (чтобы работали правила размера рамок),
+   но в виде одной горизонтально прокручиваемой строки */
+.shop-grid.shop-hlist {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 14px 4px 14px;
+  /* сверху место под плашки, торчащие над карточкой */
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.shop-hlist>.shop-item-card {
+  flex: 0 0 190px;
+  width: 190px;
+  scroll-snap-align: start;
+  box-sizing: border-box;
+}
+
+.shop-home-empty {
+  padding: 22px 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* плашка «🔥 N» в левом верхнем углу карточки (справа — плашка редкости) */
+.shop-popular-count {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  z-index: 2;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 3px 8px;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff7a18, #ff3d54);
+  box-shadow: 0 0 10px rgba(255, 90, 60, 0.45);
+}
+
+/* ── Мобильные: меню становится горизонтальной полосой ── */
+@media (max-width: 860px) {
+  .shop-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .shop-sidebar {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 8px;
+    scrollbar-width: none;
+  }
+
+  .shop-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shop-side-btn {
+    white-space: nowrap;
+    padding: 9px 14px;
+  }
+
+  .shop-side-btn.active::before {
+    display: none;
+  }
+
+  .shop-hero-title {
+    font-size: 24px;
+  }
+
+  .shop-hlist>.shop-item-card {
+    flex-basis: 160px;
+    width: 160px;
+  }
+}
+/* ─── Оформление карточки «Конфетти удачи» ──────────────────────────────────
+   Фиолетово-малиновый фон, золотые лучи салюта из-под нижнего края и конфетти,
+   медленно падающее по карточке (слой ::before, 4 цвета и 4 размера тайла —
+   сдвиг каждого слоя кратен его размеру, поэтому цикл бесшовный). */
+.user-card.artist-bg-lucky_confetti, .chart-item.artist-bg-lucky_confetti, .shop-item-preview.artist-bg-lucky_confetti {
+    background:
+        repeating-conic-gradient(from 0deg at 50% 135%, rgba(255, 214, 102, 0.20) 0 7deg, transparent 7deg 15deg),
+        radial-gradient(ellipse 75% 60% at 50% 125%, rgba(255, 196, 60, 0.55), transparent 70%),
+        linear-gradient(135deg, #25083f, #5b1a8c 55%, #a3216f) !important;
+    border: 2px solid #ffd23f !important;
+    box-shadow: 0 0 18px rgba(255, 210, 63, 0.45), inset 0 0 24px rgba(255, 120, 200, 0.18) !important;
+    position: relative;
+}
+.user-card.artist-bg-lucky_confetti::before, .chart-item.artist-bg-lucky_confetti::before, .shop-item-preview.artist-bg-lucky_confetti::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    border-radius: inherit;
+    background-image:
+        radial-gradient(circle, #ffd23f 0 2px, transparent 2.5px),
+        radial-gradient(circle, #ff4d9d 0 2px, transparent 2.5px),
+        radial-gradient(circle, #22d3ee 0 1.8px, transparent 2.3px),
+        radial-gradient(circle, #ffffff 0 1.5px, transparent 2px);
+    background-size: 90px 90px, 110px 110px, 70px 70px, 130px 130px;
+    background-position: 10px 8px, 52px 40px, 30px 62px, 80px 20px;
+    opacity: 0.8;
+    animation: bg-confetti-fall 7s linear infinite;
+}
+@keyframes bg-confetti-fall {
+    to { background-position: 10px 98px, 52px 150px, 30px 132px, 80px 150px; }
+}
+@media (max-width: 768px) {
+    .user-card.artist-bg-lucky_confetti .user-card-inner { background:
+        repeating-conic-gradient(from 0deg at 50% 135%, rgba(255, 214, 102, 0.20) 0 7deg, transparent 7deg 15deg),
+        radial-gradient(ellipse 75% 60% at 50% 125%, rgba(255, 196, 60, 0.55), transparent 70%),
+        linear-gradient(135deg, #25083f, #5b1a8c 55%, #a3216f) !important; }
+}
+/* Режим производительности — конфетти останавливаем (рамки останавливает общее правило performance-mode.css) */
+html.perf-mode .user-card.artist-bg-lucky_confetti::before,
+html.perf-mode .chart-item.artist-bg-lucky_confetti::before,
+html.perf-mode .shop-item-preview.artist-bg-lucky_confetti::before {
+    animation: none !important;
+}
+
+
+/* ══════════════════════════════════════════════
+   КОЛЕСО УДАЧИ — ежедневный бонус (js/coins.js)
+   Оформление собственное (фиолетовый + золото), не зависит от темы сайта.
+   ══════════════════════════════════════════════ */
+.dw-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10040;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+    background: rgba(8, 4, 20, 0.74);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+.dw-overlay--open { opacity: 1; }
+
+.dw-modal {
+    position: relative;
+    width: min(500px, 100%);
+    margin: auto;
+    padding: 24px 22px 20px;
+    border-radius: 22px;
+    text-align: center;
+    color: #fff;
+    background: linear-gradient(160deg, #1d0b3d, #2b0f57 60%, #3a1068);
+    border: 1px solid rgba(255, 210, 63, 0.45);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(139, 92, 246, 0.25);
+    transform: translateY(14px) scale(0.97);
+    transition: transform 0.25s ease;
+}
+.dw-overlay--open .dw-modal { transform: none; }
+
+.dw-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #fff;
+    font-size: 14px;
+    background: rgba(255, 255, 255, 0.1);
+}
+.dw-close:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+.dw-close:disabled { opacity: 0.3; cursor: default; }
+.dw-sound {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+.dw-sound:hover { background: rgba(255, 255, 255, 0.2); }
+
+.dw-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    background: linear-gradient(90deg, #ffd23f, #ff9ed1, #ffd23f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.dw-subtitle { margin-top: 2px; font-size: 13px; opacity: 0.7; }
+
+.dw-stage {
+    position: relative;
+    width: min(380px, 84vw, 52vh);
+    aspect-ratio: 1 / 1;
+    margin: 26px auto 14px;
+}
+.dw-wheel {
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+}
+.dw-wheel-svg { display: block; width: 100%; height: 100%; }
+
+/* Стрелка-указатель сверху; во время вращения «щёлкает» */
+.dw-pointer {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    z-index: 2;
+    width: 0;
+    height: 0;
+    margin-left: -18px;
+    border-left: 18px solid transparent;
+    border-right: 18px solid transparent;
+    border-top: 36px solid #ffd23f;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+    transform-origin: 50% 0;
+}
+.dw-pointer--flick { animation: dw-pointer-flick 0.12s ease-out; }
+@keyframes dw-pointer-flick {
+    from { transform: rotate(-24deg); }
+    to   { transform: rotate(0deg); }
+}
+
+.dw-seg-num { fill: #fff; font-size: 24px; font-weight: 800; text-anchor: middle; paint-order: stroke; stroke: rgba(0, 0, 0, 0.35); stroke-width: 2px; }
+.dw-seg-gift { font-size: 30px; text-anchor: middle; dominant-baseline: central; }
+
+.dw-bulb { fill: #fff3b8; animation: dw-bulb 1s linear infinite; }
+.dw-bulb--b { animation-delay: 0.5s; }
+@keyframes dw-bulb {
+    0%, 49.9% { opacity: 0.35; }
+    50%, 100% { opacity: 1; }
+}
+
+/* ── Итог ── */
+.dw-result {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.45s ease, opacity 0.35s ease, margin 0.35s ease;
+}
+.dw-result--show { max-height: 460px; opacity: 1; margin: 4px 0 12px; }
+.dw-result-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 30px;
+    font-weight: 800;
+    color: #ffd23f;
+    animation: dw-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.dw-result-title--gem { color: #7fdcff; }
+.dw-result-title--item { font-size: 22px; color: #fff; }
+.dw-result-sub { margin-top: 4px; font-size: 13px; opacity: 0.8; }
+@keyframes dw-pop {
+    from { transform: scale(0.5); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+
+.dw-prize-card {
+    max-width: 270px;
+    margin: 10px auto 12px;
+    padding: 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.dw-prize-preview { display: flex; align-items: center; justify-content: center; min-height: 84px; }
+.dw-prize-preview .shop-item-preview { position: relative; width: 100%; height: 78px; border-radius: 12px; }
+.dw-prize-emoji { font-size: 44px; }
+.dw-prize-nick { font-size: 24px; font-weight: 800; }
+.dw-prize-name { margin-top: 8px; font-size: 16px; font-weight: 700; }
+.dw-prize-type { margin-top: 2px; font-size: 12px; opacity: 0.72; }
+.dw-prize-type b { color: #ffd23f; font-weight: 700; }
+
+/* ── Кнопки ── */
+.dw-btn {
+    display: block;
+    width: 100%;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s;
+}
+.dw-btn:disabled { opacity: 0.65; cursor: default; }
+.dw-btn--main {
+    color: #2a1055;
+    background: linear-gradient(135deg, #ffd23f, #ff9ed1);
+    box-shadow: 0 6px 20px rgba(255, 210, 63, 0.35);
+}
+.dw-btn--main:hover:not(:disabled) { transform: translateY(-1px); }
+.dw-btn--ghost {
+    margin: 0 auto 10px;
+    max-width: 270px;
+    padding: 10px 18px;
+    font-size: 14px;
+    color: #fff;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.dw-btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+
+/* ── Шансы ── */
+.dw-odds {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 16px;
+    font-size: 12px;
+    text-align: left;
+    opacity: 0.7;
+}
+.dw-dot { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; }
+.dw-dot--coin { background: #f0a500; }
+.dw-dot--gem  { background: #4fc3ff; }
+.dw-dot--item { background: #ff6fb5; }
+
+/* ── Конфетти ── */
+.dw-confetti {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    pointer-events: none;
+    opacity: 0;
+    animation: dw-confetti 1.5s ease-out forwards;
+}
+@keyframes dw-confetti {
+    0%   { opacity: 1; transform: translate(0, 0) rotate(0); }
+    55%  { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+    100% { opacity: 0; transform: translate(calc(var(--dx) * 1.1), calc(var(--dy) + 230px)) rotate(calc(var(--rot) * 1.5)); }
+}
+
+@media (max-width: 480px) {
+    .dw-modal { padding: 18px 14px 14px; border-radius: 18px; }
+    .dw-title { font-size: 22px; }
+}
+html.perf-mode .dw-bulb,
+html.perf-mode .dw-pointer--flick { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    .dw-bulb, .dw-pointer--flick, .dw-confetti, .dw-result-title { animation: none !important; }
+}
