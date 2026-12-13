@@ -5,10 +5,13 @@ api/config.php
 music/
 uploads/
 videos/
-images/arts/
+images/arts/*
 images/avatars/
 images/achievements/
 images/videos/
+# дефолтные заглушки из arts — нужны сайту, коммитим
+!images/arts/logo.png
+!images/arts/venom.png
 
 # ML-модели (скачиваемые бинарники)
 models/
