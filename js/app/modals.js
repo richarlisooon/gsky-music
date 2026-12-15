@@ -940,7 +940,11 @@ function closeRateTrackModal() {
     }
 }
 
-document.getElementById('open-upload-modal')?.addEventListener('click', openUploadModal);
+// Кнопка «Загрузить» живёт в навбаре — делегируем, чтобы обработчик не терялся
+document.addEventListener('click', function (e) {
+    const trigger = e.target.closest && e.target.closest('#open-upload-modal');
+    if (trigger) openUploadModal();
+});
 document.getElementById('closeModal')?.addEventListener('click', closeAllModals);
 document.getElementById('videoCloseModal')?.addEventListener('click', closeAllModals);
 document.getElementById('open-video-upload-modal')?.addEventListener('click', openVideoUploadModal);

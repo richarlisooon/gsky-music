@@ -104,7 +104,6 @@ async function initProfilePage() {
     rebindBtn('logout-btn', () => {
         if (typeof logout === 'function') logout();
     });
-    rebindBtn('open-upload-modal', openUploadModal);
     rebindBtn('open-video-upload-modal', openVideoUploadModal);
 
     // Превью при выборе аватара

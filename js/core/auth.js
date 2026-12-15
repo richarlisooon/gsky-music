@@ -424,9 +424,9 @@ function applyRoleUI() {
     const rate   = canRateTracks();
     const admin  = isAdmin();
 
-    // Кнопки/блоки загрузки треков
+    // Кнопки/блоки загрузки треков (inline display у навбар-иконки задаёт shell.js)
     document.querySelectorAll('[data-role-upload]').forEach(el => {
-        el.style.display = upload ? '' : 'none';
+        el.style.setProperty('display', upload ? '' : 'none', 'important');
     });
 
     // Кнопки/блоки оценки (data-role-rate атрибуты)

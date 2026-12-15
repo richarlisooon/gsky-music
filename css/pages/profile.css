@@ -371,6 +371,13 @@
   transform: translateY(0);
 }
 
+.pp-action-btn.active {
+  color: var(--text-on-primary, #fff);
+  background: var(--accent-15);
+  border-color: var(--accent-50);
+  box-shadow: 0 6px 18px var(--accent-glow);
+}
+
 .pp-save-btn,
 .pp-save-btn:hover {
   color: var(--text-on-primary, #fff);

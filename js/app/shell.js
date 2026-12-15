@@ -307,13 +307,16 @@ async function transitionToPage(pageId, params = null) {
                 ratingPageLoaded = false;
             }
         }
-        targetPage.style.visibility = '';
+        targetPage.classList.add('page-transition');
+        animatePageContent(targetPage);
 
-        if (!isMainPage && targetPageId !== 'main-page') {
-            targetPage.classList.add('page-transition');
-            animatePageContent(targetPage);
-            setTimeout(() => targetPage.classList.remove('page-transition'), 500);
-        }
+        // Снимаем visibility ПОСЛЕ добавления класса анимации,
+        // чтобы браузер не рендерил страницу без анимации ни на один кадр
+        requestAnimationFrame(() => {
+            targetPage.style.visibility = '';
+        });
+
+        setTimeout(() => targetPage.classList.remove('page-transition'), 500);
     }
 
     if (params) {
@@ -655,8 +658,8 @@ function updateHeader() {
         else if (chatBtn) chatBtn.style.display = 'flex';
         const chatNavLink = document.getElementById('nav-chat-link');
         if (chatNavLink) chatNavLink.style.display = 'flex';
-        const suggestNavBtn = document.getElementById('nav-suggest-link');
-        if (suggestNavBtn) suggestNavBtn.style.display = 'flex';
+        const uploadNavBtn = document.getElementById('open-upload-modal');
+        if (uploadNavBtn) uploadNavBtn.style.setProperty('display', 'flex', 'important');
         const mgNavLink = document.getElementById('nav-minigames-link');
         if (mgNavLink) mgNavLink.style.display = 'flex';
     } else {
@@ -674,8 +677,8 @@ function updateHeader() {
         if (chatBtn) chatBtn.style.display = 'none';
         const chatNavLink = document.getElementById('nav-chat-link');
         if (chatNavLink) chatNavLink.style.display = 'none';
-        const suggestNavBtn = document.getElementById('nav-suggest-link');
-        if (suggestNavBtn) suggestNavBtn.style.display = 'none';
+        const uploadNavBtn = document.getElementById('open-upload-modal');
+        if (uploadNavBtn) uploadNavBtn.style.setProperty('display', 'none', 'important');
         const mgNavLink = document.getElementById('nav-minigames-link');
         if (mgNavLink) mgNavLink.style.display = 'none';
         const miniChat = document.getElementById('chat-mini-window');

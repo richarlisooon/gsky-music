@@ -67,7 +67,7 @@
         : (e && e.message) || 'Что-то пошло не так');
 
     function setHeaderBtnActive(on) {
-        const btn = $('nav-suggest-link');
+        const btn = $('profile-suggest-btn');
         if (btn) btn.classList.toggle('active', on);
     }
 

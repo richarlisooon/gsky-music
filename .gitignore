@@ -29,3 +29,5 @@ Thumbs.db
 __pycache__/
 ftpscan.py
 ftpdl.py
+.idea/
+.osp/

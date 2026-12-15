@@ -992,6 +992,38 @@ header.navbar {
   }
 }
 
+/* ---- Кнопка загрузки трека — круглая иконка в правой части навбара ---- */
+.nav-upload-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.65);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+.nav-upload-btn:hover {
+  color: #fff;
+  background: var(--accent-15);
+}
+
+.nav-upload-btn:active {
+  transform: scale(0.94);
+}
+
+.nav-upload-btn:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
 /* ---- Кнопка чата — круглая иконка в правой части навбара ---- */
 .nav-chat-btn {
   position: relative;

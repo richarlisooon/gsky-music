@@ -47,7 +47,7 @@ function animatePageContent(page) {
     if (!page) return;
 
     // Анимируем заголовок страницы всегда, включая мобилку
-    const pageTitle = page.querySelector('.page-title-h2, .page-title, .rating-title');
+    const pageTitle = page.querySelector('.page-title-h2, .page-title, .rating-title, .home-header-title');
     if (pageTitle) {
         pageTitle.classList.add('page-title-animate');
         setTimeout(() => {
@@ -57,6 +57,10 @@ function animatePageContent(page) {
 
     // На мобиле — только заголовок, без волнового появления каждого элемента
     if (window.innerWidth <= 768) return;
+
+    // Главная страница уже имеет page-transition на контейнере —
+    // волновая анимация дочерних элементов конфликтует с ней (дёргание)
+    if (page.id === 'main-page') return;
 
     // Находим все основные элементы для анимации
     const contentItems = page.querySelectorAll(
