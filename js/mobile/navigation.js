@@ -678,7 +678,8 @@ function updateBottomMenuVisibility() {
         document.getElementById('video-upload-modal')?.style.display === 'flex' ||
         document.getElementById('rate-track-modal')?.style.display === 'flex' ||
         document.getElementById('search-results-overlay')?.style.display === 'flex';
-    const isAdpModalOpen = !!document.querySelector('.adp-modal.adp-open');
+    const isAdpModalOpen = !!document.querySelector('.adp-modal.adp-open') ||
+        !!document.querySelector('#playlist-detail-page.pl-detail-open');
     const isFullPlayerActive = fullPlayer?.classList.contains('active');
 
     if (isMobile && !anyModalOpen && !isAdpModalOpen && !isFullPlayerActive) {

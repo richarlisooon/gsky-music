@@ -334,7 +334,12 @@ async function openPlaylistDetail(playlistId, sharedPl) {
     document.body.style.width = '100%';
     page.style.removeProperty('opacity');
     page.style.display = 'block';
-    setTimeout(() => page.classList.add('pl-detail-open'), 16);
+    // Поднимаем страницу выше навбара (z-index 1000), как у деталей альбома
+    page.style.zIndex = (typeof nextAdpZIndex === 'function') ? nextAdpZIndex() : '2001';
+    setTimeout(() => {
+        page.classList.add('pl-detail-open');
+        if (typeof updateBottomMenuVisibility === 'function') updateBottomMenuVisibility();
+    }, 16);
 
     // Грузим треки
     try {
@@ -415,9 +420,11 @@ function closePlaylistDetail() {
     const page = document.getElementById('playlist-detail-page');
     if (!page) return;
     page.classList.remove('pl-detail-open');
+    if (typeof updateBottomMenuVisibility === 'function') updateBottomMenuVisibility();
     const savedY = parseInt(sessionStorage.getItem('playlistDetailScrollY') || '0', 10);
     setTimeout(() => {
         page.style.display = 'none';
+        page.style.zIndex = '';  // сброс z-index
         document.body.style.position = '';
         document.body.style.top = '';
         document.body.style.width = '';
