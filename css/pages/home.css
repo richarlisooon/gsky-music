@@ -1001,54 +1001,61 @@ html.perf-mode #main-page #top5-users-container .chart-item:hover .item-rating {
   box-sizing: border-box;
 }
 
-/* Волна справа: единственный движущийся элемент шапки */
+/* Живая волна. На узком экране у неё собственная строка под приветствием. */
 #main-page .home-header-wave {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 60%;
-  z-index: -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  box-sizing: border-box;
+  inset: 0 0 0 auto;
+  width: 61%;
   contain: layout style paint;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+  pointer-events: none;
+  z-index: -1;
 }
-
-#main-page .home-header-wave span {
-  flex: 1 1 0;
-  min-width: 2px;
-  max-width: 10px;
-  height: var(--h, 40%);
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--gradient-start), var(--gradient-end));
-  opacity: 0.5;
-  transform-origin: 50% 50%;
-  animation: homeHeaderBar 1.6s ease-in-out var(--d, 0s) infinite alternate;
-  /* Отдельные композитные слои и contain на родителе позволяют оставить
-     постоянное движение без покадрового пересчёта стилей всей страницы. */
-  will-change: transform;
+#main-page .home-header-wave canvas, #main-page #wave-equalizer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-
-@keyframes homeHeaderBar {
-  from {
-    transform: scaleY(0.45);
-  }
-
-  to {
-    transform: scaleY(1);
-  }
+#main-page #wave-equalizer {
+  width: 45px;
+  height: 44px;
+  align-self: center;
+  margin: 0;
 }
-
 #main-page .home-header-body {
-  max-width: 620px;
+  max-width: 46%;
   min-width: 0;
 }
 
+/* Сохраняем сияние звезды без постоянно меняющихся фильтров в шапке. */
+html #gsky26button svg {
+  animation: none;
+  transform: rotate(-6deg);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.perf-mode) #gsky26button svg { transition: transform 180ms ease-out; }
+  html:not(.perf-mode) #gsky26button:is(:hover, :focus-visible) svg {
+    transform: rotate(12deg) scale(1.05);
+  }
+}
+
+/* Непрозрачный --bg-secondary полностью закрывает фон под этими панелями.
+   Не создаём проход размытия под ними при каждом обновлении canvas.
+   Полупрозрачные меню и мобильный интерфейс остаются без изменений. */
+@media (min-width: 769px) {
+  body > header.navbar,
+  body > footer,
+  #main-page .smart-player-section,
+  #main-page .chart-card,
+  #main-page .recent-ratings-section,
+  #main-page .recent-achievements-section {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Ограничиваем слой меняющейся графики прямоугольником волны. */
+  #main-page .home-header-wave canvas { transform: translateZ(0); }
+}
 #main-page .home-header-title {
   margin: 0 0 8px;
   font-size: clamp(30px, 3.6vw, 50px);
@@ -1066,36 +1073,38 @@ html.perf-mode #main-page #top5-users-container .chart-item:hover .item-rating {
 
 @media (max-width: 900px) {
   #main-page .home-header {
-    min-height: 0;
-    padding: 12px 0 16px;
+    min-height: 124px;
+    padding: 10px 0;
   }
-
-  #main-page .home-header-wave {
-    width: 100%;
-    opacity: .4;
-  }
+  #main-page .home-header-wave { width: 53%; }
+  #main-page .home-header-body { max-width: 52%; }
 }
-
-@media (max-width: 560px) {
-  #main-page .home-header-wave span:nth-child(2n) {
-    display: none;
+@media (max-width: 660px) {
+  #main-page .home-header {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    min-height: 0;
+    padding: 6px 0 0;
+    gap: 4px;
+    margin-bottom: 8px;
   }
+  #main-page .home-header-body { max-width: 100%; }
+  #main-page .home-header-wave {
+    position: relative;
+    width: 100%;
+    height: clamp(72px, 21vw, 98px);
+  }
+  #main-page #wave-equalizer { width: 35px; height: 38px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #main-page .home-header-wave span {
-    animation: none;
-  }
-
   .ra-card.legendary .ra-icon svg {
     background-image: linear-gradient(100deg, #1f6d63 0%, #72f1b8 10%, #e1fff4 18%, #40e0d0 28%, #58d5f7 39%, #d9f4ff 47%, #6a9cff 56%, #a78bfa 65%, #f3e5ff 74%, #e38bd5 83%, #75e6c5 91%, #1f6d63 100%);
     background-size: 100% 100%;
   }
 }
 
-html.perf-mode #main-page .home-header-wave span {
-  animation: none;
-}
 
 .equalizer-animate span {
   animation: equalize 1.2s ease-in-out infinite;

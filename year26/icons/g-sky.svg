@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-labelledby="name">
+<title id="name">G-SKY MUSIC</title>
+<defs>
+ <linearGradient id="disc" gradientUnits="userSpaceOnUse" x1="30" y1="18" x2="95" y2="116">
+  <stop stop-color="#bfffdc"/><stop offset=".27" stop-color="#28ffad"/><stop offset=".63" stop-color="#00f2b1"/><stop offset="1" stop-color="#00befb"/>
+ </linearGradient>
+ <linearGradient id="orbit" gradientUnits="userSpaceOnUse" x1="10" y1="93" x2="115" y2="42"><stop stop-color="#8856ff"/><stop offset=".55" stop-color="#c08aff"/><stop offset="1" stop-color="#ffabf7"/></linearGradient>
+ <radialGradient id="night" cx=".35" cy="0" r="1"><stop stop-color="#251450"/><stop offset="1" stop-color="#080611"/></radialGradient>
+</defs>
+<rect width="128" height="128" rx="31" fill="url(#night)"/>
+<path d="M92 24A46 46 0 0 0 18.5 68L38 60A27 27 0 0 1 77 40Z" fill="url(#disc)"/>
+<path d="M26 90A46 46 0 0 0 110 64V55H77L49 73H88C83 88 61 98 44 82Z" fill="url(#disc)"/>
+<path d="M41 50C18 62 3 76 7 84C13 97 70 67 92 44C76 54 46 69 25 74Q12 77 41 50Z" fill="url(#orbit)"/>
+<path d="M101 9C99 24 95 28 81 30C95 32 99 36 101 50C103 36 107 32 121 30C107 28 103 24 101 9Z" fill="#faf6ff"/>
+</svg>

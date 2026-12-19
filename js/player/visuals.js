@@ -1097,9 +1097,8 @@ function getSecondaryColor(opacity = 1) {
         return _player || (_player = document.getElementById('audioPlayer'));
     }
 
-    // На телефонах и планшетах рисуем 30 кадров в секунду, на десктопе 60
-    const minFrameMs = (window.innerWidth < 768 ||
-        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) ? 33 : 16;
+    // Рисуем полоску и главную волну в одни и те же кадры браузера.
+    const progressSlot = ts => Math.floor(ts * 30 / 1000);
     let lastFrameT = 0;
 
     function loop(ts) {
@@ -1112,7 +1111,7 @@ function getSecondaryColor(opacity = 1) {
             return;
         }
         if (typeof ts !== 'number') ts = performance.now();
-        if (lastFrameT && ts - lastFrameT < minFrameMs - 1) {
+        if (lastFrameT && progressSlot(ts) === progressSlot(lastFrameT)) {
             animFrame = requestAnimationFrame(loop);
             return;
         }
