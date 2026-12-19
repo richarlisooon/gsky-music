@@ -2424,31 +2424,26 @@ function findSimilarTracks(seedTrack, count = 30) {
     return scored.slice(0, count).map(x => x.track);
 }
 
-// Запускает смарт-плеер "от трека" — seed-режим
-async function _smartActivateFromSeed(seedTrack) {
+// Запускает обычный плейлист "от трека": зерно + похожие, без смарт-режима
+async function _playSimilarFromSeed(seedTrack) {
     const user = (() => { try { return getCurrentUser(); } catch { return null; } })()
     if (!user) {
         showPlayNotification('Войди в аккаунт', 'Режим "похожие" доступен только авторизованным', 'warning');
         return;
     }
 
-    window.isSmartModeActive = true;
-    isSmartModeActive = true;
-    localStorage.setItem('smartModeWasActive', '1');
-    _smartUpdateButtonState(true);
-    _smartInit();
-    await _loadSignals();
+    // Глушим смарт, чтобы он не перехватил автопереход в конце трека
+    if (window.isSmartModeActive && window.smartPlayer) {
+        window.smartPlayer.softDeactivate();
+    }
 
     if (!window.allTracksWithTags?.length) {
         const loaded = await loadAllTracksWithTags();
         if (!loaded || !window.allTracksWithTags?.length) {
-            showPlayNotification('Смарт-плеер', 'Нет треков для воспроизведения', 'warning');
-            _smartDeactivate();
+            showPlayNotification('Похожие треки', 'Нет треков для воспроизведения', 'warning');
             return;
         }
     }
-
-    _smartActive = true;
 
     // Ищем полный объект трека с тегами
     const fullSeed = window.allTracksWithTags.find(t =>
@@ -2460,7 +2455,6 @@ async function _smartActivateFromSeed(seedTrack) {
 
     if (!playlist.length) {
         showPlayNotification('Нет треков', 'Не удалось найти похожие треки', 'warning');
-        _smartDeactivate();
         return;
     }
 
@@ -2481,16 +2475,12 @@ window.playSimilarToCurrentTrack = async function() {
     }
     if (typeof closePlayerMoreMenu === 'function') closePlayerMoreMenu();
     if (typeof closeFooterMoreMenu === 'function') closeFooterMoreMenu();
-    // Сбрасываем смарт-режим если был активен, без остановки аудио
-    if (window.isSmartModeActive && window.smartPlayer) {
-        window.smartPlayer.softDeactivate();
-    }
-    await _smartActivateFromSeed(track);
+    await _playSimilarFromSeed(track);
 };
 
 window.playSimilarToTrack = async function(track) {
     if (!track) return;
-    await _smartActivateFromSeed(track);
+    await _playSimilarFromSeed(track);
 };
 
 
@@ -2708,7 +2698,6 @@ window.smartPlayer = {
     registerQueueRemoval: _smartRegisterQueueRemoval,
     updateButtonState: () => _smartUpdateButtonState(!!window.isSmartModeActive),
     saveAllSignals:    _saveAllSignalsToDB,
-    activateFromSeed:  _smartActivateFromSeed,
     findSimilar:       findSimilarTracks,
 
     // ── Автопереход при естественном завершении трека ──────────

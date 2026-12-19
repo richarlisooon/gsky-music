@@ -821,21 +821,23 @@ footer #dislikeButton.dislike-active svg {
   }
 
   /* --- прогресс на весь футер --- */
+  /* Закрашивание самой карточки: внутри активной карточки, под контентом (z0),
+     едет вместе с каруселью при свайпе */
   .mobile-progress-bg {
     display: block;
     position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
+    inset: 0;
     width: 100%;
+    height: 100%;
     background: var(--accent-primary);
-    opacity: 0.1;
+    opacity: 0.25;
     z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform 0.3s linear;
     will-change: transform;
-    border-radius: inherit;
   }
 
   /* --- smart wave: в футере скрыта, в нижнем меню видна --- */
@@ -968,6 +970,8 @@ footer #dislikeButton.dislike-active svg {
     height: auto;
     min-width: 0;
     gap: 8px;
+    position: relative;
+    z-index: 1;
   }
 
   .player-side-card .track-info {
@@ -1184,6 +1188,8 @@ footer #dislikeButton.dislike-active svg {
     z-index: 0;
     pointer-events: none;
     opacity: 0;
+    /* Подложка под обложкой: у PNG с прозрачностью сквозь пустые места не видна страница */
+    background-color: var(--bg-primary);
     background-size: cover;
     background-position: center;
     transform: scale(1.15);

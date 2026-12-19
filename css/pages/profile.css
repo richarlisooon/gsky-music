@@ -51,18 +51,8 @@
 .bronze-text,
 .silver-text,
 .gold-text{
-    background-image: linear-gradient(
-        90deg,
-        #25FBFF 0%,
-        #28D5E8 12%,
-        #FFD52A 25%,
-        #FF8A28 37%,
-        #F05D45 50%,
-        #36D66B 75%,
-        #25FBFF 100%
-    );
-
-    background-size: 250% 100%;
+    background-image: var(--tier);
+    background-size: 100% 100%;
     background-position: 0% 50%;
 
     -webkit-background-clip: text;

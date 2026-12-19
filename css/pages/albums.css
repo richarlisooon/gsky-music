@@ -602,7 +602,7 @@ html.perf-mode .album-rating.legendary::after {
 
 .album-artist {
   font-size: 14px;
-  color: var(--accent-secondary);
+  color: #fff;
   margin-bottom: 10px;
   white-space: nowrap;
   overflow: hidden;
@@ -629,7 +629,7 @@ html.perf-mode .album-rating.legendary::after {
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: var(--text-muted);
+  color: #fff;
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--accent-15);
@@ -1366,7 +1366,7 @@ html.perf-mode .album-rating.legendary::after {
 
   .album-artist {
     font-size: 11px !important;
-    color: var(--accent-secondary) !important;
+    color: #fff !important;
     margin: 0 !important;
     padding: 0 !important;
     white-space: nowrap !important;
@@ -1377,7 +1377,7 @@ html.perf-mode .album-rating.legendary::after {
   }
 
   .album-artist .artist-link {
-    color: var(--accent-secondary) !important;
+    color: #fff !important;
     cursor: default !important;
     pointer-events: none !important;
     transition: color 0.3s ease !important;
@@ -1385,7 +1385,7 @@ html.perf-mode .album-rating.legendary::after {
 
   .album-meta {
     font-size: 9px !important;
-    color: var(--accent-secondary) !important;
+    color: #fff !important;
     display: flex !important;
     gap: 4px !important;
     align-items: center !important;
@@ -1397,7 +1397,7 @@ html.perf-mode .album-rating.legendary::after {
     background: none !important;
     padding: 0 !important;
     border-radius: 0 !important;
-    color: var(--accent-primary) !important;
+    color: #fff !important;
   }
 
   .album-rating {
@@ -1444,7 +1444,7 @@ html.perf-mode .album-rating.legendary::after {
   .track-count,
   .album-date,
   .meta-separator {
-    color: var(--accent-secondary) !important;
+    color: #fff !important;
   }
 
   .meta-separator {
@@ -1475,6 +1475,15 @@ html.perf-mode .album-rating.legendary::after {
     border: none !important;
     border-color: transparent !important;
     padding: 0 !important;
+  }
+
+  /* background:transparent выше сбрасывает и background-clip из profile.css,
+     а -webkit-text-fill-color:transparent остаётся — цифры становились
+     невидимыми. Возвращаем обычную заливку цветом тира; легендарный
+     исключаем, чтобы не перебить его градиент из cosmetics.css. */
+  .album-meta-rating .rating-value:not(.legendary-text),
+  .album-meta-rating .rating-icon:not(.legendary-text) {
+    -webkit-text-fill-color: currentColor !important;
   }
 
   #albums-page .search-container {

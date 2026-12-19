@@ -203,7 +203,6 @@ html.perf-mode #bg-glow {
    лёгкий #progressFill (transform: scaleX), который и так
    обновляется в player-core.js по событию timeupdate. */
 html.perf-mode #wave-canvas,
-html.perf-mode #mobile-progress-bg,
 html.perf-mode .progress-wave {
   display: none !important;
 }

@@ -537,10 +537,10 @@ function applyCustomColor(color) {
 
     root.style.setProperty('--progress-color', color);
 
-    // Alpha-варианты — используются для hover, фонов, рамок по всему проекту
-    root.style.setProperty('--accent-05',  hexToRgba(color, 0.05));
-    root.style.setProperty('--accent-10',  hexToRgba(color, 0.10));
-    root.style.setProperty('--accent-15',  hexToRgba(color, 0.15));
+    // Alpha-варианты — используются для hover, фонов, рамок по всему проекту.
+    // 05/10/15 задаются ниже, после расчёта --bg-primary: это непрозрачные
+    // поверхности (акцент, смешанный с фоном темы) — полупрозрачный акцент
+    // на тёмном фоне сливался с ним (поля поиска и т.п.)
     root.style.setProperty('--accent-20',  hexToRgba(color, 0.20));
     root.style.setProperty('--accent-25',  hexToRgba(color, 0.25));
     root.style.setProperty('--accent-30',  hexToRgba(color, 0.30));
@@ -583,7 +583,20 @@ function applyCustomColor(color) {
     const [primaryH, primarySRaw, primaryL] = hexToHsl(color);
     const bgPrimarySat = Math.min(primarySRaw, 55);
     const bgPrimaryL = Math.min(Math.max(primaryL - 25, 4), 10);
-    root.style.setProperty('--bg-primary', hslToHex(primaryH, bgPrimarySat, bgPrimaryL));
+    const customBg = hslToHex(primaryH, bgPrimarySat, bgPrimaryL);
+    root.style.setProperty('--bg-primary', customBg);
+
+    // Непрозрачные поверхности: акцент 5/10/15%, смешанный с фоном темы —
+    // как --accent-05/10/15 пресетных тем в variables.css
+    const mixWithBg = (alpha) => {
+        const bh = customBg.replace('#', '');
+        const ch = color.replace('#', '');
+        const mix = (i) => Math.round(parseInt(ch.substring(i, i + 2), 16) * alpha + parseInt(bh.substring(i, i + 2), 16) * (1 - alpha));
+        return '#' + [0, 2, 4].map(i => mix(i).toString(16).padStart(2, '0')).join('');
+    };
+    root.style.setProperty('--accent-05', mixWithBg(0.05));
+    root.style.setProperty('--accent-10', mixWithBg(0.10));
+    root.style.setProperty('--accent-15', mixWithBg(0.15));
 
     // --bg-secondary: фиксированное значение из :root (variables.css), больше не
     // пересчитывается под акцентный цвет.
@@ -1146,8 +1159,16 @@ function applyAlbumPalette(colors) {
     root.style.setProperty('--accent-glow', hexToRgba(primary, .5));
     root.style.setProperty('--accent-glow-strong', hexToRgba(primary, .8));
     root.style.setProperty('--shadow-color', hexToRgba(primary, .4));
-    for (const alpha of [5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80]) {
+    for (const alpha of [20, 25, 30, 40, 50, 60, 70, 80]) {
         root.style.setProperty('--accent-' + String(alpha).padStart(2, '0'), hexToRgba(primary, alpha / 100));
+    }
+    // 05/10/15 — непрозрачные поверхности под фон темы (см. applyCustomColor)
+    const albumBg = (getComputedStyle(root).getPropertyValue('--bg-primary').trim() || '#0a0a14').replace('#', '');
+    for (const alpha of [5, 10, 15]) {
+        const a = alpha / 100;
+        const ch = primary.replace('#', '');
+        const mix = (i) => Math.round(parseInt(ch.substring(i, i + 2), 16) * a + parseInt(albumBg.substring(i, i + 2), 16) * (1 - a));
+        root.style.setProperty('--accent-' + String(alpha).padStart(2, '0'), '#' + [0, 2, 4].map(i => mix(i).toString(16).padStart(2, '0')).join(''));
     }
     colors.forEach((color, index) => {
         const rgb = color.slice(1).match(/../g).map(c => parseInt(c, 16) / 255)

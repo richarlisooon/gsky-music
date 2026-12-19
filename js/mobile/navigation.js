@@ -320,40 +320,46 @@ function initSwipeControls() {
 })();
 
 /* ============================================================================
-   Section: sliding bottom navigation menu
+   Section: bottom navigation menu
    ============================================================================ */
 
 // =============================================
-// MOBILE SLIDING BAR MENU (2 страницы, слайд)
+// MOBILE BOTTOM BAR + ШТОРКА «Ещё» (сетка)
 // =============================================
 
 function createBottomMobileMenu() {
     // Чистим старое
-    ['mobile-bottom-menu', 'mobile-bottom-sheet', 'burger-menu', 'mobile-menu'].forEach(cls => {
+    ['mobile-bottom-menu', 'mobile-bottom-sheet', 'burger-menu', 'mobile-menu', 'mobile-more-sheet'].forEach(cls => {
         document.querySelectorAll('.' + cls).forEach(el => el.remove());
     });
-    ['bottom-bar-root', 'bottom-sheet-overlay', 'bottom-sheet-fab'].forEach(id => {
+    ['bottom-bar-root', 'bottom-sheet-overlay', 'bottom-sheet-fab', 'mobile-more-overlay'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.remove();
     });
 
-    // ── Все пункты (auth определяет видимость, page1=true → первая страница) ─
-    const allMenuPages = [
-        { icon: 'fa-home',         label: 'Главная',     page: 'main',      auth: 'public',       pg: 1 },
-        { icon: 'fa-compact-disc', label: 'Альбомы',     page: 'albums',   auth: 'public',       pg: 1 },
-        { icon: 'fa-crown',        label: 'Рейтинг',     page: 'rating',   auth: 'public',       pg: 1 },
-        { icon: 'fa-comments',     label: 'Чат',         page: 'chat',      auth: 'authorized',   pg: 1 },
-        { icon: 'fa-user',         label: 'Профиль',     page: 'profile',   auth: 'authorized',   pg: 1 },
-        { icon: 'fa-sign-in-alt',  label: 'Войти',       page: 'login',     auth: 'unauthorized', pg: 1 },
-        { icon: 'fa-user-plus',    label: 'Регистрация', page: 'register',  auth: 'unauthorized', pg: 1 },
-        { icon: 'fa-chess',        label: 'Игры',        page: 'minigames', auth: 'authorized',   pg: 2 },
-        { icon: 'fa-clapperboard', label: 'Видео',       page: 'videos',   auth: 'public',       pg: 2 },
-        { icon: 'fa-users',        label: 'Юзеры',       page: 'users',    auth: 'public',       pg: 2 },
-        { icon: 'fa-trophy',       label: 'Награды',     page: 'rewards',  auth: 'public',       pg: 2 },
-        { icon: 'fa-award',        label: 'Премия 2026', page: 'premia',   auth: 'premia',       pg: 2 },
-        { icon: 'fa-store',        label: 'Магазин',     page: 'shop',     auth: 'authorized',   pg: 2 },
-        { icon: 'fa-cog',          label: 'Настройки',   page: 'settings', auth: 'public',       pg: 2 },
+    // ── Бар: только основное, остальное — в шторке «Ещё» ─────────────────────
+    const barItems = [
+        { icon: 'fa-home',         label: 'Главная',     page: 'main',     auth: 'public' },
+        { icon: 'fa-compact-disc', label: 'Альбомы',     page: 'albums',   auth: 'public' },
+        { icon: 'fa-comments',     label: 'Чат',         page: 'chat',     auth: 'authorized' },
+        { icon: 'fa-user',         label: 'Профиль',     page: 'profile',  auth: 'authorized' },
+        { icon: 'fa-sign-in-alt',  label: 'Войти',       page: 'login',    auth: 'unauthorized' },
+        { icon: 'fa-user-plus',    label: 'Регистрация', page: 'register', auth: 'unauthorized' },
     ];
+    const sheetItems = [
+        { icon: 'fa-crown',        label: 'Рейтинг',     page: 'rating',    auth: 'public' },
+        { icon: 'fa-chess',        label: 'Игры',        page: 'minigames', auth: 'authorized' },
+        { icon: 'fa-clapperboard', label: 'Видео',       page: 'videos',    auth: 'public' },
+        { icon: 'fa-users',        label: 'Юзеры',       page: 'users',     auth: 'public' },
+        { icon: 'fa-trophy',       label: 'Награды',     page: 'rewards',   auth: 'public' },
+        { icon: 'fa-award',        label: 'Премия 2026', page: 'premia',    auth: 'premia' },
+        { icon: 'fa-store',        label: 'Магазин',     page: 'shop',      auth: 'authorized' },
+        { icon: 'fa-cog',          label: 'Настройки',   page: 'settings',  auth: 'public' },
+    ];
+    const sheetPages = sheetItems.map(i => i.page).concat('__suggest__');
+
+    let sheetOpen = false;
+    let activePage = null;
 
     // ── Корень бара ───────────────────────────────────────────────────────────
     const bar = document.createElement('div');
@@ -373,48 +379,13 @@ function createBottomMobileMenu() {
         'z-index:999',
         'box-shadow:0 -4px 20px rgba(0,0,0,.6)',
         'box-sizing:border-box',
-        'overflow:hidden',   // важно — clip слайда
-    ].join(';');
-
-    // ── Viewport (clip-область) ───────────────────────────────────────────────
-    const viewport = document.createElement('div');
-    viewport.style.cssText = [
-        'position:relative',
-        'width:100%',
-        'height:100%',
         'overflow:hidden',
     ].join(';');
 
-    // ── Трек (движется целиком) ───────────────────────────────────────────────
-    const track = document.createElement('div');
-    track.style.cssText = [
-        'display:flex',
-        'width:200%',       // 2 страницы
-        'height:100%',
-        'transition:transform .32s cubic-bezier(.4,0,.2,1)',
-        'will-change:transform',
-    ].join(';');
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-around;width:100%;height:100%;padding:0 4px;box-sizing:border-box;';
 
-    // ── Общий стиль страницы ──────────────────────────────────────────────────
-    function makePage() {
-        const pg = document.createElement('div');
-        pg.style.cssText = [
-            'display:flex',
-            'align-items:center',
-            'justify-content:space-around',
-            'width:50%',   // половина трека = полный экран
-            'height:100%',
-            'flex-shrink:0',
-            'padding:0 4px',
-            'box-sizing:border-box',
-        ].join(';');
-        return pg;
-    }
-
-    const page1 = makePage();
-    const page2 = makePage();
-
-    // ── Фабрика пункта ────────────────────────────────────────────────────────
+    // ── Фабрика пункта бара ───────────────────────────────────────────────────
     function createItem({ icon, label, page, auth }) {
         const item = document.createElement('div');
         item.className = 'bottom-menu-item';
@@ -438,13 +409,11 @@ function createBottomMobileMenu() {
 
         const iconEl = document.createElement('i');
         iconEl.className = 'fas ' + icon;
-        iconEl.style.cssText = 'font-size:19px;color:var(--text-secondary);transition:color .22s,filter .22s;';
+        iconEl.style.cssText = 'font-size:20px;color:var(--text-secondary);transition:color .22s,filter .22s;';
 
         const labelEl = document.createElement('span');
         labelEl.textContent = label;
-        labelEl.style.cssText = 'font-size:7px;color:var(--text-secondary);letter-spacing:.3px;transition:color .22s;white-space:nowrap;font-family:var(--font-primary);';
-
-        if (auth === 'premia' && !canSeePremia()) item.style.display = 'none';
+        labelEl.style.cssText = 'font-size:8px;color:var(--text-secondary);letter-spacing:.3px;transition:color .22s;white-space:nowrap;font-family:var(--font-primary);';
 
         item.appendChild(iconEl);
         item.appendChild(labelEl);
@@ -453,35 +422,13 @@ function createBottomMobileMenu() {
             setActive(page);
             navigateTo(page);
             closeAllModals();
+            closeMoreSheet();
         });
 
         return item;
     }
 
-    // ── Кнопка «···» (страница 1, последняя позиция) ─────────────────────────
-    function makeNavBtn(iconClass, label, onClick) {
-        const btn = document.createElement('div');
-        btn.style.cssText = [
-            'display:flex',
-            'flex-direction:column',
-            'align-items:center',
-            'justify-content:center',
-            'gap:3px',
-            'flex:1',
-            'height:100%',
-            'cursor:pointer',
-            'padding:4px 2px',
-            'border-radius:10px',
-            'transition:background .2s',
-            '-webkit-tap-highlight-color:transparent',
-        ].join(';');
-        btn.innerHTML = `<i class="fas ${iconClass}" style="font-size:19px;color:var(--text-secondary);transition:color .22s;"></i><span style="font-size:7px;color:var(--text-secondary);letter-spacing:.3px;white-space:nowrap;font-family:var(--font-primary);">${label}</span>`;
-        btn.addEventListener('click', onClick);
-        return btn;
-    }
-
-    // ── Страница 1: пункты pg=1 + колокольчик + кнопка «···» ────────────────
-    allMenuPages.filter(p => p.pg === 1).forEach(p => page1.appendChild(createItem(p)));
+    barItems.forEach(p => row.appendChild(createItem(p)));
 
     // Кнопка уведомлений
     const notifBtn = document.createElement('div');
@@ -504,104 +451,192 @@ function createBottomMobileMenu() {
     ].join(';');
     notifBtn.innerHTML = `
         <div style="position:relative;display:flex;align-items:center;justify-content:center;">
-            <i class="fas fa-bell" id="mobile-notif-icon" style="font-size:19px;color:var(--text-secondary);transition:color .22s,filter .22s;"></i>
+            <i class="fas fa-bell" id="mobile-notif-icon" style="font-size:20px;color:var(--text-secondary);transition:color .22s,filter .22s;"></i>
             <span id="mobile-notif-badge" style="display:none;position:absolute;top:-6px;right:-8px;min-width:16px;height:16px;background:var(--favorite-color);color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:0 3px;box-sizing:border-box;align-items:center;justify-content:center;line-height:16px;text-align:center;">0</span>
         </div>
-        <span style="font-size:7px;color:var(--text-secondary);letter-spacing:.3px;transition:color .22s;white-space:nowrap;font-family:var(--font-primary);">Уведомл.</span>
+        <span style="font-size:8px;color:var(--text-secondary);letter-spacing:.3px;transition:color .22s;white-space:nowrap;font-family:var(--font-primary);">Уведомл.</span>
     `;
     notifBtn.addEventListener('click', () => {
         if (typeof toggleNotifPanel === 'function') toggleNotifPanel();
     });
-    page1.appendChild(notifBtn);
+    row.appendChild(notifBtn);
 
-    const moreBtn = makeNavBtn('fa-ellipsis-h', 'Ещё', () => goToPage(2));
-    page1.appendChild(moreBtn);
+    // ── Кнопка «Ещё» — открывает шторку с остальными разделами ───────────────
+    const moreBtn = document.createElement('div');
+    moreBtn.id = 'mobile-more-btn';
+    moreBtn.style.cssText = [
+        'display:flex',
+        'flex-direction:column',
+        'align-items:center',
+        'justify-content:center',
+        'gap:3px',
+        'flex:1',
+        'height:100%',
+        'cursor:pointer',
+        'padding:4px 2px',
+        'border-radius:10px',
+        'transition:background .2s',
+        '-webkit-tap-highlight-color:transparent',
+    ].join(';');
+    moreBtn.innerHTML = '<i class="fas fa-ellipsis-h" style="font-size:20px;color:var(--text-secondary);transition:color .22s;"></i><span style="font-size:8px;color:var(--text-secondary);letter-spacing:.3px;white-space:nowrap;font-family:var(--font-primary);">Ещё</span>';
+    moreBtn.addEventListener('click', () => { sheetOpen ? closeMoreSheet() : openMoreSheet(); });
+    row.appendChild(moreBtn);
 
-    // ── Страница 2: стрелка ← + 3 пункта pg=2 ────────────────────────────────
-    const backBtn = makeNavBtn('fa-arrow-left', 'Назад', () => goToPage(1));
-    page2.appendChild(backBtn);
-
-    // Берём первые 3 видимых pg=2 (остальные тоже в DOM но скрыты по auth)
-    allMenuPages.filter(p => p.pg === 2).forEach(p => page2.appendChild(createItem(p)));
-
-
-    // Кнопка «Идеи» — форма «Предложения по сайту» (только для авторизованных)
-    const ideaBtn = makeNavBtn('fa-lightbulb', 'Идеи', () => {
-        if (typeof openSuggestionForm === 'function') openSuggestionForm();
-    });
-    ideaBtn.classList.add('bottom-menu-item');
-    ideaBtn.setAttribute('data-auth', 'authorized');
-    ideaBtn.setAttribute('data-page', '__suggest__');
-    page2.appendChild(ideaBtn);
-    // Кнопка выхода (только для авторизованных)
-    const logoutBtn = makeNavBtn('fa-sign-out-alt', 'Выйти', () => {
-        if (typeof logoutUser === 'function') logoutUser();
-        else if (typeof logout === 'function') logout();
-    });
-    logoutBtn.classList.add('bottom-menu-item');
-    logoutBtn.setAttribute('data-auth', 'authorized');
-    logoutBtn.setAttribute('data-page', '__logout__');
-    page2.appendChild(logoutBtn);
-
-    track.appendChild(page1);
-    track.appendChild(page2);
-    viewport.appendChild(track);
-    bar.appendChild(viewport);
+    bar.appendChild(row);
     document.body.appendChild(bar);
 
-    // ── Точки-индикаторы страниц ──────────────────────────────────────────────
-    const dots = document.createElement('div');
-    dots.style.cssText = [
-        'position:absolute',
-        'bottom:4px',
-        'left:50%',
-        'transform:translateX(-50%)',
-        'display:flex',
-        'gap:4px',
-        'z-index:1000',
+    // ── Шторка «Ещё»: сетка крупных плиток вместо тесной второй страницы ─────
+    const overlay = document.createElement('div');
+    overlay.id = 'mobile-more-overlay';
+    overlay.style.cssText = 'display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:997;opacity:0;transition:opacity .25s ease;';
+    overlay.addEventListener('click', closeMoreSheet);
+
+    const sheet = document.createElement('div');
+    sheet.className = 'mobile-more-sheet';
+    sheet.style.cssText = [
+        'display:none',
+        'position:fixed',
+        'left:0',
+        'right:0',
+        'bottom:58px',
+        'z-index:998',
+        'background:rgba(10,10,10,.98)',
+        'backdrop-filter:blur(14px)',
+        '-webkit-backdrop-filter:blur(14px)',
+        'border-top:1px solid rgba(255,255,255,.08)',
+        'border-radius:16px 16px 0 0',
+        'padding:10px 12px 16px',
+        'box-sizing:border-box',
+        'box-shadow:0 -8px 30px rgba(0,0,0,.6)',
+        'transform:translateY(105%)',
+        'transition:transform .28s cubic-bezier(.4,0,.2,1)',
+        'will-change:transform',
     ].join(';');
-    function makeDot(active) {
-        const d = document.createElement('div');
-        d.style.cssText = [
-            'width:' + (active ? '16px' : '5px'),
-            'height:5px',
-            'border-radius:3px',
-            'background:' + (active ? 'var(--accent-primary)' : 'var(--accent-30)'),
-            'transition:width .3s,background .3s',
+
+    const handle = document.createElement('div');
+    handle.style.cssText = 'width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin:0 auto 12px;';
+    sheet.appendChild(handle);
+
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;';
+    sheet.appendChild(grid);
+
+    function createSheetItem({ icon, label, page, auth }, onClick) {
+        const item = document.createElement('div');
+        item.className = 'bottom-menu-item';
+        item.setAttribute('data-auth', auth);
+        item.setAttribute('data-page', page);
+        item.style.cssText = [
+            'display:flex',
+            'flex-direction:column',
+            'align-items:center',
+            'justify-content:center',
+            'gap:7px',
+            'padding:13px 6px',
+            'border-radius:12px',
+            'background:rgba(255,255,255,.05)',
+            'cursor:pointer',
+            '-webkit-tap-highlight-color:transparent',
+            'transition:background .2s',
         ].join(';');
-        return d;
-    }
-    const dot1 = makeDot(true);
-    const dot2 = makeDot(false);
-    dots.appendChild(dot1);
-    dots.appendChild(dot2);
-    bar.appendChild(dots);
 
-    // ── Переключение страниц ──────────────────────────────────────────────────
-    function goToPage(n) {
-        track.style.transform = n === 1 ? 'translateX(0)' : 'translateX(-50%)';
-        // Обновляем dots
-        dot1.style.width  = n === 1 ? '16px' : '5px';
-        dot1.style.background = n === 1 ? 'var(--accent-primary)' : 'var(--accent-30)';
-        dot2.style.width  = n === 2 ? '16px' : '5px';
-        dot2.style.background = n === 2 ? 'var(--accent-primary)' : 'var(--accent-30)';
-        // Подсвечиваем кнопку «···» когда на стр.2
-        const moreIcon = moreBtn.querySelector('i');
-        if (moreIcon) moreIcon.style.color = n === 2 ? 'var(--accent-primary)' : 'var(--text-secondary)';
+        const iconEl = document.createElement('i');
+        iconEl.className = 'fas ' + icon;
+        iconEl.style.cssText = 'font-size:20px;color:var(--text-secondary);transition:color .22s,filter .22s;';
+
+        const labelEl = document.createElement('span');
+        labelEl.textContent = label;
+        labelEl.style.cssText = 'font-size:11px;color:var(--text-secondary);letter-spacing:.3px;transition:color .22s;white-space:nowrap;font-family:var(--font-primary);';
+
+        if (auth === 'premia' && !canSeePremia()) item.style.display = 'none';
+
+        item.appendChild(iconEl);
+        item.appendChild(labelEl);
+        item.addEventListener('click', onClick || (() => {
+            setActive(page);
+            navigateTo(page);
+            closeAllModals();
+            closeMoreSheet();
+        }));
+        return item;
     }
 
-    // Свайп по бару
-    let swipeX = 0;
-    bar.addEventListener('touchstart', e => { swipeX = e.touches[0].clientX; }, { passive: true });
-    bar.addEventListener('touchend', e => {
-        const dx = e.changedTouches[0].clientX - swipeX;
-        if (Math.abs(dx) > 40) goToPage(dx < 0 ? 2 : 1);
-    });
+    sheetItems.forEach(p => grid.appendChild(createSheetItem(p)));
+
+    // «Идеи» — форма предложений (только авторизованным)
+    grid.appendChild(createSheetItem(
+        { icon: 'fa-lightbulb', label: 'Идеи', page: '__suggest__', auth: 'authorized' },
+        () => {
+            if (typeof openSuggestionForm === 'function') openSuggestionForm();
+            closeMoreSheet();
+        }
+    ));
+    // Выход (только авторизованным)
+    grid.appendChild(createSheetItem(
+        { icon: 'fa-sign-out-alt', label: 'Выйти', page: '__logout__', auth: 'authorized' },
+        () => {
+            closeMoreSheet();
+            if (typeof logoutUser === 'function') logoutUser();
+            else if (typeof logout === 'function') logout();
+        }
+    ));
+
+    document.body.appendChild(overlay);
+    document.body.appendChild(sheet);
+
+    // ── Открытие / закрытие шторки ────────────────────────────────────────────
+    function updateMoreHighlight() {
+        const ic = moreBtn.querySelector('i');
+        if (!ic) return;
+        const onSheet = sheetPages.indexOf(activePage) !== -1;
+        ic.style.color = (sheetOpen || onSheet) ? 'var(--accent-primary)' : 'var(--text-secondary)';
+    }
+
+    let closeTimer = null;
+
+    function openMoreSheet() {
+        clearTimeout(closeTimer);
+        // Поднимаем шторку над мини-плеером, если он виден
+        const footer = document.querySelector('footer');
+        const footerH = (footer && footer.classList.contains('visible')) ? footer.offsetHeight : 0;
+        sheet.style.bottom = (bar.offsetHeight + footerH) + 'px';
+        sheetOpen = true;
+        overlay.style.display = 'block';
+        sheet.style.display = 'block';
+        // Reflow, чтобы transition стартовал из translateY(105%), а не мгновенно
+        void sheet.offsetHeight;
+        sheet.style.transform = 'translateY(0)';
+        overlay.style.opacity = '1';
+        updateMoreHighlight();
+    }
+
+    function closeMoreSheet() {
+        sheetOpen = false;
+        sheet.style.transform = 'translateY(105%)';
+        overlay.style.opacity = '0';
+        updateMoreHighlight();
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => {
+            if (!sheetOpen) {
+                overlay.style.display = 'none';
+                sheet.style.display = 'none';
+            }
+        }, 300);
+    }
+    window._closeMoreSheet = closeMoreSheet;
+
+    // Свайп вниз по шторке — закрыть
+    let sheetTouchY = 0;
+    sheet.addEventListener('touchstart', e => { sheetTouchY = e.touches[0].clientY; }, { passive: true });
+    sheet.addEventListener('touchend', e => {
+        if (e.changedTouches[0].clientY - sheetTouchY > 40) closeMoreSheet();
+    }, { passive: true });
 
     // ── Активный пункт ────────────────────────────────────────────────────────
-    function setActive(activePage) {
+    function setActive(page) {
+        activePage = page;
         document.querySelectorAll('.bottom-menu-item').forEach(item => {
-            const isActive = item.getAttribute('data-page') === activePage;
+            const isActive = item.getAttribute('data-page') === page;
             const ic = item.querySelector('i');
             const lb = item.querySelector('span');
             if (isActive) {
@@ -614,11 +649,12 @@ function createBottomMobileMenu() {
                 if (lb) lb.style.color = 'var(--text-secondary)';
             }
         });
+        updateMoreHighlight();
     }
     window.setBottomMenuActive = setActive;
 
-    // ── Заглушки для совместимости (шторки больше нет) ───────────────────────
-    window.closeBottomSheet = function() {};
+    // ── Совместимость со старым API ───────────────────────────────────────────
+    window.closeBottomSheet = closeMoreSheet;
     window.bottomMenuInstance = { bar };
 
     updateBottomMenuVisibility();
@@ -669,6 +705,7 @@ function updateBottomMenuVisibility() {
     if (window._mobileKeyboardOpen) {
         bar.style.display = 'none';
         if (footer) footer.style.display = 'none';
+        if (typeof window._closeMoreSheet === 'function') window._closeMoreSheet();
         return;
     }
 
@@ -699,6 +736,7 @@ function updateBottomMenuVisibility() {
         }
     } else {
         bar.style.display = 'none';
+        if (typeof window._closeMoreSheet === 'function') window._closeMoreSheet();
         if (footer) {
             footer.style.bottom = '0';
             // Если adp-modal открыта — поднимаем плеер поверх неё (модалки получают zIndex 2001+)
@@ -730,4 +768,5 @@ function closeAllModals() {
             else if (id === 'chat-mini-window') modal.classList.remove('open');
             else modal.style.display = 'none';
         });
+    if (typeof window._closeMoreSheet === 'function') window._closeMoreSheet();
 }

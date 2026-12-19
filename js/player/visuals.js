@@ -466,9 +466,12 @@ async function updateFullFavoriteButton(trackId) {
 // Экспортируем функции глобально
 
 // ── Закрытие фулл плеера свайпом вниз ──
+// Тащим весь плеер вместе с фоном-обложкой; фон не гаснет по прозрачности,
+// поэтому при отпускании на полпути ничего не «пропадает».
 (function() {
     const fullPlayer = document.getElementById('full-player');
     if (!fullPlayer) return;
+    const dragEl = fullPlayer;
 
     let startY = 0;
     let startX = 0;
@@ -482,7 +485,7 @@ async function updateFullFavoriteButton(trackId) {
         startX = e.touches[0].clientX;
         isDragging = false;
         currentY = 0;
-        fullPlayer.style.transition = 'none';
+        dragEl.style.transition = 'none';
     }, { passive: true });
 
     fullPlayer.addEventListener('touchmove', function(e) {
@@ -501,31 +504,27 @@ async function updateFullFavoriteButton(trackId) {
         if (!isDragging) return;
 
         currentY = Math.max(0, dy); // только вниз
-        const opacity = Math.max(0, 1 - currentY / 300);
-        fullPlayer.style.transform = `translateY(${currentY}px)`;
-
-        const overlay = document.getElementById('full-player-overlay');
-        if (overlay) overlay.style.opacity = String(opacity);
+        dragEl.style.transform = `translateY(${currentY}px)`;
     }, { passive: true });
 
-    fullPlayer.addEventListener('touchend', function() {
+    function endDrag() {
         if (!isDragging) return;
         isDragging = false;
-        fullPlayer.style.transition = '';
 
         if (currentY > 120) {
-            fullPlayer.style.transition = '';
+            dragEl.style.transition = '';
+            dragEl.style.transform = '';
             closeFullPlayer();
         } else {
             // Возвращаем на место
-            fullPlayer.style.transition = 'transform 0.3s ease';
-            fullPlayer.style.transform = 'translateY(0)';
-            const overlay = document.getElementById('full-player-overlay');
-            if (overlay) overlay.style.opacity = '1';
-            setTimeout(() => { fullPlayer.style.transition = ''; }, 300);
+            dragEl.style.transition = 'transform 0.3s ease';
+            dragEl.style.transform = 'translateY(0)';
+            setTimeout(() => { dragEl.style.transition = ''; }, 300);
         }
         currentY = 0;
-    });
+    }
+    fullPlayer.addEventListener('touchend', endDrag);
+    fullPlayer.addEventListener('touchcancel', endDrag);
 })();
 
 
@@ -883,8 +882,6 @@ function getSecondaryColor(opacity = 1) {
     // ── Обычный (не-волновой) прогресс-бар для режима производительности ──
     function showPlainBar() {
         if (canvas) canvas.style.display = 'none';
-        const mobileBg = document.getElementById('mobile-progress-bg');
-        if (mobileBg) mobileBg.style.display = 'none';
 
         ['progress-wave', 'progressFill'].forEach(id => {
             const el = document.getElementById(id);
@@ -902,11 +899,32 @@ function getSecondaryColor(opacity = 1) {
         // Функция оставлена как форс-апдейт для момента переключения режима/seek.
         const player = document.getElementById('audioPlayer');
         const fill = document.getElementById('progressFill');
-        if (!player || !fill || isNaN(player.duration) || player.duration <= 0) return;
-        fill.style.transform = `scaleX(${player.currentTime / player.duration})`;
+        if (!player || isNaN(player.duration) || player.duration <= 0) return;
+        const progress = player.currentTime / player.duration;
+        if (fill) fill.style.transform = `scaleX(${progress})`;
+        ensureMobileBg();
+        const mobileBg = document.getElementById('mobile-progress-bg');
+        if (mobileBg) mobileBg.style.transform = `scaleX(${progress})`;
+    }
+
+    // Заливка центральной карточки мини-плеера: живёт внутри активной карточки,
+    // под текстом и кнопками, и свайпается вместе с каруселью.
+    function ensureMobileBg() {
+        if (window.innerWidth > 768) return;
+        const card = document.querySelector('.player-side-card--active');
+        if (!card) return;
+        let mobileBg = document.getElementById('mobile-progress-bg');
+        if (!mobileBg) {
+            mobileBg = document.createElement('div');
+            mobileBg.id = 'mobile-progress-bg';
+            mobileBg.className = 'mobile-progress-bg';
+        }
+        // Карточки пересобираются при смене трека — перекладываем заливку в новую
+        if (mobileBg.parentElement !== card) card.appendChild(mobileBg);
     }
 
     function buildDOM() {
+        ensureMobileBg();
         if (isPerfMode()) {
             showPlainBar();
             return;
@@ -937,14 +955,6 @@ function getSecondaryColor(opacity = 1) {
         ctx = canvas.getContext('2d');
         resize();
 
-        // Создаём мобильный фоновый прогресс-бар если его ещё нет
-        const row = document.querySelector('.player-main-row');
-        if (row && !document.getElementById('mobile-progress-bg') && window.innerWidth <= 768) {
-            const mobileBg = document.createElement('div');
-            mobileBg.id = 'mobile-progress-bg';
-            mobileBg.className = 'mobile-progress-bg';
-            row.insertBefore(mobileBg, row.firstChild);
-        }
     }
 
     function resize() {
@@ -976,7 +986,8 @@ function getSecondaryColor(opacity = 1) {
             progress = player.currentTime / player.duration;
         }
 
-        // Обновляем мобильный фоновый прогресс на весь футер
+        // Заливка активной карточки (карточка пересобирается при смене трека)
+        ensureMobileBg();
         const mobileBg = document.getElementById('mobile-progress-bg');
         if (mobileBg) {
             mobileBg.style.transform = `scaleX(${progress})`;
