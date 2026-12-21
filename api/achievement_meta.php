@@ -2,6 +2,8 @@
 // Общая функция для получения метаданных ачивки (имя, иконка, редкость) по ключу.
 // Используется везде, где нужно показать уведомление об ачивке (достаточно короткого имени/иконки,
 // а не полного SVG из get_achievements.php).
+require_once __DIR__ . '/premia_awards.php';
+
 function get_achievement_meta($key) {
     $ACHIEVEMENTS = [
     'rate_50'            => ['name' => 'Знаток',             'rarity' => 'bronze'],
@@ -97,6 +99,7 @@ function get_achievement_meta($key) {
     // Секретное — все треки новогоднего альбома (id=351) прослушаны целиком
     'secret_new_year_album' => ['name' => 'Зимняя сказка', 'rarity' => 'secret'],
 ];
+    $ACHIEVEMENTS += premia_achievements();
     $ICONS = require __DIR__ . '/achievement_icons.php';
     $meta = $ACHIEVEMENTS[$key] ?? ['name' => $key, 'rarity' => 'bronze'];
     $meta['icon'] = $ICONS[$key] ?? '🏅';

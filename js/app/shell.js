@@ -107,7 +107,7 @@ const _lazyPageResources = {
     chat: { templateId: 'chat-page' },
     settings: { scripts: ['js/pages/settings.js?v=album-theme-2'] },
     shop: { scripts: ['js/pages/settings.js?v=album-theme-2', 'js/pages/shop-page.js?v=shop-chips-1'] },
-    premia: { scripts: ['js/pages/premia.js?v=4'] }
+    premia: { scripts: ['js/pages/premia.js?v=26-final'] }
 };
 
 function _loadPageScript(src, pageId) {

@@ -98,6 +98,9 @@ $ACHIEVEMENTS = [
     'secret_search_secret'     => ['name'=>'Секретный Поиск',     'desc'=>'Ввёл в поиск заветное слово и нашёл кнопку',  'rarity'=>'secret', 'is_secret'=>true],
     'secret_new_year_album'    => ['name'=>'Зимняя сказка',   'desc'=>'Прослушал все треки новогоднего альбома. Награда — новогодняя тема оформления', 'rarity'=>'secret', 'is_secret'=>true],
 ];
+require_once __DIR__ . '/premia_results.php';
+$ACHIEVEMENTS += premia_achievements();
+premia_ensure_awards($db);
 $SECRET_KEYS = [];
 foreach ($ACHIEVEMENTS as $k => $a) { if (!empty($a['is_secret'])) $SECRET_KEYS[] = $k; }
 $ACH_ICONS = require __DIR__ . '/achievement_icons.php';

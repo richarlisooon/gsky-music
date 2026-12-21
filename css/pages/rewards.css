@@ -60,6 +60,7 @@
 
 /* 02. Сцена */
 .rw-stage {
+  display: block;
   position: relative;
   overflow: hidden;
   border: 1px solid var(--rw-line);
@@ -105,11 +106,14 @@
   padding: 56px 48px 44px;
 }
 
+.rw-stage-copy { container-type: inline-size; min-width: 0; }
 .rw-title {
+  overflow-wrap: anywhere;
   margin: 0;
   color: var(--rw-ink);
   font-family: var(--rw-display);
-  font-size: clamp(48px, 6vw, 84px);
+  font-size: clamp(26px, 6vw, 84px);
+  font-size: min(11.5cqw, 84px);
   font-weight: 800;
   letter-spacing: -.02em;
   line-height: .95;
@@ -800,7 +804,7 @@
     padding: 30px 22px 26px;
   }
 
-  .rw-title { font-size: clamp(40px, 11vw, 60px); }
+  .rw-title { font-size: min(11.5cqw, 60px); }
   .rw-lede { margin: 14px 0 22px; font-size: 14px; }
 
   .rw-ticket {
@@ -824,7 +828,7 @@
 }
 
 @media (max-width: 520px) {
-  .rw-title { font-size: clamp(34px, 10.5vw, 48px); }
+  .rw-title { font-size: min(11.5cqw, 48px); }
   .rw-cta { width: 100%; justify-content: center; }
 
   .rw-slate { align-items: start; gap: 14px; }
@@ -859,4 +863,43 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+.rw-filter[data-filter="freshman"]::before {
+  mask-image: var(--rw-laurel);
+  -webkit-mask-image: var(--rw-laurel);
+}
+#rw-year-2026 .rw-card-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+#rw-year-2026 .rw-card-title, #rw-year-2026 .rw-card-winner {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#rw-year-2026 .rw-card--poster {
+  display: flex;
+  align-items: flex-end;
+  padding-top: 85px;
+  background: #141322;
+  color: #fff;
+}
+#rw-year-2026 .rw-card--poster .rw-card-body { position: relative; width: 100%; }
+#rw-year-2026 .rw-card--poster .rw-card-title { color: white; }
+#rw-year-2026 .rw-card--poster .rw-card-winner { color: #f2f2f2; }
+#rw-year-2026 .rw-card--poster + .rw-card--poster { margin-top: 18px; }
+.rewards-filters { overflow-x: auto; padding: 5px; }
+.rw-filter { flex-shrink: 0; white-space: nowrap; }
+.rw-filter:not(.is-active) { color: var(--rw-ink-2); }
+#rw-year-2026 .rw-card--poster .rw-card-topline { color: #ffda8b; }
+
+
+@media (max-width: 370px) {
+  .rw-ticket { display: block; padding: 18px 22px; }
+  .rw-ticket-year { margin: 8px 0; }
+  .rw-ticket-label { white-space: normal; }
+  .rw-cta { padding-inline: 8px; }
 }

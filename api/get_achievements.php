@@ -110,6 +110,9 @@ $ACHIEVEMENTS = [
 ];
 
 // Ключи секретных достижений — нужны для фильтрации видимости ниже
+require_once __DIR__ . '/premia_results.php';
+$ACHIEVEMENTS += premia_achievements();
+premia_ensure_awards($db);
 $SECRET_KEYS = [];
 foreach ($ACHIEVEMENTS as $k => $a) { if (!empty($a['is_secret'])) $SECRET_KEYS[] = $k; }
 $ACH_ICONS = require __DIR__ . '/achievement_icons.php';
