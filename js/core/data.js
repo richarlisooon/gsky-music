@@ -349,6 +349,7 @@ async function restorePlayerState() {
                         setTimeout(() => {
                             const td = state.trackData;
                             const waveTitle  = document.getElementById('wave-track-title');
+                            MusicAwards.mark(waveTitle?.closest('.smart-player-card'), 'track', td.trackId ?? td.id);
                             const waveArtist = document.getElementById('wave-track-artist');
                             const waveCover  = document.getElementById('wave-track-cover');
                             if (waveTitle)  waveTitle.textContent  = td.trackTitle || '';
@@ -399,6 +400,7 @@ async function restorePlayerState() {
 
         // Обновляем интерфейс
         nowPlayingTitle.textContent = state.trackData.trackTitle;
+        MusicAwards.mark(nowPlayingCover, 'track', state.trackData.trackId ?? state.trackData.id);
         if (window.innerWidth > 768 && typeof applyMarquee === 'function') applyMarquee(nowPlayingTitle);
         // Показываем артиста с фитом через единую функцию
         if (typeof applyArtistWithFeat === 'function') {

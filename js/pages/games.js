@@ -1478,6 +1478,7 @@ function gtRenderChoices(zone, correct) {
     options.forEach(opt => {
         const btn = document.createElement('button');
         btn.className = 'gt-choice-btn';
+        MusicAwards.mark(btn, 'track', opt.id);
         btn.dataset.id = opt.id;
         btn.innerHTML = `<span>${opt.title || 'Без названия'}</span><span class="gt-choice-artist">${opt.artist || ''}</span>`;
         btn.addEventListener('click', () => gtAnswerChoice(opt, correct, grid));
@@ -1598,6 +1599,7 @@ function gtOnInputChange() {
     matches.forEach(t => {
         const item = document.createElement('div');
         item.className = 'gt-suggestion-item';
+        MusicAwards.mark(item, 'track', t.id);
         item.innerHTML = `<span class="gt-suggestion-title">${t.title || 'Без названия'}</span><span class="gt-suggestion-artist">${t.artist || ''}</span>`;
         item.addEventListener('mousedown', async e => {
             e.preventDefault();
@@ -1763,6 +1765,7 @@ function gtShowHintBlock(chosen, correct) {
 
     const row = document.createElement('div');
     row.className = 'gt-hint-row';
+    MusicAwards.mark(row, 'track', chosenTrack?.id);
     fields.forEach(f => {
         const cell = document.createElement('div');
         cell.className = `gt-hint-cell gt-hint-cell--${f.status}`;
@@ -2127,6 +2130,7 @@ function gtShowResults() {
     GT.results.forEach((r, i) => {
         const item = document.createElement('div');
         item.className = `gt-result-item ${r.correct ? 'gt-result-item--correct' : 'gt-result-item--wrong'}`;
+        MusicAwards.mark(item, 'track', r.track.id);
         item.innerHTML = `
             <div class="gt-result-icon">${r.correct ? '✅' : '❌'}</div>
             <div class="gt-result-info">
@@ -2282,6 +2286,7 @@ function rgRenderQuestion() {
     rgStopAudio();
 
     document.getElementById('rg-track-num').textContent    = `Трек ${RG.qIdx + 1} из ${RG_TOTAL}`;
+    MusicAwards.mark(document.getElementById('rg-track-card'), 'track', track.id);
 
     const titleEl  = document.getElementById('rg-track-title');
     const artistEl = document.getElementById('rg-track-artist');
@@ -2550,6 +2555,7 @@ function rgShowResults() {
         else                         { cls = 'rg-result-item--far';     icon = '❌'; }
         const rc = typeof getRatingClass === 'function' ? getRatingClass(r.real) : '';
         item.className = `rg-result-item ${cls}`;
+        MusicAwards.mark(item, 'track', r.track.id);
         const coverStyle = r.track.cover ? `background-image:url('${r.track.cover}')` : '';
         item.innerHTML = `
             <div class="rg-ri-cover" style="${coverStyle}"></div>

@@ -903,7 +903,7 @@ function openRateTrackModal(track) {
             artist: targetTrack.artist,
             audio: targetTrack.audio,
             cover: targetTrack.cover,
-            trackId: targetTrack.id
+            trackId: targetTrack.trackId ?? targetTrack.id
         };
 
         if (isRated) {
@@ -919,6 +919,7 @@ function openRateTrackModal(track) {
         // Заполняем информацию
         document.getElementById('modal-song-cover').style.backgroundImage = `url('${ratingTrackSnapshot.cover}')`;
         document.getElementById('modal-song-title').textContent = ratingTrackSnapshot.trackTitle;
+        MusicAwards.mark(modal.querySelector('.rate-track-hero'), 'track', ratingTrackSnapshot.trackId);
         document.getElementById('modal-song-artist').textContent = ratingTrackSnapshot.artist;
 
         resetModalRatingForm();
@@ -1138,6 +1139,7 @@ function openRateTrackModalForUpdate(trackSnapshot) {
 
     document.getElementById('modal-song-cover').style.backgroundImage = `url('${ratingTrackSnapshot.cover}')`;
     document.getElementById('modal-song-title').textContent = ratingTrackSnapshot.trackTitle;
+    MusicAwards.mark(modal.querySelector('.rate-track-hero'), 'track', ratingTrackSnapshot.trackId);
     document.getElementById('modal-song-artist').textContent = ratingTrackSnapshot.artist;
 
     resetModalRatingForm();

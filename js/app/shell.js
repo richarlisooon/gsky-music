@@ -94,7 +94,7 @@ const _lazyScriptCache = Object.create(null);
 const _lazyPageResources = {
     minigames: {
         templateId: 'minigames-page',
-        scripts: ['js/pages/games.js'],
+        scripts: ['js/pages/games.js?v=award-rim-1'],
         afterLoad() {
             if (window._pendingMainGame && typeof setupMinigamesMainPageHook === 'function') {
                 setupMinigamesMainPageHook();
@@ -107,7 +107,7 @@ const _lazyPageResources = {
     chat: { templateId: 'chat-page' },
     settings: { scripts: ['js/pages/settings.js?v=album-theme-2'] },
     shop: { scripts: ['js/pages/settings.js?v=album-theme-2', 'js/pages/shop-page.js?v=shop-chips-1'] },
-    premia: { scripts: ['js/pages/premia.js?v=26-final'] }
+    premia: { scripts: ['js/pages/premia.js?v=award-rim-1'] }
 };
 
 function _loadPageScript(src, pageId) {
@@ -1154,7 +1154,7 @@ function renderNavDropdown(term) {
         albums.forEach(album => {
             const idx = _navItems.length;
             _navItems.push({ type: 'album', albumId: album.id });
-            html += `<div class="nsd-item" data-idx="${idx}" style="--i:${idx}" onclick="navSearchPlayAlbum('${album.id}')">
+            html += `<div class="nsd-item${MusicAwards.className('album', album.id)}" data-idx="${idx}" style="--i:${idx}" onclick="navSearchPlayAlbum('${album.id}')">
                 <div class="nsd-cover album-type" style="background-image:url('${album.cover}')">
                     <div class="nsd-cover-play">${_NSD_PLAY_SVG}</div>
                 </div>
@@ -1173,7 +1173,7 @@ function renderNavDropdown(term) {
         tracks.forEach(track => {
             const idx = _navItems.length;
             _navItems.push({ type: 'track', albumId: track.albumId, trackIndex: track.trackIndex });
-            html += `<div class="nsd-item" data-idx="${idx}" style="--i:${idx}" onclick="navSearchPlayTrack('${track.albumId}', ${track.trackIndex})">
+            html += `<div class="nsd-item${MusicAwards.className('track', track.id)}" data-idx="${idx}" style="--i:${idx}" onclick="navSearchPlayTrack('${track.albumId}', ${track.trackIndex})">
                 <div class="nsd-cover" style="background-image:url('${track.cover}')">
                     <div class="nsd-cover-play">${_NSD_PLAY_SVG}</div>
                 </div>

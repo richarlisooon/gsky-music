@@ -280,6 +280,7 @@ function updateFullPlayer() {
     const overlayEl = document.getElementById('full-player-overlay');
     if (coverEl || overlayEl) {
         setCoverImage(coverEl, cover, { extraEl: overlayEl });
+        MusicAwards.mark(coverEl, 'track', currentTrackData.trackId ?? currentTrackData.id);
     }
     if (titleEl) {
         titleEl.dataset.rawTitle = title;
@@ -1323,6 +1324,7 @@ function getSecondaryColor(opacity = 1) {
 
         const trackId = String(track.id || track.trackId || '');
         card.dataset.trackId = trackId;
+        MusicAwards.mark(card, 'track', trackId);
 
         // Обложка
         if (art) art.style.backgroundImage = track.cover ? `url('${track.cover}')` : '';
@@ -1808,6 +1810,7 @@ function getSecondaryColor(opacity = 1) {
         if (!track) return;
 
         const coverEl  = document.getElementById('now-playing-cover');
+        MusicAwards.mark(coverEl, 'track', trackId);
         const titleEl  = document.getElementById('now-playing-title');
         const artistEl = document.getElementById('now-playing-artist');
         const likeBtn  = document.getElementById('favoriteButton');

@@ -497,6 +497,7 @@ function setCoverImage(el, url, opts) {
 
 function updatePlayerUI(data) {
     if (!data) return;
+    MusicAwards.mark(nowPlayingCover, 'track', data.trackId ?? data.id);
 
     // 1. Обновляем названия и обложку в маленьком плеере
     if (nowPlayingTitle) {

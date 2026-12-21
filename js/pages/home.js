@@ -478,6 +478,7 @@ function updateSmartPlayerCard() {
     const waveArtistEl = document.getElementById('wave-track-artist');
     const waveCoverEl = document.getElementById('wave-track-cover');
     const isSmartActive = (window.SmartPlayer && window.SmartPlayer.isActive) || !!window.isSmartModeActive;
+    MusicAwards.mark(waveTitleEl?.closest('.smart-player-card'), 'track', isSmartActive ? currentTrackData?.trackId ?? currentTrackData?.id : null);
 
     // Сбрасываем обложку и текст карточки волны, если смарт выключен —
     // возвращаем ровно то состояние, которое было в разметке до
@@ -574,6 +575,7 @@ function updateLastRelease() {
     }
 
     const latestAlbum = albumsData[latestAlbumId];
+    MusicAwards.mark(document.querySelector('.hero-section'), 'album', latestAlbumId);
 
     // Обновляем hero секцию
     const heroTitle = document.querySelector('.hero-title');
@@ -805,6 +807,7 @@ function displayTop5Songs(tracks) {
         const trackElement = document.createElement('div');
         trackElement.className = `chart-item ${positionClass}`;
         trackElement.setAttribute('data-track-id', track.id);
+        MusicAwards.mark(trackElement, 'track', track.id);
         trackElement.innerHTML = `
             <div class="item-number ${ratingClass}">${index + 1}</div>
             <div class="item-cover" style="background-image: url('${track.cover || 'images/logo.png'}')"></div>
@@ -846,6 +849,7 @@ function displayTop5Albums(albums) {
 
         const albumElement = document.createElement('div');
         albumElement.className = `chart-item ${positionClass}`;
+        MusicAwards.mark(albumElement, 'album', album.id);
         albumElement.setAttribute('data-album-id', album.id); // Добавляем data-атрибут
 
         albumElement.innerHTML = `
@@ -1011,6 +1015,7 @@ function displayRecentRatings(ratings) {
 
         const row = document.createElement('div');
         row.className = 'rr-row';
+        MusicAwards.mark(row, 'track', item.track.id);
 
         row.innerHTML = `
             <div class="rr-user" data-user-id="${item.user.id}">

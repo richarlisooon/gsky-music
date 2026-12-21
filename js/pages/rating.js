@@ -31,6 +31,7 @@ function truncFeat(str) {
 // ══════════════════════════════════════
 function buildHero(track) {
     const c = document.getElementById('rp-hero');
+    MusicAwards.mark(c, 'track', track?.id);
     if (!c || !track) { if (c) c.innerHTML = ''; return; }
     const rc = typeof getRatingClass === 'function' ? getRatingClass(track.rating || 0) : '';
     const feat = track.feat_artists ? ` <span class="feat-label">feat. ${track.feat_artists}</span>` : '';
@@ -58,6 +59,7 @@ function createCard(track, index, opts = {}) {
     const feat = track.feat_artists ? ` <span class="feat-label">ft. ${truncFeat(track.feat_artists)}</span>` : '';
     const card = document.createElement('div');
     card.className = 'rp-card';
+    MusicAwards.mark(card, 'track', track.id);
 
     let rankHtml = '';
     if (showRank) {
@@ -221,6 +223,7 @@ function createListItem(track, index, opts = {}) {
 
     const item = document.createElement('div');
     item.className = 'rp-li';
+    MusicAwards.mark(item, 'track', track.id);
     item.innerHTML = `
         <div class="rp-li-rank ${rankCls}">${rankNum}</div>
         <div class="rp-li-cover" style="background-image:url('${track.cover||''}')"></div>
@@ -507,6 +510,7 @@ function displayTracksList(tracks) {
     if (!tracks.length) { displayNoTracksMessage(); return; }
     tracks.forEach(track => {
         const el = document.createElement('div'); el.className = 'track-item';
+        MusicAwards.mark(el, 'track', track.id);
         el.innerHTML = `<div class="track-cover-small" style="background-image:url('${track.cover}')"></div><div class="track-info-small"><div class="track-title-small">${track.title}</div><div class="track-artist-small">${track.artist}</div></div><button class="rate-track-play-btn" title="Слушать"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>`;
         el.style.position = 'relative';
         el.querySelector('.rate-track-play-btn').addEventListener('click', e => { e.stopPropagation(); if (track.audio) playTrackFromRatePage(track); });
@@ -528,6 +532,7 @@ function selectTrackForRating(track) {
     const idx = (window.ratePageTrackList||[]).findIndex(t => t.id === track.id || t.audio === track.audio);
     if (idx !== -1 && rows[idx]) { rows[idx].classList.add('track-item-active'); rows[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     document.getElementById('selected-song-cover').style.backgroundImage = `url('${track.cover}')`;
+    MusicAwards.mark(document.querySelector('#song-info .rate-track-hero'), 'track', track.id);
     const st = document.getElementById('selected-song-title'); st.textContent = track.title;
     st.classList.remove('legendary-text','gold-text','silver-text','bronze-text');
     const cls = typeof getRatingClass === 'function' ? getRatingClass(track.rating||0) : ''; if (cls) st.classList.add(cls);

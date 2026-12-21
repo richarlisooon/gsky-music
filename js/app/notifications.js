@@ -84,6 +84,7 @@ async function loadNotifications() {
         invites.forEach(inv => {
             const el = document.createElement('div');
             el.className = 'notif-item';
+            MusicAwards.mark(el, 'track', inv.track_id);
             el.innerHTML = `
                 <div class="notif-cover" style="background-image:url('${inv.track_cover || 'images/logo.png'}')"></div>
                 <div class="notif-body">

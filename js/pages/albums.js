@@ -291,7 +291,7 @@ function updateAlbumDisplays() {
             }
 
             albumCard.innerHTML = `
-                    <div class="album-card-inner">
+                    <div class="album-card-inner${MusicAwards.className('album', albumId)}">
                         <div class="album-cover-wrapper">
                             <div class="album-cover" style="background-image: url('${album.cover}')"></div>
                             <div class="album-overlay"></div>
@@ -567,6 +567,7 @@ async function showAlbumDetail(albumId) {
       }
     sessionStorage.setItem('lastAlbumId', albumId);
     const albumDetailCover  = document.getElementById('album-detail-cover');
+    MusicAwards.mark(albumDetailCover, 'album', albumId);
     const albumDetailTitle  = document.getElementById('album-detail-title');
     const albumDetailArtist = document.getElementById('album-detail-artist');
     const tracksContainer   = document.getElementById('album-tracks');
@@ -639,6 +640,7 @@ async function showAlbumDetail(albumId) {
         album.tracks.forEach((track, index) => {
             const trackElement = document.createElement('div');
             trackElement.className = 'track';
+            MusicAwards.mark(trackElement, 'track', track.id);
             trackElement.innerHTML = `
                 <div class="track-number-wrap">
                     <div class="track-number">${index + 1}</div>

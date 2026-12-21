@@ -107,6 +107,7 @@ function showSearchResults() {
     sortedTracks.forEach((track) => {
         const trackElement = document.createElement('div');
         trackElement.className = 'search-track-result';
+        MusicAwards.mark(trackElement, 'track', track.id);
         trackElement.innerHTML = `
             <div class="search-track-cover" style="background-image: url('${track.cover}')"></div>
             <div class="search-track-info">

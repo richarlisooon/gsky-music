@@ -2495,6 +2495,7 @@ function renderUploadSinglesPicker() {
     singles.forEach(a => {
         const label = document.createElement('label');
         label.className = 'um-single-item';
+        MusicAwards.mark(label, 'album', a.id);
 
         const cb = document.createElement('input');
         cb.type = 'checkbox';
@@ -2689,6 +2690,7 @@ function renderUploadOrderPicker() {
 
         const row = document.createElement('div');
         row.className = 'um-order-item';
+        if (it.kind === 'single') MusicAwards.mark(row, 'album', it.key.slice(2));
         row.draggable = true;
         row.dataset.key = key;
 

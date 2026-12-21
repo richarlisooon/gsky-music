@@ -1,0 +1,31 @@
+/* Тот же градиент и масштаб, что у .album-rating.legendary.
+   Рисуем только край, сохраняя обложку, фон при наведении и размеры блока. */
+:where(.music-award) {
+  position: relative;
+  border-radius: 12px;
+}
+
+.music-award::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  padding: 2px;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--tier-legendary) 0% 50% / 200% 100% repeat-x;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.music-award:is(.rw-card--sleeve, .rp-card, .rs-bar-row, .rs-recent-item) {
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+@media (forced-colors: active) {
+  .music-award::after { border: 2px solid Highlight; mask: none; }
+}

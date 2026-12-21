@@ -546,6 +546,7 @@ button{font:inherit;color:inherit}
             if (!first) retrigger(s.els.root, 'swap', 650);
             L.pct = -1;
             syncFavorite(s, snap.trackId);
+            MusicAwards.mark(s.els.cover, 'track', snap.trackId);
         }
         if (force || snap.title !== L.title) {
             L.title = snap.title;
@@ -875,6 +876,10 @@ button{font:inherit;color:inherit}
 
         const style = doc.createElement('style');
         style.textContent = buildMiniPlayerCSS(getAccentColor());
+        const frames = document.getElementById('music-award-style');
+        if (frames) doc.head.appendChild(frames.cloneNode());
+        doc.documentElement.style.setProperty('--tier-legendary',
+            getComputedStyle(document.documentElement).getPropertyValue('--tier-legendary'));
         doc.head.appendChild(style);
 
         const titleTag = doc.createElement('title');
@@ -3258,10 +3263,11 @@ function loadSelectedTagsFromStorage() {
         const title = escapeHtml(track.title || track.trackTitle || 'Без названия');
         const artist = escapeHtml(track.artist || '');
         const coverStyle = trackIconHtml(track);
+        const frame = MusicAwards.className('track', track.trackId ?? track.id);
 
         if (kind === 'current') {
             return `
-                <div class="qp-item qp-item--current">
+                <div class="qp-item qp-item--current${frame}">
                     <div class="qp-now-eq"><span></span><span></span><span></span></div>
                     <div class="qp-item-cover" ${coverStyle}></div>
                     <div class="qp-item-info">
@@ -3273,7 +3279,7 @@ function loadSelectedTagsFromStorage() {
 
         if (kind === 'played') {
             return `
-                <div class="qp-item qp-item--played">
+                <div class="qp-item qp-item--played${frame}">
                     <div class="qp-item-cover" ${coverStyle}></div>
                     <div class="qp-item-info">
                         <div class="qp-item-title">${title}</div>
@@ -3284,7 +3290,7 @@ function loadSelectedTagsFromStorage() {
 
         // upcoming
         return `
-            <div class="qp-item qp-item--upcoming" data-qidx="${upcomingIdx}">
+            <div class="qp-item qp-item--upcoming${frame}" data-qidx="${upcomingIdx}">
                 <div class="qp-drag-handle" title="Перетащить">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/>

@@ -372,6 +372,7 @@ function renderDetailTracks(tracks) {
         const row = document.createElement('div');
         row.className = 'pl-track-row';
         row.dataset.trackId = track.id;
+        MusicAwards.mark(row, 'track', track.id);
         row.innerHTML = `
             <div class="pl-track-num-wrap">
                 <span class="pl-track-num">${i+1}</span>

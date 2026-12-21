@@ -67,6 +67,7 @@
         <h3 class="rw-card-title"></h3>
       </div>`;
     const img = document.createElement('img');
+    MusicAwards.mark(card, category, nominee.id);
     img.src = nominee.image || 'images/default-avatar.png';
     img.alt = '';
     img.width = img.height = 320;

@@ -19,6 +19,7 @@ function displayFavoriteTracks(favorites) {
     favorites.forEach((track, index) => {
         const el = document.createElement('div');
         el.className = 'track';
+        MusicAwards.mark(el, 'track', track.id);
         const ratingClass = getRatingClass(track.rating);
         el.innerHTML = `
             <div class="track-number other">${index + 1}</div>
@@ -416,6 +417,7 @@ async function loadProfileReleases(currentUser) {
         const albumId = album.id;
         const card = document.createElement('div');
         card.className = 'pp-album-card';
+        MusicAwards.mark(card, 'album', albumId);
 
         const dateText = ppFormatReleaseDate(album.release_date);
 
@@ -497,6 +499,7 @@ async function loadProfileLikedAlbums(currentUser) {
 
         const card = document.createElement('div');
         card.className = 'pp-album-card';
+        MusicAwards.mark(card, 'album', albumId);
         card.innerHTML = `
             <div class="pp-album-cover" style="background-image:url('${album.cover || ''}')"></div>
             <div class="pp-album-info">
@@ -980,6 +983,7 @@ async function loadRsRecentRatings(currentUser) {
         ratings.forEach(r => {
             const item = document.createElement('div');
             item.className = 'rs-recent-item';
+            MusicAwards.mark(item, 'track', r.track.id);
             const ratingClass = (typeof getRatingClass === 'function') ? getRatingClass(r.rating) : '';
             item.innerHTML = `
                 <div class="rs-recent-cover" style="background-image:url('${r.track.cover}')"></div>
@@ -1025,6 +1029,7 @@ async function loadRsChart(currentUser, action) {
         items.forEach((item, idx) => {
             const row = document.createElement('div');
             row.className = 'rs-bar-row';
+            if (!isUsers) MusicAwards.mark(row, action === 'top_albums' ? 'album' : 'track', item.id);
             const pct = Math.max(4, Math.round((item.value / maxVal) * 100));
             row.innerHTML = `
                 <div class="rs-bar-rank">${idx + 1}</div>

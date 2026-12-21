@@ -167,7 +167,7 @@ try {
 
     // 7. ПОСЛЕДНИЕ ОЦЕНКИ
     $stmt = $db->prepare("
-        SELECT r.id, r.song_id, r.rating, r.old_rating, r.updated_at, r.created_at,
+        SELECT r.id, t.id AS track_id, r.song_id, r.rating, r.old_rating, r.updated_at, r.created_at,
                t.title AS track_title, t.artist AS track_artist, t.audio,
                t.cover AS own_cover, a.cover AS album_cover, t.duration, t.play_count
         FROM users_rating r
@@ -191,6 +191,7 @@ try {
             'rating'     => (float)$row['rating'],
             'old_rating' => $oldRating,
             'song_id'    => $row['song_id'],
+            'track_id'   => isset($row['track_id']) ? (int)$row['track_id'] : null,
             'title'      => $row['track_title'],
             'artist'     => $row['track_artist'],
             'audio'      => $row['audio'],

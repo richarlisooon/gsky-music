@@ -543,6 +543,7 @@ function displayUserProfile(userData) {
         allAlbums.forEach(album => {
             const card = document.createElement('div');
             card.className = 'up-album-card';
+            MusicAwards.mark(card, 'album', album.id);
             const ratingClass = album.avg_rating > 0 ? getRatingClass(album.avg_rating) : '';
             const ratingText  = album.avg_rating > 0 ? album.avg_rating.toFixed(1) : '—';
             const isLegendary = ratingClass === 'legendary-text';
@@ -580,10 +581,13 @@ function displayUserProfile(userData) {
     if (userData.ratings && userData.ratings.length > 0) {
         if (noRatingsMsg) noRatingsMsg.style.display = 'none';
 
-        const displayedRatings = userData.ratings.slice(0, 10);
+        // id в истории относится к оценке. Для плеера, фитов и рамки нужен ID трека.
+        const ratedTracks = userData.ratings.map(r => ({ ...r, id: r.track_id }));
+        const displayedRatings = ratedTracks.slice(0, 10);
         displayedRatings.forEach(rating => {
             const row = document.createElement('div');
             row.className = 'up-rating-row';
+            MusicAwards.mark(row, 'track', rating.id);
             row.innerHTML = `
                 <div class="up-rating-cover" style="background-image:url('${rating.cover || ''}')"></div>
                 <div class="up-rating-info">
@@ -600,7 +604,7 @@ function displayUserProfile(userData) {
                 enrichArtistEl(row.querySelector('.up-rating-artist'), rating.id, rating.artist);
             }
             row.addEventListener('click', () => {
-                window.userProfileTrackList = userData.ratings;
+                window.userProfileTrackList = ratedTracks;
                 playTrackFromUserProfile(rating);
             });
             ratingsList.appendChild(row);
@@ -788,6 +792,7 @@ function renderUserTopTracks() {
 
         const row = document.createElement('div');
         row.className = 'up-track-row';
+        MusicAwards.mark(row, 'track', track.id);
         row.innerHTML = `
             <div class="up-track-pos ${posClass}">${index + 1}</div>
             <div class="up-track-cover" style="background-image:url('${track.cover || ''}')"></div>
