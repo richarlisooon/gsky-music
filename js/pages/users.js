@@ -550,6 +550,7 @@ function displayUserProfile(userData) {
             const card = document.createElement('div');
             card.className = 'up-album-card';
             MusicAwards.mark(card, 'album', album.id);
+            ReleaseThemes.mark(card, album.id);
             const ratingClass = album.avg_rating > 0 ? getRatingClass(album.avg_rating) : '';
             const ratingText  = album.avg_rating > 0 ? album.avg_rating.toFixed(1) : '—';
             const isLegendary = ratingClass === 'legendary-text';

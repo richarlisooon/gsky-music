@@ -576,6 +576,7 @@ function updateLastRelease() {
 
     const latestAlbum = albumsData[latestAlbumId];
     MusicAwards.mark(document.querySelector('.hero-section'), 'album', latestAlbumId);
+    ReleaseThemes.mark(document.querySelector('.hero-section'), latestAlbumId);
 
     // Обновляем hero секцию
     const heroTitle = document.querySelector('.hero-title');
@@ -850,6 +851,7 @@ function displayTop5Albums(albums) {
         const albumElement = document.createElement('div');
         albumElement.className = `chart-item ${positionClass}`;
         MusicAwards.mark(albumElement, 'album', album.id);
+        ReleaseThemes.mark(albumElement, album.id);
         albumElement.setAttribute('data-album-id', album.id); // Добавляем data-атрибут
 
         albumElement.innerHTML = `

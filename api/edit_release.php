@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/scheduled_common.php';
+require_once __DIR__ . '/release_themes.php';
 require_once __DIR__ . '/achievement_checker.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -93,9 +94,13 @@ try {
     edit_require($uid && $uid === (int)($input['user_id'] ?? 0), 'Подтвердите вход в аккаунт', 401);
     $aid = (int)($input['album_id'] ?? 0);
     $action = $input['action'] ?? '';
-    edit_require($aid > 0 && in_array($action, ['check','add','order','delete'], true), 'Неизвестное действие');
+    edit_require($aid > 0 && in_array($action, ['check','add','order','delete','theme'], true), 'Неизвестное действие');
 
     $db = db_connect();
+    if ($action === 'check' || $action === 'theme') {
+        ensure_release_theme_column($db);
+        ensure_shop_columns($db);
+    }
     if ($action === 'delete' || $action === 'add') ensure_album_likes_table($db);
     $db->begin_transaction();
     $inTx = true;
@@ -113,7 +118,16 @@ try {
     $files = [];
     $new = 0;
     $cost = 0;
-    if ($action === 'delete') {
+    $owned = [];
+    if ($action === 'check' || $action === 'theme') {
+        $owned = release_themes_owned($db, (int)$album['owner_id']);
+    }
+    if ($action === 'theme') {
+        $theme = $input['release_theme'] ?? null;
+        edit_require(is_string($theme) && ($theme === '' || in_array($theme, $owned, true)), 'Эта тема не куплена автором', 403);
+        edit_require(($input['previous_theme'] ?? null) === ($album['release_theme'] ?? ''), 'Тема уже изменилась. Откройте редактор заново', 409);
+        edit_query($db, 'UPDATE albums SET release_theme=? WHERE id=?', 'si', $theme === '' ? null : $theme, $aid);
+    } elseif ($action === 'delete') {
         $confirm = $input['confirm'] ?? [];
         edit_require(is_array($confirm) && count($confirm) > 0, 'Выберите треки');
         foreach ($confirm as $id => $title) {
@@ -176,8 +190,19 @@ try {
         try { check_user_achievements($db, (int)$album['owner_id']); }
         catch (Throwable $e) { error_log($e->getMessage()); }
     }
-    echo json_encode(['success'=>true, 'deleted'=>$action === 'delete' && !$order,
-        'coins'=>(int)$user['coins'] - $cost, 'owner_id'=>(int)$album['owner_id']]);
+    $response = [
+        'success' => true,
+        'deleted' => $action === 'delete' && !$order,
+        'coins' => (int)$user['coins'] - $cost,
+        'owner_id' => (int)$album['owner_id'],
+    ];
+    if ($action === 'check') {
+        $response['owned_release_themes'] = $owned;
+        $response['release_theme'] = $album['release_theme'];
+    } elseif ($action === 'theme') {
+        $response['release_theme'] = $theme;
+    }
+    echo json_encode($response);
 } catch (Throwable $e) {
     if ($inTx) $db->rollback();
     $known = $e instanceof DomainException;

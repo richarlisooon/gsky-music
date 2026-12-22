@@ -111,7 +111,8 @@ window.ReleaseTracks = (() => {
             body.replaceChildren(
                 choice('−', 'Удаление треков', () => selectTracks(album, user)),
                 choice('+', 'Добавление треков', () => upload(album, user, data.owner_id, 'add')),
-                order
+                order,
+                choice('◐', 'Тема релиза', () => changeTheme(album, user, data))
             );
         } catch (e) {
             body.textContent = '';
@@ -134,6 +135,28 @@ window.ReleaseTracks = (() => {
             body.append(node('p', '', 'Для редактирования подтвердите вход в аккаунт ' + user.username), input, login);
             input.focus();
         }
+    }
+
+    function changeTheme(album, user, data) {
+        const { body, error } = panel(album, 'Тема релиза');
+        const picker = ReleaseThemes.picker(data.owned_release_themes, data.release_theme);
+        picker.querySelector('legend').hidden = true;
+        if (data.owner_id != user.id) body.append(node('p', '', 'Доступны темы, купленные автором релиза.'));
+        const save = button('Сохранить тему', 'release-tracks-primary', async () => {
+            if (busy) return;
+            busy = save.disabled = picker.disabled = true;
+            try {
+                const result = await request(album, user, 'theme', {
+                    previous_theme: data.release_theme || '', release_theme: picker.dataset.selected
+                });
+                dialog.close();
+                albumsData[album.id].release_theme = result.release_theme;
+                ReleaseThemes.sync();
+                showPlayNotification('Тема сохранена', album.title);
+            } catch (e) { error.textContent = e.message; }
+            finally { busy = save.disabled = picker.disabled = false; }
+        });
+        body.append(picker, save);
     }
 
     function selectTracks(album, user) {

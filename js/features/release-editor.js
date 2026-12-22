@@ -1377,6 +1377,7 @@ async function renderScheduledReleases() {
     items.forEach(item => {
         const row = document.createElement('div');
         row.className = 'um-scheduled-item';
+        ReleaseThemes.paint(row, item.release_theme);
 
         const cover = document.createElement('div');
         cover.className = 'um-single-cover';
@@ -1545,6 +1546,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function buildCard(item) {
         const card = el('div', 'pp-sched-card');
+        ReleaseThemes.paint(card, item.release_theme);
         card.dataset.albumId = item.id;
 
         const cover = el('div', 'pp-sched-cover');
@@ -2169,7 +2171,12 @@ async function uploadTracks() {
 
         const albumCoverInput = document.getElementById('album-cover');
         const albumCoverFile  = albumCoverInput._croppedFile || albumCoverInput.files[0];
-        const artist = document.querySelector('.track-artist').value;
+        const artist = getCurrentUser().username;
+        const releaseTheme = ReleaseThemes.selected();
+        if (releaseTheme) {
+            const access = await ShopManager.releaseThemeAction('release_access', releaseTheme);
+            if (!access.success) throw new Error('Подтвердите вход или выберите доступную тему релиза');
+        }
 
         const tracksRaw = [];
 
@@ -2195,7 +2202,7 @@ async function uploadTracks() {
 
         // Теги берутся из редактора как есть: если их не определяли — трек уйдёт без авто-тегов
         await _saveTracksToDb({
-            tracksRaw,
+            releaseTheme, tracksRaw,
             albumTitle: document.getElementById('album-title').value.trim(),
             albumCoverFile,
             artist,
@@ -2276,7 +2283,7 @@ async function _saveTracksToDb(pending, uploadBtn, statusEl) {
         });
 
         const result = await saveAlbumToDB(
-            { title: albumTitle, artist, cover: albumCoverPath, track_count: tracksDataForDB.length + singleAlbumIds.length, publish_at: publishAt },
+            { title: albumTitle, artist, release_theme: pending.releaseTheme, cover: albumCoverPath, track_count: tracksDataForDB.length + singleAlbumIds.length, publish_at: publishAt },
             tracksDataForDB,
             singleAlbumIds,
             positions.singles
@@ -2320,6 +2327,7 @@ function _resetCoverPreview(preview) {
 }
 
 function resetUploadForm() {
+    ReleaseThemes.uploadPicker();
     document.getElementById('album-title').value = '';
     const albumCoverInput = document.getElementById('album-cover');
     albumCoverInput.value = '';
@@ -2499,6 +2507,7 @@ function renderUploadSinglesPicker() {
         const label = document.createElement('label');
         label.className = 'um-single-item';
         MusicAwards.mark(label, 'album', a.id);
+        ReleaseThemes.mark(label, a.id);
 
         const cb = document.createElement('input');
         cb.type = 'checkbox';
@@ -2700,6 +2709,7 @@ function renderUploadOrderPicker() {
         row.className = 'um-order-item';
         if (it.kind === 'existing') MusicAwards.mark(row, 'track', it.key.slice(2));
         if (it.kind === 'single') MusicAwards.mark(row, 'album', it.key.slice(2));
+        if (it.kind === 'single') ReleaseThemes.mark(row, it.key.slice(2));
         row.draggable = true;
         row.dataset.key = key;
 

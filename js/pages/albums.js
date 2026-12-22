@@ -291,7 +291,7 @@ function updateAlbumDisplays() {
             }
 
             albumCard.innerHTML = `
-                    <div class="album-card-inner${MusicAwards.className('album', albumId)}">
+                    <div class="album-card-inner${MusicAwards.className('album', albumId)}" ${ReleaseThemes.attrs(albumId)}>
                         <div class="album-cover-wrapper">
                             <div class="album-cover" style="background-image: url('${album.cover}')"></div>
                             <div class="album-overlay"></div>
@@ -568,6 +568,7 @@ async function showAlbumDetail(albumId) {
     sessionStorage.setItem('lastAlbumId', albumId);
     const albumDetailCover  = document.getElementById('album-detail-cover');
     MusicAwards.mark(albumDetailCover, 'album', albumId);
+    ReleaseThemes.mark(modal?.querySelector('.adp-bg-overlay'), albumId);
     const albumDetailTitle  = document.getElementById('album-detail-title');
     const albumDetailArtist = document.getElementById('album-detail-artist');
     const tracksContainer   = document.getElementById('album-tracks');
@@ -905,6 +906,7 @@ function formatAlbumsData(rawData) {
 
         formattedData[albumId] = {
             id: albumId,
+            release_theme: album.release_theme || '',
             title: album.title,
             artist: album.artist,
             cover: album.cover,
@@ -923,6 +925,7 @@ async function loadAlbumsData(waitForRatings = false) {
         const formattedData = formatAlbumsData(rawAlbumsData);
 
         albumsData     = formattedData;
+        ReleaseThemes.sync();
         allAlbumsData  = { ...formattedData };
         filteredAlbums = Object.keys(formattedData);
         updateSearchInfo(filteredAlbums.length, '');

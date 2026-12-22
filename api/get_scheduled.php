@@ -3,6 +3,7 @@
 // GET ?user_id=123 → { success, data: [ { id, title, artist, cover, track_count, publish_at (ISO, UTC),
 //                                         tracks: [ { id, title, audio, cover, track_number } ] } ] }
 require_once __DIR__ . '/scheduled_common.php';
+require_once __DIR__ . '/release_themes.php';
 api_headers();
 header('Cache-Control: no-store');
 
@@ -14,6 +15,7 @@ if ($userId <= 0) {
 
 $db = db_connect();
 try {
+    ensure_release_theme_column($db);
     ensure_publish_at_columns($db);
 
     $stmt = $db->prepare('SELECT username FROM users WHERE id = ? LIMIT 1');
@@ -24,7 +26,7 @@ try {
     if (!$user) throw new Exception('User not found');
 
     $stmt = $db->prepare("
-        SELECT a.id, a.title, a.artist, a.cover, a.publish_at
+        SELECT a.id, a.release_theme, a.title, a.artist, a.cover, a.publish_at
         FROM albums a
         WHERE a.artist = ? AND a.publish_at IS NOT NULL AND a.publish_at > UTC_TIMESTAMP()
         ORDER BY a.publish_at ASC, a.id ASC

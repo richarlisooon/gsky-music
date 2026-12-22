@@ -70,6 +70,14 @@ $NICK_COLORS = [
     'prism'     => ['coins' => 2500, 'diamonds' => 3],
 ];
 
+$RELEASE_THEMES = [
+    'lagoon' => 2000,
+    'dusk'   => 2250,
+    'peach'  => 2500,
+    'prism'  => 2750,
+    'aurora' => 3000,
+];
+
 $PROFILE_THEMES = [
     'noir'  => 1800,
     'aurum' => 2000,

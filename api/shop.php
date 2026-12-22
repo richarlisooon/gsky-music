@@ -6,6 +6,7 @@
  *   theme          — кастомные темы оформления (1000 монет)
  *   custom_color   — разблокировка "свой цвет" (5000 монет)
  *   frame          — рамки для аватарки (от 2000 монет)
+ *   release_theme  — многоразовое оформление релизов, хранится в истории покупок
  *   artist_bg      — оформления карточки артиста (за монеты, часть — за монеты + бриллианты)
  *   streak_saver   — расходуемый предмет «Сохранение стрика» (750 монет). При пропуске
  *                    одного дня сохраняет стрик и сгорает. Одновременно можно держать
@@ -47,7 +48,21 @@ if (!$userId) {
 //  КАТАЛОГ (единственный источник цен — сервер!)
 // ══════════════════════════════════════════════════
 // Каталог (цены/ключи) вынесен в shop_catalog.php — им же пользуется колесо удачи (daily_wheel.php)
-require_once __DIR__ . '/shop_catalog.php';
+require_once __DIR__ . '/release_themes.php';
+
+if ($action === 'release_access' || ($action === 'buy' && ($input['item_type'] ?? '') === 'release_theme')) {
+    session_start(['read_and_close' => true]);
+    if ((int)($_SESSION['user_id'] ?? 0) !== $userId) {
+        echo json_encode(['success'=>false, 'error'=>'login_required']);
+        exit;
+    }
+    if ($action === 'release_access') {
+        ensure_shop_columns($db);
+        $ok = release_theme_allowed($db, $userId, (string)($input['artist'] ?? ''), (string)($input['item_id'] ?? ''));
+        echo json_encode(['success'=>$ok, 'error'=>$ok ? null : 'not_owned']);
+        exit;
+    }
+}
 
 // ══════════════════════════════════════════════════
 //  ПРЕДМЕТЫ ЗА ДОСТИЖЕНИЯ (не покупаются, выдаются автоматически)
@@ -119,6 +134,7 @@ function shop_get_user(mysqli $db, int $userId): ?array {
     $stmt->execute();
     $row = $stmt->get_result()->fetch_assoc();
     $stmt->close();
+    if ($row) $row['owned_release_themes'] = release_themes_owned($db, $userId);
     return $row ?: null;
 }
 
@@ -142,6 +158,7 @@ function shop_state_payload(array $row, array $earnedAch = [], array $ACH_FRAMES
         'custom_unlocked'     => (bool)$row['shop_custom_unlocked'],
         'owned_frames'        => array_values(array_unique(array_merge(shop_json_list($row['shop_owned_frames']), $achFrameIds))),
         'equipped_frame'      => $row['equipped_frame'],
+        'owned_release_themes' => $row['owned_release_themes'],
         'owned_artist_bg'     => array_values(array_unique(array_merge(shop_json_list($row['shop_owned_artist_bg']), $achBgIds))),
         'equipped_artist_bg'  => $row['equipped_artist_bg'],
         'owned_profile_themes'   => array_values(array_unique(array_merge(shop_json_list($row['shop_owned_profile_themes']), $achProfileIds))),
@@ -180,6 +197,7 @@ if ($action === 'popular') {
     $catalog = [
         'theme'         => $PAID_THEMES,
         'frame'         => array_keys($FRAMES),
+        'release_theme' => array_keys($RELEASE_THEMES),
         'artist_bg'     => array_keys($ARTIST_BG),
         'nick_color'    => array_keys($NICK_COLORS),
         'profile_theme' => array_keys($PROFILE_THEMES),
@@ -187,7 +205,7 @@ if ($action === 'popular') {
     $items = [];
     $res = $db->query("SELECT item_type, item_id, COUNT(*) AS cnt
                        FROM shop_purchases
-                       WHERE item_type IN ('theme','frame','artist_bg','nick_color','profile_theme')
+                       WHERE item_type IN ('theme','frame','release_theme','artist_bg','nick_color','profile_theme')
                        GROUP BY item_type, item_id
                        ORDER BY cnt DESC, MAX(created_at) DESC
                        LIMIT 60");
@@ -207,7 +225,7 @@ if ($action === 'popular') {
 // buy: купить товар
 // ────────────────────────────────────────────────
 if ($action === 'buy') {
-    $itemType = $input['item_type'] ?? ''; // theme | custom_color | frame | artist_bg | nick_color | profile_theme | streak_saver
+    $itemType = $input['item_type'] ?? ''; // theme | custom_color | frame | artist_bg | release_theme | nick_color | profile_theme | streak_saver
     $itemId   = $input['item_id'] ?? '';
 
     $price = null;          // цена в монетах (int) — для theme/custom_color/artist_bg/profile_theme
@@ -227,6 +245,8 @@ if ($action === 'buy') {
             $price = (int)$frameCost['coins'];
             $priceDiamonds = (int)$frameCost['diamonds'];
         }
+    } elseif ($itemType === 'release_theme') {
+        $price = $RELEASE_THEMES[$itemId] ?? null;
     } elseif ($itemType === 'artist_bg') {
         $bgCost = $ARTIST_BG[$itemId] ?? null;
         if ($bgCost !== null) {
@@ -270,6 +290,13 @@ if ($action === 'buy') {
     $role     = $row['role'] ?? 'user';
     // В магазине платят все роли (admin/unlimited раньше покупали бесплатно)
     $freeRole = false;
+
+    // Строка пользователя уже заблокирована, две покупки одной темы не пройдут.
+    if ($itemType === 'release_theme' && in_array($itemId, release_themes_owned($db, $userId), true)) {
+        $db->rollback();
+        echo json_encode(['success'=>false, 'error'=>'already_owned']);
+        $db->close(); exit;
+    }
 
     // Проверка на уже купленное
     if ($itemType === 'theme') {

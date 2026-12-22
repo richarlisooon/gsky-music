@@ -7,6 +7,7 @@ header('Access-Control-Allow-Headers: Content-Type');
 
 // Подключение к базе данных MySQL
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/release_themes.php';
 api_headers();
 
 $db = db_connect();
@@ -60,6 +61,16 @@ if ($publishAt) {
 }
 
 try {
+    ensure_release_theme_column($db);
+    $theme = (string)($input['release_theme'] ?? '');
+    if ($theme !== '') {
+        ensure_shop_columns($db);
+        if (!release_theme_allowed($db, (int)($_SESSION['user_id'] ?? 0), $input['artist'], $theme)) {
+            throw new Exception('Эта тема недоступна автору релиза');
+        }
+    } else {
+        $theme = null;
+    }
     // Получаем новый id = MAX(id) + 1
     $result = $db->query("SELECT COALESCE(MAX(id), 0) + 1 AS new_id FROM albums");
     if (!$result) throw new Exception('Failed to get max id: ' . $db->error);
@@ -68,8 +79,8 @@ try {
     // Подготавливаем запрос для вставки альбома
     $stmt = $db->prepare("
         INSERT INTO albums 
-        (id, title, artist, cover, release_date, track_count, created_at, publish_at) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        (id, title, artist, cover, release_date, track_count, created_at, publish_at, release_theme)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ");
     
     if (!$stmt) {
@@ -77,7 +88,7 @@ try {
     }
 
     $stmt->bind_param(
-        'issssiss',
+        'issssisss',
         $newId,
         $input['title'],
         $input['artist'],
@@ -85,7 +96,7 @@ try {
         $release_date,
         $input['track_count'],
         $created_at,
-        $publishAtSql);
+        $publishAtSql, $theme);
     if (!$stmt->execute()) {
         throw new Exception('Execute failed: ' . $stmt->error);
     }
@@ -97,6 +108,7 @@ try {
         'album_data' => [
             'title' => $input['title'],
             'artist' => $input['artist'],
+            'release_theme' => $theme,
             'cover' => $cover,
             'release_date' => $release_date,
             'track_count' => $input['track_count'],

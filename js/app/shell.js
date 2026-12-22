@@ -106,8 +106,8 @@ const _lazyPageResources = {
     rewards: { templateId: 'rewards-page' },
     chat: { templateId: 'chat-page' },
     settings: { scripts: ['js/pages/settings.js?v=album-theme-2'] },
-    shop: { scripts: ['js/pages/settings.js?v=album-theme-2', 'js/pages/shop-page.js?v=shop-chips-1'] },
-    premia: { scripts: ['js/pages/premia.js?v=award-rim-1'] }
+    shop: { scripts: ['js/pages/settings.js?v=album-theme-2', 'js/pages/shop-page.js?v=release-looks-1'] },
+    premia: { scripts: ['js/pages/premia.js?v=release-looks-1'] }
 };
 
 function _loadPageScript(src, pageId) {
@@ -1154,7 +1154,7 @@ function renderNavDropdown(term) {
         albums.forEach(album => {
             const idx = _navItems.length;
             _navItems.push({ type: 'album', albumId: album.id });
-            html += `<div class="nsd-item${MusicAwards.className('album', album.id)}" data-idx="${idx}" style="--i:${idx}" onclick="navSearchPlayAlbum('${album.id}')">
+            html += `<div class="nsd-item${MusicAwards.className('album', album.id)}" ${ReleaseThemes.attrs(album.id)} data-idx="${idx}" style="--i:${idx}" onclick="navSearchPlayAlbum('${album.id}')">
                 <div class="nsd-cover album-type" style="background-image:url('${album.cover}')">
                     <div class="nsd-cover-play">${_NSD_PLAY_SVG}</div>
                 </div>

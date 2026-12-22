@@ -201,6 +201,7 @@ const ShopManager = (() => {
         custom_unlocked: false,
         owned_frames: [],
         equipped_frame: null,
+        owned_release_themes: [],
         owned_artist_bg: [],
         equipped_artist_bg: null,
         owned_profile_themes: [],
@@ -288,6 +289,7 @@ const ShopManager = (() => {
             custom_unlocked: false,
             owned_frames: [],
             equipped_frame: null,
+            owned_release_themes: [],
             owned_artist_bg: [],
             equipped_artist_bg: null,
             owned_profile_themes: [],
@@ -384,6 +386,21 @@ const ShopManager = (() => {
         const data = await _api('buy', { item_type: 'nick_color', item_id: id });
         if (data?.success) { _state = data; _syncBalances(); }
         return data || { success: false };
+    }
+
+    async function releaseThemeAction(action, id) {
+        const uid = _userId();
+        const params = { item_type: 'release_theme', item_id: id, artist: getCurrentUser()?.username };
+        let data = await _api(action, params);
+        if (data?.error === 'login_required') {
+            if (!await ReleaseThemes.confirmLogin() || uid !== _userId()) return { success:false, silent:true };
+            data = await _api(action, params);
+        }
+        if (action === 'buy' && data?.success && uid === _userId()) {
+            _state = data;
+            _syncBalances();
+        }
+        return data || { success:false };
     }
 
     async function buyProfileTheme(id) {
@@ -494,7 +511,7 @@ const ShopManager = (() => {
         init, refreshState, getState, isLoaded, reset,
         isThemeOwned, isThemeFree, isCustomUnlocked, isFrameOwned, isArtistBgOwned, isProfileThemeOwned, isNickColorOwned, hasStreakSaver,
         buyTheme, buyCustomColor, buyFrame, buyArtistBg, equipFrame, equipArtistBg,
-        buyProfileTheme, buyStreakSaver, equipProfileTheme, buyNickColor, equipNickColor, getPopular,
+        releaseThemeAction, buyProfileTheme, buyStreakSaver, equipProfileTheme, buyNickColor, equipNickColor, getPopular,
         applyEquippedVisuals, setBalances,
     };
 })();
