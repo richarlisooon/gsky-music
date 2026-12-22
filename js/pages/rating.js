@@ -8,22 +8,15 @@
 
 const TRACKS_PER_PAGE = 25;
 const TITLE_MAX_LEN = 22;
-const ARTIST_MAX_LEN = 16;
-const FEAT_MAX_LEN = 18;
 
 function truncTitle(str) {
     if (!str) return '';
     return str.length > TITLE_MAX_LEN ? str.slice(0, TITLE_MAX_LEN) + '…' : str;
 }
 
-function truncArtist(str) {
-    if (!str) return '';
-    return str.length > ARTIST_MAX_LEN ? str.slice(0, ARTIST_MAX_LEN) + '…' : str;
-}
-
-function truncFeat(str) {
-    if (!str) return '';
-    return str.length > FEAT_MAX_LEN ? str.slice(0, FEAT_MAX_LEN) + '…' : str;
+// Обрезку делает CSS, для определения цвета нужен полный ник.
+function ratingCredit(str) {
+    return String(str || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 // ══════════════════════════════════════
@@ -56,7 +49,7 @@ function buildHero(track) {
 function createCard(track, index, opts = {}) {
     const { showRank, showRating, showPlays, showTrend, type } = opts;
     const rc = typeof getRatingClass === 'function' ? getRatingClass(track.rating || 0) : '';
-    const feat = track.feat_artists ? ` <span class="feat-label">ft. ${truncFeat(track.feat_artists)}</span>` : '';
+    const feat = track.feat_artists ? ` <span class="feat-label">ft. ${ratingCredit(track.feat_artists)}</span>` : '';
     const card = document.createElement('div');
     card.className = 'rp-card';
     MusicAwards.mark(card, 'track', track.id);
@@ -91,7 +84,7 @@ function createCard(track, index, opts = {}) {
             ${showRating ? `<div class="rp-card-rating-pill"><div class="rp-card-rating-pill-inner"><span class="rp-card-rating-pill-value ${rc}">★ ${(track.rating||0).toFixed(1)}</span></div></div>` : ''}
         </div>
         <div class="rp-card-title ${rc}" title="${(track.title||'').replace(/"/g,'&quot;')}">${truncTitle(track.title)}</div>
-        <div class="rp-card-artist">${truncArtist(track.artist||'')}${feat}</div>`;
+        <div class="rp-card-artist">${ratingCredit(track.artist||'')}${feat}</div>`;
 
     const playFn = () => {
         if (type === 'popular') playTrackFromPopular(track);
@@ -205,7 +198,7 @@ async function apiGetMostPlayed(days = 14, limit = 20) {
 function createListItem(track, index, opts = {}) {
     const { showRating, showPlays, showTrend, type } = opts;
     const rc = typeof getRatingClass === 'function' ? getRatingClass(track.rating || 0) : '';
-    const feat = track.feat_artists ? ` <span class="feat-label">ft. ${truncFeat(track.feat_artists)}</span>` : '';
+    const feat = track.feat_artists ? ` <span class="feat-label">ft. ${ratingCredit(track.feat_artists)}</span>` : '';
     const rankNum = track.current_position ?? (index + 1);
     const rankCls = rankNum === 1 ? 'gold' : rankNum === 2 ? 'silver' : rankNum === 3 ? 'bronze' : '';
 
@@ -229,7 +222,7 @@ function createListItem(track, index, opts = {}) {
         <div class="rp-li-cover" style="background-image:url('${track.cover||''}')"></div>
         <div class="rp-li-info">
             <div class="rp-li-title ${rc}" title="${(track.title||'').replace(/"/g,'&quot;')}">${truncTitle(track.title)}</div>
-            <div class="rp-li-artist">${truncArtist(track.artist||'')}${feat}</div>
+            <div class="rp-li-artist">${ratingCredit(track.artist||'')}${feat}</div>
         </div>
         <div class="rp-li-meta">${trendHtml}${valuHtml}</div>`;
 

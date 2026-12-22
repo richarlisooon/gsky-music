@@ -555,6 +555,7 @@ button{font:inherit;color:inherit}
         if (force || snap.artist !== L.artist) {
             L.artist = snap.artist;
             setMarqueeText(s, s.els.artistWrap, s.els.artist, snap.artist);
+            window.NickColors?.decorate(s.els.artist);
         }
         if (force || snap.cover !== L.cover) {
             L.cover = snap.cover;
@@ -876,6 +877,8 @@ button{font:inherit;color:inherit}
 
         const style = doc.createElement('style');
         style.textContent = buildMiniPlayerCSS(getAccentColor());
+        const nickStyle = document.getElementById('nick-colors-style');
+        if (nickStyle) doc.head.appendChild(nickStyle.cloneNode());
         const frames = document.getElementById('music-award-style');
         if (frames) doc.head.appendChild(frames.cloneNode());
         doc.documentElement.style.setProperty('--tier-legendary',
@@ -891,6 +894,14 @@ button{font:inherit;color:inherit}
         const s = createSession(win);
         session = s;
         pipWindow = win;
+        const repaintNick = () => {
+            if (session?.alive()) {
+                session.els.artist.textContent = session.last.artist;
+                window.NickColors?.decorate(session.els.artist);
+            }
+        };
+        document.addEventListener('nick-colors-changed', repaintNick);
+        session.cleanups.push(() => document.removeEventListener('nick-colors-changed', repaintNick));
 
         seedFavFromGlobal();
         attachHandlers(s);
