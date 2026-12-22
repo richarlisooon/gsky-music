@@ -463,6 +463,7 @@ const ShopManager = (() => {
 
     // ── Применение визуальных эффектов к своему аватару/карточке ──
     function applyEquippedVisuals() {
+        window.NickColors?.setMine(_state.equipped_nick_color);
         const frame = _state.equipped_frame;
         const wraps = [
             document.querySelector('.pp-avatar-wrap'), // свой профиль

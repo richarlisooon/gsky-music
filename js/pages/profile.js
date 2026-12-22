@@ -1105,7 +1105,7 @@ async function loadRsChart(currentUser, action) {
         container.innerHTML = '';
         items.forEach((item, idx) => {
             const row = document.createElement('div');
-            row.className = 'rs-bar-row';
+            row.className = isUsers ? 'rs-bar-row nick-listener' : 'rs-bar-row';
             if (action === 'top_albums') ReleaseThemes.mark(row, item.id);
             if (!isUsers) MusicAwards.mark(row, action === 'top_albums' ? 'album' : 'track', item.id);
             const pct = Math.max(4, Math.round((item.value / maxVal) * 100));

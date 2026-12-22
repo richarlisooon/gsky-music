@@ -1167,7 +1167,7 @@ function renderNavDropdown(term) {
                 </div>
                 <div class="nsd-info">
                     <div class="nsd-title">${highlightNav(album.title, term)}</div>
-                    <div class="nsd-sub">${highlightNav(album.artist, term)}</div>
+                    <div class="nsd-sub nick-credit">${highlightNav(album.artist, term)}</div>
                 </div>
                 <span class="nsd-enter">↵</span>
             </div>`;
@@ -1186,7 +1186,7 @@ function renderNavDropdown(term) {
                 </div>
                 <div class="nsd-info">
                     <div class="nsd-title">${highlightNav(track.title, term)}</div>
-                    <div class="nsd-sub">${highlightNav(track.artist, term)} · ${track.albumTitle}</div>
+                    <div class="nsd-sub"><span class="nick-credit">${highlightNav(track.artist, term)}</span> · ${track.albumTitle}</div>
                 </div>
                 <span class="nsd-enter">↵</span>
             </div>`;
