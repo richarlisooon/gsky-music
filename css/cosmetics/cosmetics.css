@@ -3942,6 +3942,8 @@ html.perf-mode[data-theme="newyear"] body::after {
 .user-card .user-username.nick-colored,
 .chart-item .item-title.nick-colored,
 .shop-nick-sample.nick-colored,
+.nick-inline.nick-colored,
+[data-nick-highlight].nick-colored,
 .settings-nick-sample.nick-colored {
   background: none !important;
   background-image: var(--nick-grad) !important;
@@ -4028,6 +4030,8 @@ html.perf-mode[data-theme="newyear"] body::after {
 .user-card .user-username.nick-color-gold_foil,
 .chart-item .item-title.nick-color-gold_foil,
 .shop-nick-sample.nick-color-gold_foil,
+.nick-inline.nick-color-gold_foil,
+[data-nick-highlight].nick-color-gold_foil,
 .settings-nick-sample.nick-color-gold_foil {
   animation: nick-flow 5s ease-in-out infinite !important;
 }
@@ -4043,6 +4047,8 @@ html.perf-mode[data-theme="newyear"] body::after {
 .user-card .user-username.nick-color-prism,
 .chart-item .item-title.nick-color-prism,
 .shop-nick-sample.nick-color-prism,
+.nick-inline.nick-color-prism,
+[data-nick-highlight].nick-color-prism,
 .settings-nick-sample.nick-color-prism {
   animation: nick-flow 7s ease-in-out infinite !important;
 }
@@ -4077,6 +4083,8 @@ html.perf-mode[data-theme="newyear"] body::after {
 .user-card .user-username.nick-color-rainbow,
 .chart-item .item-title.nick-color-rainbow,
 .shop-nick-sample.nick-color-rainbow,
+.nick-inline.nick-color-rainbow,
+[data-nick-highlight].nick-color-rainbow,
 .settings-nick-sample.nick-color-rainbow {
   animation: nick-rainbow-shift 6s linear infinite !important;
 }
@@ -4095,6 +4103,8 @@ html.perf-mode[data-theme="newyear"] body::after {
 html.perf-mode .user-card .user-username.nick-colored,
 html.perf-mode .chart-item .item-title.nick-colored,
 html.perf-mode .shop-nick-sample.nick-colored,
+html.perf-mode .nick-inline.nick-colored,
+html.perf-mode [data-nick-highlight].nick-colored,
 html.perf-mode .settings-nick-sample.nick-colored {
   animation: none !important;
   filter: none !important;
@@ -4106,6 +4116,8 @@ html.perf-mode .settings-nick-sample.nick-colored {
   .user-card .user-username.nick-colored,
   .chart-item .item-title.nick-colored,
   .shop-nick-sample.nick-colored,
+  .nick-inline.nick-colored,
+  [data-nick-highlight].nick-colored,
   .settings-nick-sample.nick-colored {
     animation: none !important;
     background-size: 100% 100% !important;

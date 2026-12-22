@@ -878,8 +878,11 @@ async function apiGetUsers() {
     const response = await fetch('../api/get_users.php');
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     const data = await response.json();
-    if (data.success && data.data) return data.data;
-    if (Array.isArray(data)) return data;
+    const users = Array.isArray(data) ? data : data.success && data.data;
+    if (Array.isArray(users)) {
+        window.NickColors?.sync(users);
+        return users;
+    }
     throw new Error(data.error || 'Invalid data format from server');
 }
 
