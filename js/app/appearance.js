@@ -1182,9 +1182,21 @@ function coverLuminance(hex) {
 }
 
 // Почти чёрные цвета не читаются на чёрном фоне плеера/сайта — осветляем,
-// сохраняя оттенок; почти белые оставляем (текст на них считается отдельно)
+// сохраняя оттенок (усиление яркости в линейном свете, а не смесь с белым,
+// которая уводит цвет в серый); почти белые оставляем
 function normalizeCoverColor(hex) {
-    return coverLuminance(hex) < 0.18 ? coverMixHex('#ffffff', hex, 0.55) : hex;
+    const lum = coverLuminance(hex);
+    if (lum >= 0.18) return hex;
+    // У чистого чёрного/серого оттенка нет — просто осветляем к серому
+    if (lum < 0.001) return coverMixHex('#ffffff', hex, 0.55);
+    const lin = hex.slice(1).match(/../g).map(c => parseInt(c, 16) / 255)
+        .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    const f = 0.25 / lum;
+    return '#' + lin.map(c => {
+        const v = Math.min(1, c * f);
+        const s = v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
+        return Math.round(s * 255).toString(16).padStart(2, '0');
+    }).join('');
 }
 
 function applyCoverPaletteVars(colors) {
