@@ -326,6 +326,11 @@ async function loadUserProfileModal(userId) {
     resetUserProfileTabs();
     if (window.GameStats) window.GameStats.reset('up-game-stats'); // не показываем статистику прошлого профиля
 
+    await refreshOpenUserProfile(userId);
+}
+
+// Обновление карточек под открытым релизом без повторного перехода в профиль.
+async function refreshOpenUserProfile(userId) {
     try {
         const userData = await apiGetUserProfile(userId);
 
@@ -344,6 +349,7 @@ async function loadUserProfileModal(userId) {
             }
         } catch (e) {}
 
+        if (currentOpenProfileUserId != userId) return;
         displayUserProfile(userData);
         // Загружаем ачивки параллельно
         loadUserAchievements(userId);

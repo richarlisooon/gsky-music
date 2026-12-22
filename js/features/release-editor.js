@@ -1078,13 +1078,14 @@ const TagsEditor = (() => {
 
         const ext  = file.name.split('.').pop();
         const path = `music/mp3/track_${Date.now()}_${Math.random().toString(36).substr(2, 5)}.${ext}`;
-        const promise = uploadFile(file, path).then(() => {
+        const promise = uploadFile(file, path).then(result => {
+            const uploaded = result.path || path;
             if (state.uploadJob && state.uploadJob.file === file) {
                 state.audioFile = file;
-                state.audioPath = path;
+                state.audioPath = uploaded;
             }
             state.uploadJob = null;
-            return path;
+            return uploaded;
         }).catch(err => {
             state.uploadJob = null;
             throw err;
@@ -2476,10 +2477,12 @@ function renderUploadSinglesPicker() {
     // Запоминаем уже отмеченные, чтобы не терять выбор при перерисовке
     const checked = new Set(Array.from(list.querySelectorAll('input:checked')).map(cb => cb.value));
 
-    const me = _umCurrentUsername().trim().toLowerCase();
+    const editing = window.ReleaseTracks?.activeAlbum;
+    const me = (editing?.artist || _umCurrentUsername()).trim().toLowerCase();
     const singles = (me && typeof albumsData === 'object' && albumsData)
         ? Object.values(albumsData).filter(a =>
             a && a.artist && String(a.artist).trim().toLowerCase() === me &&
+            (!editing || (a.id != editing.id && a.artist === editing.artist && a.tracks?.[0]?.artist === editing.artist)) &&
             Array.isArray(a.tracks) && a.tracks.length === 1)
         : [];
 
@@ -2558,9 +2561,14 @@ document.addEventListener('click', e => {
 });
 
 function _umOrderItems() {
-    const items = [];
+    const items = (window.ReleaseTracks?.activeAlbum?.tracks || []).map(t => ({
+        key: 't:' + t.id, label: t.title, kind: 'existing'
+    }));
     document.querySelectorAll('.track-upload-form').forEach((form, i) => {
         const t = (form.querySelector('.track-title')?.value || '').trim();
+        // Пустая форма не занимает место при переносе одних синглов.
+        if (window.ReleaseTracks?.activeAlbum && !t && !form.querySelector('.track-audio').files.length &&
+            !form.querySelector('.track-cover').files.length && !form.querySelector('.feat-enabled-check').checked) return;
         items.push({ key: 'n:' + form.id, label: t || `Трек ${i + 1}`, kind: 'new' });
     });
     document.querySelectorAll('#um-singles-list input[type="checkbox"]:checked').forEach(cb => {
@@ -2690,6 +2698,7 @@ function renderUploadOrderPicker() {
 
         const row = document.createElement('div');
         row.className = 'um-order-item';
+        if (it.kind === 'existing') MusicAwards.mark(row, 'track', it.key.slice(2));
         if (it.kind === 'single') MusicAwards.mark(row, 'album', it.key.slice(2));
         row.draggable = true;
         row.dataset.key = key;
@@ -2704,7 +2713,7 @@ function renderUploadOrderPicker() {
 
         const badge = document.createElement('span');
         badge.className = 'um-order-badge' + (it.kind === 'single' ? ' um-order-badge--single' : '');
-        badge.textContent = it.kind === 'single' ? 'вышел' : 'новый';
+        badge.textContent = it.kind === 'existing' ? 'в релизе' : it.kind === 'single' ? 'вышел' : 'новый';
 
         const mkBtn = (txt, label, delta, disabled) => {
             const b = document.createElement('button');

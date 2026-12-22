@@ -1087,7 +1087,7 @@ async function loadFeatUserList(pickerEl, formEl) {
         const res  = await fetch('../api/get_users.php');
         const data = await res.json();
         const users = (data.users || data.data || data || [])
-            .filter(u => u.id != currentUser?.id);
+            .filter(u => u.id != (formEl.dataset.ownerId || currentUser?.id));
 
         listEl.innerHTML = '';
         users.forEach((u, i) => {
