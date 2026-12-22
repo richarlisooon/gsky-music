@@ -59,6 +59,7 @@ function openUploadModal() {
     });
 
     // 4. Теперь пытаемся восстановить сохранённые данные
+    ReleaseThemes.uploadPicker();
     restoreUploadFormData();
 
     // 5. Инициализируем TagsEditor на первой форме
@@ -405,6 +406,7 @@ function saveUploadFormData() {
         });
 
         const formData = {
+            releaseTheme: ReleaseThemes.selected(),
             albumTitle,
             albumCoverFile,
             tracks
@@ -426,6 +428,7 @@ function restoreUploadFormData() {
         }
 
         const formData = JSON.parse(savedData);
+        if (formData.releaseTheme) ReleaseThemes.uploadPicker(formData.releaseTheme);
         console.log('Восстанавливаем данные:', formData);
 
         // Восстанавливаем название альбома
@@ -788,6 +791,7 @@ function createTrackUploadForm(trackNumber) {
 
 function clearUploadForm() {
     if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+        ReleaseThemes.uploadPicker();
 
         // Сбрасываем все превью изображений (включая обрезанный файл и обработчик клика,
         // который image-cropper.js назначает после выбора обложки)

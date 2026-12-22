@@ -12,8 +12,10 @@ file_put_contents('debug.log', "\n[" . date('Y-m-d H:i:s') . "] Starting script"
 
 try {
     require_once __DIR__ . '/config.php';
+    require_once __DIR__ . '/release_themes.php';
     $db = db_connect();
     $db->set_charset('utf8mb4');
+    ensure_release_theme_column($db);
     ensure_track_number_column($db);
     ensure_publish_at_columns($db);
     
@@ -35,6 +37,7 @@ try {
     $query = "SELECT 
             a.id, 
             a.title, 
+            a.release_theme,
             a.artist, 
             a.cover,
             a.release_date,
@@ -143,6 +146,7 @@ try {
         
         $albums[$album['id']] = [
             'id' => (int)$album['id'],
+            'release_theme' => $album['release_theme'],
             'title' => $album['title'],
             'artist' => $album['artist'],
             'cover' => $album['cover'],

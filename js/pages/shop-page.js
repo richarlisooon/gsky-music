@@ -10,6 +10,7 @@ const SHOP_TABS = [
     { id: 'themes',  label: 'Темы' },
     { id: 'frames',  label: 'Рамки аватара' },
     { id: 'bg',      label: 'Оформление карточки' },
+    { id: 'releases', label: 'Темы релизов' },
     { id: 'nick',    label: 'Цвет ника' },
     { id: 'profile', label: 'Оформление профиля' },
     { id: 'items',   label: 'Предметы' },
@@ -124,7 +125,7 @@ function _renderShopTab() {
 
     // Бегущая строка живёт только на главной; плавающая кнопка превью — только на вкладках с превью
     if (_shopActiveTab !== 'home') _stopShopMarquee();
-    const _noPreviewTab = (_shopActiveTab === 'home' || _shopActiveTab === 'items');
+    const _noPreviewTab = (_shopActiveTab === 'home' || _shopActiveTab === 'releases' || _shopActiveTab === 'items');
     if (_noPreviewTab) _closeShopPreviewToggle();
     const _toggleBtn = document.getElementById('shop-preview-toggle-btn');
     if (_toggleBtn) _toggleBtn.style.display = _noPreviewTab ? 'none' : '';
@@ -167,6 +168,10 @@ function _renderShopTab() {
     if (_shopActiveTab === 'home') { content.innerHTML = _renderHomeTab(); _initHomeDynamic(); }
     else if (_shopActiveTab === 'themes') { content.innerHTML = _renderThemesTab(); _injectThemeSitePreview(); }
     else if (_shopActiveTab === 'frames') { content.innerHTML = _renderFramesTab(); _injectShopPreview('frames'); }
+    else if (_shopActiveTab === 'releases') {
+        content.innerHTML = '<div class="shop-hint">Купите тему один раз и используйте для любых своих релизов. Выбрать её можно при загрузке или в меню «Редактировать релиз».</div>' +
+            '<div class="shop-grid release-look-shop">' + ReleaseThemes.catalog.map(t => _releaseLookCard(t)).join('') + '</div>';
+    }
     else if (_shopActiveTab === 'bg') { content.innerHTML = _renderArtistBgTab(); _injectShopPreview('bg'); }
     else if (_shopActiveTab === 'nick') { content.innerHTML = _renderNickColorsTab(); _injectShopPreview('nick'); }
     else if (_shopActiveTab === 'items') { content.innerHTML = _renderItemsTab(); }
@@ -363,6 +368,15 @@ function _frameCardHtml(f, equipped, opts = {}) {
         </div>`;
 }
 
+function _releaseLookCard(theme, opts = {}) {
+    const owned = ShopManager.getState().owned_release_themes?.includes(theme.id);
+    const action = owned ? '<span class="shop-item-tag shop-item-tag--owned">✓ Куплено</span>'
+        : '<button type="button" class="shop-buy-btn" data-buy-release="' + theme.id + '">' + _priceHtml(theme.price) + '</button>';
+    return '<div class="shop-item-card release-look-product">' + (opts.badge || '') +
+        '<div class="shop-item-preview" data-release-look="' + theme.id + '"></div>' +
+        '<div class="shop-item-name">' + theme.label + '</div>' + action + '</div>';
+}
+
 function _bgCardHtml(b, equipped, opts = {}) {
     const owned = ShopManager.isArtistBgOwned(b.id);
     const active = equipped === b.id;
@@ -541,6 +555,7 @@ function _renderHomeTab() {
         + _homeBlockHtml('Рамки аватара', 'frames', pk.frames.map(f => _frameCardHtml(f, st.equipped_frame)).join(''))
         + _homeBlockHtml('Темы', 'themes', pk.themes.map(name => _themeCardHtml(name)).join(''))
         + _homeBlockHtml('Оформление карточки', 'bg', pk.bg.map(b => _bgCardHtml(b, st.equipped_artist_bg)).join(''))
+        + _homeBlockHtml('Темы релизов', 'releases', ReleaseThemes.catalog.map(t => _releaseLookCard(t)).join(''))
         + _homeBlockHtml('Цвет ника', 'nick', pk.nick.map(n => _nickCardHtml(n, st.equipped_nick_color, sampleName)).join(''))
         + _homeBlockHtml('Оформление профиля', 'profile', pk.profile.map(p => _profileCardHtml(p, st.equipped_profile_theme)).join(''))
         + _homeBlockHtml('Предметы', 'items', _streakCardHtml());
@@ -555,6 +570,7 @@ function _popularCardHtml(entry) {
     switch (entry.item_type) {
         case 'theme':         return SHOP_PAID_THEMES.includes(entry.item_id) ? _themeCardHtml(entry.item_id, opts) : '';
         case 'frame':         { const m = SHOP_FRAMES.find(x => x.id === entry.item_id); return m ? _frameCardHtml(m, st.equipped_frame, opts) : ''; }
+        case 'release_theme': { const m = ReleaseThemes.catalog.find(x => x.id === entry.item_id); return m ? _releaseLookCard(m, opts) : ''; }
         case 'artist_bg':     { const m = SHOP_ARTIST_BG.find(x => x.id === entry.item_id); return m ? _bgCardHtml(m, st.equipped_artist_bg, opts) : ''; }
         case 'nick_color':    { const m = SHOP_NICK_COLORS.find(x => x.id === entry.item_id); return m ? _nickCardHtml(m, st.equipped_nick_color, _shopEscape(me?.username || 'Никнейм'), opts) : ''; }
         case 'profile_theme': { const m = SHOP_PROFILE_THEMES.find(x => x.id === entry.item_id); return m ? _profileCardHtml(m, st.equipped_profile_theme, opts) : ''; }
@@ -985,6 +1001,22 @@ function _bindShopTabEvents(content) {
             if (res.success) { _shopNotify('Рамка', 'Снята'); _renderShopTab(); }
         });
     }
+
+    content.querySelectorAll('[data-buy-release]').forEach(btn => {
+        btn.onclick = async () => {
+            const theme = ReleaseThemes.catalog.find(t => t.id === btn.dataset.buyRelease);
+            btn.disabled = true;
+            const result = await ShopManager.releaseThemeAction('buy', theme.id);
+            btn.disabled = false;
+            if (result.success) {
+                _shopNotify('Тема куплена', '«' + theme.label + '» доступна для всех ваших релизов');
+                _refreshShopBalance();
+                _renderShopTab();
+            } else if (!result.silent) {
+                _shopNotify('Магазин', result.error === 'not_enough_coins' ? 'Недостаточно монет' : 'Не удалось купить тему', 'warning');
+            }
+        };
+    });
 
     // Покупка фона карточки
     content.querySelectorAll('[data-buy-bg]').forEach(btn => {

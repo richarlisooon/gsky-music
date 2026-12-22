@@ -20,7 +20,7 @@
     }
 
     function winner(n) {
-        return `<article class="premia-winner${MusicAwards.className(active, n.id)}">
+        return `<article class="premia-winner${MusicAwards.className(active, n.id)}" ${active === 'album' || active === 'cover' ? ReleaseThemes.attrs(n.id) : ''}>
             <div class="premia-record">${picture(n, true)}</div>
             <div class="premia-credit">
                 <h3><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
@@ -33,7 +33,7 @@
     }
 
     function card(n, given) {
-        return `<article class="premia-card${MusicAwards.className(active, n.id)}${given ? ' voted' : ''}">
+        return `<article class="premia-card${MusicAwards.className(active, n.id)}${given ? ' voted' : ''}" ${active === 'album' || active === 'cover' ? ReleaseThemes.attrs(n.id) : ''}>
             ${picture(n)}
             <h4 class="premia-name">${esc(n.title)}</h4>
             ${artist(n)}

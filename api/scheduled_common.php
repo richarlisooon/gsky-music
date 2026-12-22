@@ -60,6 +60,7 @@ function sr_album_payload(mysqli $db, array $album): array {
     return [
         'id'          => (int)$album['id'],
         'title'       => $album['title'],
+        'release_theme' => $album['release_theme'] ?? null,
         'artist'      => $album['artist'],
         'cover'       => $album['cover'],
         'track_count' => count($tracks),

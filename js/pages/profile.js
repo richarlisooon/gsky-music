@@ -418,6 +418,7 @@ async function loadProfileReleases(currentUser) {
         const card = document.createElement('div');
         card.className = 'pp-album-card';
         MusicAwards.mark(card, 'album', albumId);
+        ReleaseThemes.mark(card, albumId);
 
         const dateText = ppFormatReleaseDate(album.release_date);
 
@@ -500,6 +501,7 @@ async function loadProfileLikedAlbums(currentUser) {
         const card = document.createElement('div');
         card.className = 'pp-album-card';
         MusicAwards.mark(card, 'album', albumId);
+        ReleaseThemes.mark(card, albumId);
         card.innerHTML = `
             <div class="pp-album-cover" style="background-image:url('${album.cover || ''}')"></div>
             <div class="pp-album-info">
@@ -1029,6 +1031,7 @@ async function loadRsChart(currentUser, action) {
         items.forEach((item, idx) => {
             const row = document.createElement('div');
             row.className = 'rs-bar-row';
+            if (action === 'top_albums') ReleaseThemes.mark(row, item.id);
             if (!isUsers) MusicAwards.mark(row, action === 'top_albums' ? 'album' : 'track', item.id);
             const pct = Math.max(4, Math.round((item.value / maxVal) * 100));
             row.innerHTML = `
