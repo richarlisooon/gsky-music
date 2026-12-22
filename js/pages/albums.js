@@ -392,7 +392,7 @@ function updateAlbumDisplays() {
     }
 
     // Загружаем рейтинги
-    loadAlbumRatings();
+    return loadAlbumRatings();
 }
 
 
@@ -594,6 +594,7 @@ async function showAlbumDetail(albumId) {
     const shuffleBtn = document.getElementById('adp-shuffle-all');
     if (shuffleBtn) shuffleBtn.onclick = () => playTrack(albumId, Math.floor(Math.random() * trackCount));
 
+    window.ReleaseTracks?.bind(album);
     // Кнопка удаления релиза — только для администратора
     if (typeof updateDeleteReleaseButton === 'function') updateDeleteReleaseButton();
 
@@ -916,7 +917,7 @@ function formatAlbumsData(rawData) {
     return formattedData;
 }
 
-async function loadAlbumsData() {
+async function loadAlbumsData(waitForRatings = false) {
     try {
         const rawAlbumsData = await fetchAlbumsFromAPI();
         const formattedData = formatAlbumsData(rawAlbumsData);
@@ -927,7 +928,8 @@ async function loadAlbumsData() {
         updateSearchInfo(filteredAlbums.length, '');
 
         updateLastRelease();
-        updateAlbumDisplays();
+        const ratings = updateAlbumDisplays();
+        if (waitForRatings === true) await ratings;
 
 
         if (typeof initReleasesSearch === 'function') {

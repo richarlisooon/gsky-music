@@ -173,6 +173,12 @@ try {
         $chk->close();
     }
 
+    // Этот обработчик наполняет только новый релиз. Для существующих — edit_release.php.
+    $target = $db->query("SELECT id FROM albums WHERE id = $newAlbumId FOR UPDATE");
+    if (!$target->num_rows || $db->query("SELECT id FROM tracks WHERE album_id = $newAlbumId LIMIT 1 FOR UPDATE")->num_rows) {
+        throw new Exception('Для изменения существующего релиза откройте его редактор');
+    }
+
     // Получаем новый id для трека = MAX(id) + 1
     $idResult = $db->query("SELECT COALESCE(MAX(id), 0) + 1 AS new_id FROM tracks");
     if (!$idResult) throw new Exception('Failed to get max track id: ' . $db->error);

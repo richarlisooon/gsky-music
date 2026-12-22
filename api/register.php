@@ -63,6 +63,11 @@ $user = $sel->get_result()->fetch_assoc();
 $sel->close();
 $db->close();
 
+session_start(['cookie_httponly'=>true, 'cookie_samesite'=>'Lax', 'use_strict_mode'=>true]);
+session_regenerate_id(true);
+$_SESSION['user_id'] = (int)$user['id'];
+session_write_close();
+
 echo json_encode([
     'success' => true,
     'message' => 'Registration successful',

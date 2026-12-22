@@ -367,6 +367,7 @@ function initRateTrackModal() {
 }
 
 function saveUploadFormData() {
+    if (document.querySelector('#upload-modal.release-edit')) return;
     try {
         const mainForm = document.querySelector('.track-upload-form');
         const additionalForms = document.querySelectorAll('#additional-tracks .track-upload-form');
@@ -692,7 +693,7 @@ function createTrackUploadForm(trackNumber) {
 
     form.innerHTML = `
         <div class="um-track-num-label">
-            <span>Track ${trackNumber}</span>
+            <span>Трек ${trackNumber}</span>
             <div class="um-track-header-actions">
                 <div class="um-track-move-controls" aria-label="Изменить порядок трека" style="display:none;">
                     <button type="button" class="um-track-move-btn" data-delta="-1" title="Переместить выше" aria-label="Переместить трек выше">▲</button>
@@ -706,16 +707,16 @@ function createTrackUploadForm(trackNumber) {
         <div class="um-cover-layout">
             <div class="img-upload-preview track-cover-preview" onclick="this.querySelector('.track-cover').click()" style="cursor:pointer;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                <span style="font-size:10px;font-family:var(--font-primary);letter-spacing:.5px;text-transform:uppercase;">Cover</span>
+                <span style="font-size:10px;font-family:var(--font-primary);letter-spacing:.5px;text-transform:uppercase;">Обложка</span>
                 <input type="file" class="track-cover" accept="image/*" onchange="showImagePreview(this)" style="display:none;">
             </div>
             <div>
                 <div class="form-group">
-                    <label>Title <span style="color:var(--accent-primary)">*</span></label>
-                    <input type="text" class="track-title" placeholder="Track name…" required>
+                    <label>Название <span style="color:var(--accent-primary)">*</span></label>
+                    <input type="text" class="track-title" placeholder="Название трека…" required>
                 </div>
                 <div class="form-group" style="margin-bottom:0">
-                    <label>Artist</label>
+                    <label>Артист</label>
                     <input type="text" class="track-artist" value="${currentUser?.username || ''}" readonly>
                 </div>
             </div>
@@ -726,7 +727,7 @@ function createTrackUploadForm(trackNumber) {
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 </span>
                 <input type="checkbox" class="feat-enabled-check">
-                <span class="feat-toggle-text">Add collaborators</span>
+                <span class="feat-toggle-text">Добавить соавторов</span>
                 <span class="feat-toggle-arrow">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
                 </span>
@@ -736,7 +737,7 @@ function createTrackUploadForm(trackNumber) {
                 <div class="feat-picker-header">
                     <div class="feat-picker-title">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                        <input type="text" class="feat-search-input" placeholder="Search artists...">
+                        <input type="text" class="feat-search-input" placeholder="Поиск артистов…">
                     </div>
                 </div>
                 <div class="feat-users-list"></div>
@@ -744,7 +745,7 @@ function createTrackUploadForm(trackNumber) {
         </div>
 
         <div class="form-group" style="margin-bottom:0">
-            <label>Audio File <span style="color:var(--accent-primary)">*</span></label>
+            <label>Аудиофайл <span style="color:var(--accent-primary)">*</span></label>
             <div class="um-audio-dropzone" id="um-audio-dz-${trackNumber}"
                 ondragover="event.preventDefault();this.classList.add('dragover')"
                 ondragleave="this.classList.remove('dragover')"
@@ -753,8 +754,8 @@ function createTrackUploadForm(trackNumber) {
                 <div class="um-dz-icon">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                 </div>
-                <div class="um-dz-title">Drop your audio here</div>
-                <div class="um-dz-sub">or <b>browse files</b> &middot; MP3, WAV, FLAC</div>
+                <div class="um-dz-title">Перетащите аудио сюда</div>
+                <div class="um-dz-sub">или <b>выберите файл</b> &middot; MP3, WAV, FLAC</div>
             </div>
             <div id="um-audio-card-${trackNumber}" style="display:none;"></div>
         </div>
@@ -773,6 +774,10 @@ function createTrackUploadForm(trackNumber) {
         if (formToRemove) {
             formToRemove.remove();
             if (typeof TagsEditor !== 'undefined') TagsEditor.syncUploadButton();
+            if (document.querySelector('#upload-modal.release-edit')) {
+                renderUploadOrderPicker();
+                return;
+            }
             trackCount--;
             saveUploadFormData(); // Сохраняем после удаления
         }
