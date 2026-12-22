@@ -1,4 +1,4 @@
-(()=>{if(document.getElementById("gsky26button"))return;let b=document.querySelector(".navbar-actions");if(!b)return;let i=document.createElement("button");i.id="gsky26button",i.type="button",i.title="\u0420\u0430\u0441\u043F\u0430\u043A\u043E\u0432\u043A\u0430 2026",i.setAttribute("aria-label",i.title),i.innerHTML='<svg viewBox="0 0 42 42" width="31" height="31" aria-hidden="true"><path fill="currentColor" d="M22 1Q23 19 41 21Q23 23 22 41Q19 23 2 21Q19 18 22 1"/><path fill="#fff" d="M34 1Q34 7 41 8Q34 9 34 15Q33 9 27 8Q33 7 34 1"/></svg><span>2026</span>';let y=matchMedia("(max-width:768px)"),x=document.querySelector("#home-header"),w=()=>y.matches&&x?x.append(i):b.prepend(i);w(),y.addEventListener?.("change",w);let S=document.createElement("style");S.textContent=`
+(()=>{if(document.getElementById("gsky26button"))return;let b=document.querySelector(".navbar-actions");if(!b)return;let i=document.createElement("button");i.id="gsky26button",i.type="button",i.title="\u0420\u0430\u0441\u043F\u0430\u043A\u043E\u0432\u043A\u0430",i.setAttribute("aria-label",i.title),i.innerHTML='<svg viewBox="0 0 42 42" width="31" height="31" aria-hidden="true"><path fill="currentColor" d="M22 1Q23 19 41 21Q23 23 22 41Q19 23 2 21Q19 18 22 1"/><path fill="#fff" d="M34 1Q34 7 41 8Q34 9 34 15Q33 9 27 8Q33 7 34 1"/></svg>';let y=matchMedia("(max-width:768px)"),x=document.querySelector("#home-header"),w=()=>y.matches&&x?x.append(i):b.prepend(i);w(),y.addEventListener?.("change",w);let S=document.createElement("style");S.textContent=`
  #gsky26button{border:0;display:inline-flex!important;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:var(--accent-primary,#50ffc7);padding:0 3px;gap:3px;flex-shrink:0;height:40px;line-height:1;position:relative}
  #gsky26button span{font:bold 12px Arial;letter-spacing:-.25px}
  #gsky26button svg{display:block;filter:drop-shadow(0 0 6px currentColor);animation:g26shine 2.4s ease-in-out infinite alternate}
@@ -12,7 +12,7 @@
  .navbar[data-fit="3"] .navbar-links .nav-link span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  }
  @media(max-width:768px){
- #home-header #gsky26button{flex:0 0 56px;height:58px;flex-direction:column;gap:0;margin-left:auto;border-radius:20px;box-shadow:0 0 20px var(--accent-20),inset 0 0 0 1px var(--accent-30);background:var(--bg-secondary)}
+ #home-header #gsky26button{flex:0 0 56px;height:56px;flex-direction:column;gap:0;margin-right:auto;border-radius:20px;box-shadow:0 0 20px var(--accent-20),inset 0 0 0 1px var(--accent-30);background:var(--bg-secondary)}
  #home-header #gsky26button svg{width:30px;height:30px}
  #home-header #gsky26button span{font:800 12px var(--font-primary);letter-spacing:.6px}
  #home-header .home-header-body{padding-right:10px}

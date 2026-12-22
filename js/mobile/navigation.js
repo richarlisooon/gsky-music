@@ -332,7 +332,7 @@ function createBottomMobileMenu() {
     ['mobile-bottom-menu', 'mobile-bottom-sheet', 'burger-menu', 'mobile-menu', 'mobile-more-sheet'].forEach(cls => {
         document.querySelectorAll('.' + cls).forEach(el => el.remove());
     });
-    ['bottom-bar-root', 'bottom-sheet-overlay', 'bottom-sheet-fab', 'mobile-more-overlay'].forEach(id => {
+    ['bottom-bar-root', 'bottom-sheet-overlay', 'bottom-sheet-fab', 'mobile-more-overlay', 'mobile-notif-btn'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.remove();
     });
@@ -356,7 +356,7 @@ function createBottomMobileMenu() {
         { icon: 'fa-store',        label: 'Магазин',     page: 'shop',      auth: 'authorized' },
         { icon: 'fa-cog',          label: 'Настройки',   page: 'settings',  auth: 'public' },
     ];
-    const sheetPages = sheetItems.map(i => i.page).concat('__suggest__');
+    const sheetPages = sheetItems.map(i => i.page);
 
     let sheetOpen = false;
     let activePage = null;
@@ -430,11 +430,12 @@ function createBottomMobileMenu() {
 
     barItems.forEach(p => row.appendChild(createItem(p)));
 
-    // Кнопка уведомлений
-    const notifBtn = document.createElement('div');
-    notifBtn.id = 'mobile-notif-btn';
-    notifBtn.setAttribute('data-auth', 'authorized');
-    notifBtn.style.cssText = [
+    // Загрузка трека — на месте бывших уведомлений (колокольчик теперь сверху справа)
+    const uploadBtn = document.createElement('div');
+    uploadBtn.id = 'mobile-upload-btn';
+    uploadBtn.className = 'bottom-menu-item';
+    uploadBtn.setAttribute('data-auth', 'authorized');
+    uploadBtn.style.cssText = [
         'display:none',
         'flex-direction:column',
         'align-items:center',
@@ -449,17 +450,44 @@ function createBottomMobileMenu() {
         '-webkit-tap-highlight-color:transparent',
         'position:relative',
     ].join(';');
+    uploadBtn.innerHTML = '<i class="fas fa-upload" style="font-size:20px;color:var(--text-secondary);transition:color .22s,filter .22s;"></i><span style="font-size:8px;color:var(--text-secondary);letter-spacing:.3px;white-space:nowrap;font-family:var(--font-primary);">Загрузка</span>';
+    uploadBtn.addEventListener('click', () => {
+        closeMoreSheet();
+        if (typeof openUploadModal === 'function') openUploadModal();
+    });
+    row.appendChild(uploadBtn);
+
+    // Колокольчик уведомлений — отдельная круглая «стеклянная» кнопка
+    // в правом верхнем углу (как в ВК). Видимость — в updateBottomMenuVisibility.
+    const notifBtn = document.createElement('div');
+    notifBtn.id = 'mobile-notif-btn';
+    notifBtn.style.cssText = [
+        'display:none',
+        'position:fixed',
+        'top:calc(12px + env(safe-area-inset-top, 0px))',
+        'right:12px',
+        'width:42px',
+        'height:42px',
+        'align-items:center',
+        'justify-content:center',
+        'border-radius:50%',
+        'background:radial-gradient(120% 120% at 30% 18%, rgba(255,255,255,.14), rgba(255,255,255,.02) 55%), color-mix(in srgb, var(--accent-primary, #7a04eb) 12%, rgba(10,10,18,.6))',
+        'border:1px solid var(--accent-30, rgba(255,255,255,.16))',
+        'box-shadow:0 4px 18px rgba(0,0,0,.35), 0 0 18px color-mix(in srgb, var(--accent-primary, #7a04eb) 22%, transparent), inset 0 1px 0 rgba(255,255,255,.14)',
+        'backdrop-filter:blur(14px) saturate(1.4)',
+        '-webkit-backdrop-filter:blur(14px) saturate(1.4)',
+        'cursor:pointer',
+        'z-index:600',
+        '-webkit-tap-highlight-color:transparent',
+    ].join(';');
     notifBtn.innerHTML = `
-        <div style="position:relative;display:flex;align-items:center;justify-content:center;">
-            <i class="fas fa-bell" id="mobile-notif-icon" style="font-size:20px;color:var(--text-secondary);transition:color .22s,filter .22s;"></i>
-            <span id="mobile-notif-badge" style="display:none;position:absolute;top:-6px;right:-8px;min-width:16px;height:16px;background:var(--favorite-color);color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:0 3px;box-sizing:border-box;align-items:center;justify-content:center;line-height:16px;text-align:center;">0</span>
-        </div>
-        <span style="font-size:8px;color:var(--text-secondary);letter-spacing:.3px;transition:color .22s;white-space:nowrap;font-family:var(--font-primary);">Уведомл.</span>
+        <i class="fas fa-bell" id="mobile-notif-icon" style="font-size:17px;color:var(--text-secondary);transition:color .22s,filter .22s;"></i>
+        <span id="mobile-notif-badge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;background:var(--favorite-color);color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:0 3px;box-sizing:border-box;align-items:center;justify-content:center;line-height:16px;text-align:center;">0</span>
     `;
     notifBtn.addEventListener('click', () => {
         if (typeof toggleNotifPanel === 'function') toggleNotifPanel();
     });
-    row.appendChild(notifBtn);
+    document.body.appendChild(notifBtn);
 
     // ── Кнопка «Ещё» — открывает шторку с остальными разделами ───────────────
     const moreBtn = document.createElement('div');
@@ -563,12 +591,19 @@ function createBottomMobileMenu() {
 
     sheetItems.forEach(p => grid.appendChild(createSheetItem(p)));
 
-    // «Идеи» — форма предложений (только авторизованным)
+    // Админские разделы
     grid.appendChild(createSheetItem(
-        { icon: 'fa-lightbulb', label: 'Идеи', page: '__suggest__', auth: 'authorized' },
+        { icon: 'fa-user-shield', label: 'Роли', page: '__roles__', auth: 'admin' },
         () => {
-            if (typeof openSuggestionForm === 'function') openSuggestionForm();
             closeMoreSheet();
+            if (typeof openRolesPanel === 'function') openRolesPanel();
+        }
+    ));
+    grid.appendChild(createSheetItem(
+        { icon: 'fa-inbox', label: 'Предложка', page: '__suggestions__', auth: 'admin' },
+        () => {
+            closeMoreSheet();
+            if (typeof openSuggestionsPanel === 'function') openSuggestionsPanel();
         }
     ));
     // Выход (только авторизованным)
@@ -684,12 +719,9 @@ function updateAuthMenuItems() {
         else if (auth === 'authorized')   item.style.display = currentUser ? 'flex' : 'none';
         else if (auth === 'unauthorized') item.style.display = !currentUser ? 'flex' : 'none';
         else if (auth === 'premia')       item.style.display = canSeePremia() ? 'flex' : 'none';
+        else if (auth === 'admin')        item.style.display = (typeof isAdmin === 'function' && isAdmin()) ? 'flex' : 'none';
     });
-    // Показываем кнопку уведомлений только авторизованным
-    const mobileNotifBtn = document.getElementById('mobile-notif-btn');
-    if (mobileNotifBtn) {
-        mobileNotifBtn.style.display = currentUser ? 'flex' : 'none';
-    }
+    // Колокольчик сверху справа показывается только вместе с баром (updateBottomMenuVisibility)
     if (typeof updateSmartButtonState === 'function') updateSmartButtonState();
     setTimeout(updateBottomMenuVisibility, 50);
 }
@@ -705,6 +737,8 @@ function updateBottomMenuVisibility() {
     if (window._mobileKeyboardOpen) {
         bar.style.display = 'none';
         if (footer) footer.style.display = 'none';
+        const bellK = document.getElementById('mobile-notif-btn');
+        if (bellK) bellK.style.display = 'none';
         if (typeof window._closeMoreSheet === 'function') window._closeMoreSheet();
         return;
     }
@@ -750,6 +784,13 @@ function updateBottomMenuVisibility() {
         }
         document.querySelectorAll('.main-page,.rating-page,#albums-page,#users-page,#videos-page,#rate-page,#profile-page,#album-detail-page,#rewards-page,#login-page,#register-page,#chat-page')
             .forEach(p => { if (p) p.style.marginBottom = ''; });
+    }
+
+    // Колокольчик в правом верхнем углу виден только вместе с баром и только авторизованным
+    const bell = document.getElementById('mobile-notif-btn');
+    if (bell) {
+        const loggedIn = !!JSON.parse(localStorage.getItem('currentUser') || 'null');
+        bell.style.display = (isMobile && loggedIn && bar.style.display !== 'none') ? 'flex' : 'none';
     }
 
     // Пересчитываем высоту чата если он открыт

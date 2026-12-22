@@ -148,6 +148,16 @@ function _renderSettingsPage(page) {
                     <span class="settings-toggle-slider"></span>
                 </label>
             </div>
+            <div class="settings-row">
+                <div class="settings-row-info">
+                    <div class="settings-row-label">Тема по обложке</div>
+                    <div class="settings-row-desc">В деталях альбома и полноэкранном плеере основной и доп. цвет берутся с обложки (два самых частых цвета). При закрытии возвращается тема сайта.</div>
+                </div>
+                <label class="settings-toggle">
+                    <input type="checkbox" id="settings-cover-theme-toggle" ${localStorage.getItem('coverTheme') !== 'false' ? 'checked' : ''}>
+                    <span class="settings-toggle-slider"></span>
+                </label>
+            </div>
         </div>
 
         <!-- Умная волна -->
@@ -859,6 +869,19 @@ function _bindSettingsEvents() {
             }
             if (typeof showPlayNotification === 'function') {
                 showPlayNotification('Виниловый режим', enabled ? 'Включён' : 'Отключён');
+            }
+        });
+    }
+
+    // Тема по обложке (детали альбома + фулл-плеер)
+    const coverThemeToggle = document.getElementById('settings-cover-theme-toggle');
+    if (coverThemeToggle) {
+        coverThemeToggle.addEventListener('change', () => {
+            const enabled = coverThemeToggle.checked;
+            localStorage.setItem('coverTheme', enabled ? 'true' : 'false');
+            if (typeof refreshCoverTheme === 'function') refreshCoverTheme();
+            if (typeof showPlayNotification === 'function') {
+                showPlayNotification('Тема по обложке', enabled ? 'Включена' : 'Отключена');
             }
         });
     }

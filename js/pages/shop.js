@@ -505,6 +505,7 @@ const ShopManager = (() => {
             SHOP_ACH_PROFILE.forEach(p => profileEl.classList.remove('profile-deco-' + p.id));
             if (profileTheme) profileEl.classList.add('profile-deco-' + profileTheme);
         }
+        if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
     }
 
     return {
@@ -569,6 +570,7 @@ function applyShopVisualsToProfileModal(user) {
         }
         syncGasScene(modalInnerEl);
     }
+    if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
 }
 
 // Анимированный фон «Газуем» (дрифт + следы шин) в чужом профиле / на странице артиста.

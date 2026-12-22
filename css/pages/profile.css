@@ -1910,3 +1910,191 @@ body {
   }
 
 }
+
+/* Мобильный селектор разделов (на десктопе скрыт) */
+.pp-selector {
+  display: none;
+}
+
+/* ─── МОБИЛЬНЫЙ ПРОФИЛЬ: компактная шапка по центру и селектор разделов ─── */
+@media (max-width: 768px) {
+  /* Шапка: по центру, без нижней акцент-линии */
+  .pp-hero {
+    min-height: 0;
+    margin-top: 14px;
+    border-radius: 22px;
+  }
+
+  .pp-hero::after {
+    display: none;
+  }
+
+  .pp-hero-content {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 26px 18px 22px;
+    gap: 12px;
+  }
+
+  .pp-avatar {
+    width: 96px;
+    height: 96px;
+  }
+
+  .pp-avatar-ring {
+    inset: -4px;
+  }
+
+  /* Кнопка смены аватара видна всегда — на мобилке нет hover */
+  .pp-avatar-btn {
+    opacity: 1;
+    width: 32px;
+    height: 32px;
+    bottom: 2px;
+    right: 2px;
+  }
+
+  .pp-avatar-wrap:hover .pp-avatar {
+    filter: none;
+  }
+
+  .pp-hero-info {
+    width: 100%;
+  }
+
+  .pp-username-wrap {
+    justify-content: center;
+    margin-bottom: 2px;
+  }
+
+  .pp-username-wrap .profile-role-badge {
+    margin: 0;
+  }
+
+  .pp-username {
+    font-size: 26px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    margin-bottom: 0;
+  }
+
+  .pp-username-input {
+    font-size: 26px;
+    text-align: center;
+    margin-bottom: 2px;
+  }
+
+  /* Кнопки действий: сетка 2×2, крупные цели нажатия */
+  .pp-hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .pp-action-btn {
+    justify-content: center;
+    height: 44px;
+    padding: 0 10px;
+    font-size: 11px;
+    letter-spacing: .5px;
+    border-radius: 12px;
+  }
+
+  .profile-coins-widget {
+    margin: 6px auto 0;
+  }
+
+  .pp-body {
+    margin-top: 18px;
+    padding: 0 14px;
+  }
+
+  /* Навигация по блокам: селектор со стрелками (как в уведомлениях) */
+  .pp-tabs {
+    display: none;
+  }
+
+  /* Блок закреплён сразу за навигацией и не ниже экрана: страница не
+     схлопывается ниже viewport, скролл не дёргается, блок не уезжает к низу. */
+  .pp-tab-panel {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .pp-selector {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    grid-column: 1;
+    grid-row: 1;
+    background: var(--accent-05);
+    border: 1px solid var(--accent-20);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 16px;
+  }
+
+  .pp-selector-arrow {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background .2s, color .2s;
+    padding: 0;
+  }
+
+  .pp-selector-arrow:hover {
+    background: var(--accent-10);
+    color: var(--text-primary);
+  }
+
+  .pp-selector-arrow:active {
+    transform: scale(.92);
+  }
+
+  .pp-selector-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    font-family: var(--font-primary);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    color: var(--text-primary);
+    text-align: center;
+  }
+
+  .pp-selector-label .ico {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+}
+
+/* Подсветка достижения при переходе из уведомления */
+.pp-ach-card.pp-ach-highlight {
+  animation: pp-ach-glow 1.1s ease-in-out 2;
+}
+
+@keyframes pp-ach-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 3px var(--accent-primary), 0 0 26px var(--accent-glow);
+  }
+}

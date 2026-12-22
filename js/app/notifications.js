@@ -23,6 +23,25 @@ let _notifOpen = false;
     new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['style'] });
 })();
 
+// Иконка колокольчика на мобилке: при открытой панели закрашена акцентом,
+// при закрытой — акцент только если есть непрочитанные
+function syncMobileNotifBtn() {
+    const panel = document.getElementById('notif-panel');
+    const icon = document.getElementById('mobile-notif-icon');
+    if (!panel || !icon) return;
+    const open = panel.style.display !== 'none' && panel.style.display !== '';
+    const total = _notifCounts.feats + _notifCounts.messages + _notifCounts.achievements + _notifCounts.games + _notifCounts.suggestions;
+    const lit = open || total > 0;
+    icon.style.color = lit ? 'var(--accent-primary)' : 'var(--text-secondary)';
+    icon.style.filter = lit ? 'drop-shadow(0 0 8px var(--accent-glow))' : '';
+}
+
+(function initMobileNotifBtnSync() {
+    const panel = document.getElementById('notif-panel');
+    if (!panel) return;
+    new MutationObserver(syncMobileNotifBtn).observe(panel, { attributes: true, attributeFilter: ['style'] });
+})();
+
 function toggleNotifPanel() {
     const panel = document.getElementById('notif-panel');
     _notifOpen = !_notifOpen;
@@ -141,7 +160,12 @@ async function respondInvite(inviteId, accept, btnEl) {
 
 function checkEmptyList() {
     const list = document.getElementById('notif-list');
-    if (list && list.children.length === 0) {
+    if (!list) return;
+    // В режиме «Все» убираем опустевшие секции вместе с заголовками
+    list.querySelectorAll('.notif-section').forEach(sec => {
+        if (sec.children.length <= 1) sec.remove();
+    });
+    if (list.children.length === 0) {
         list.innerHTML = '<div class="notif-empty">Нет новых уведомлений</div>';
     }
 }
@@ -159,8 +183,36 @@ document.addEventListener('click', e => {
 
 // ── ЕДИНЫЙ СЧЁТЧИК УВЕДОМЛЕНИЙ ───────────────────────────────
 let _notifCounts = { feats: 0, messages: 0, achievements: 0, games: 0, suggestions: 0 };
-let _activeNotifTab = 'feats';
+let _activeNotifTab = 'all';
 let _notifIntervalId = null;
+
+const _notifTabNames = { all: 'Все', feats: 'Фиты', messages: 'Сообщения', achievements: 'Достижения', games: 'Игры', suggestions: 'Предложка' };
+
+function _notifTabOrder() {
+    const tabs = ['all', 'feats', 'messages', 'achievements', 'games'];
+    if (typeof isAdmin === 'function' && isAdmin()) tabs.push('suggestions');
+    return tabs;
+}
+
+function stepNotifTab(dir) {
+    const tabs = _notifTabOrder();
+    let i = tabs.indexOf(_activeNotifTab);
+    if (i === -1) i = 0;
+    switchNotifTab(tabs[(i + dir + tabs.length) % tabs.length]);
+}
+
+function updateNotifSelector() {
+    const name = document.getElementById('notif-selector-name');
+    if (!name) return;
+    name.textContent = _notifTabNames[_activeNotifTab] || 'Все';
+    const badge = document.getElementById('notif-selector-badge');
+    if (badge) {
+        const total = _notifCounts.feats + _notifCounts.messages + _notifCounts.achievements + _notifCounts.games + _notifCounts.suggestions;
+        const n = _activeNotifTab === 'all' ? total : (_notifCounts[_activeNotifTab] || 0);
+        badge.textContent = n > 99 ? '99+' : n;
+        badge.style.display = n > 0 ? 'inline-flex' : 'none';
+    }
+}
 
 function updateNotifBadges() {
     const total = _notifCounts.feats + _notifCounts.messages + _notifCounts.achievements + _notifCounts.games + _notifCounts.suggestions;
@@ -188,6 +240,8 @@ function updateNotifBadges() {
             mobileIcon.style.filter = '';
         }
     }
+    // Открытая панель важнее счётчика — кнопка залита акцентом, иконка контрастная
+    syncMobileNotifBtn();
 
     const featsBadge = document.getElementById('notif-tab-badge-feats');
     if (featsBadge) {
@@ -219,6 +273,7 @@ function updateNotifBadges() {
         suggBadge.style.display = _notifCounts.suggestions > 0 ? 'inline-flex' : 'none';
     }
     if (typeof window.updateSuggestionsBadge === 'function') window.updateSuggestionsBadge(_notifCounts.suggestions);
+    updateNotifSelector();
 }
 
 // Вызывается модулем «Предложка», когда админ открыл его и всё прочитал
@@ -230,14 +285,11 @@ window.setSuggestionsUnread = function (n) {
 
 function switchNotifTab(tab) {
     _activeNotifTab = tab;
+    updateNotifSelector();
 
-    document.getElementById('notif-tab-feats')?.classList.toggle('active', tab === 'feats');
-    document.getElementById('notif-tab-messages')?.classList.toggle('active', tab === 'messages');
-    document.getElementById('notif-tab-achievements')?.classList.toggle('active', tab === 'achievements');
-    document.getElementById('notif-tab-games')?.classList.toggle('active', tab === 'games');
-    document.getElementById('notif-tab-suggestions')?.classList.toggle('active', tab === 'suggestions');
-
-    if (tab === 'suggestions') {
+    if (tab === 'all') {
+        loadAllNotifications();
+    } else if (tab === 'suggestions') {
         loadSuggestionNotifications();
     } else if (tab === 'feats') {
         loadNotifications();
@@ -248,6 +300,44 @@ function switchNotifTab(tab) {
     } else {
         loadMessageNotifications();
     }
+}
+
+// Режим «Все»: loaders по очереди рендерят в #notif-list,
+// после каждого готовый список переносится в свою секцию
+async function loadAllNotifications() {
+    const list = document.getElementById('notif-list');
+    if (!list) return;
+    list.innerHTML = '<div class="notif-empty" style="opacity:.4">Загрузка...</div>';
+
+    const sections = [
+        { title: 'Фиты', load: loadNotifications },
+        { title: 'Сообщения', load: loadMessageNotifications },
+        { title: 'Достижения', load: loadAchievementNotifications },
+        { title: 'Игры', load: loadGameNotifications },
+    ];
+    if (typeof isAdmin === 'function' && isAdmin()) sections.push({ title: 'Предложка', load: loadSuggestionNotifications });
+
+    const frag = document.createDocumentFragment();
+    let any = false;
+    for (const s of sections) {
+        await s.load();
+        // Пользователь успел переключить категорию — бросаем сборку
+        if (_activeNotifTab !== 'all') return;
+        const onlyEmpty = list.children.length === 1 && list.firstElementChild.classList.contains('notif-empty');
+        if (list.children.length === 0 || onlyEmpty) continue;
+        const sec = document.createElement('div');
+        sec.className = 'notif-section';
+        const h = document.createElement('div');
+        h.className = 'notif-section-title';
+        h.textContent = s.title;
+        sec.appendChild(h);
+        while (list.firstChild) sec.appendChild(list.firstChild);
+        frag.appendChild(sec);
+        any = true;
+    }
+    list.innerHTML = '';
+    if (any) list.appendChild(frag);
+    else list.innerHTML = '<div class="notif-empty">Нет уведомлений</div>';
 }
 
 async function loadMessageNotifications() {
@@ -421,18 +511,35 @@ async function loadAchievementNotifications() {
                 const panel = document.getElementById('notif-panel');
                 if (panel) panel.style.display = 'none';
 
+                // Уведомление убрано: пользователь перешёл к достижению
+                if (typeof dismissAchievementNotif === 'function') dismissAchievementNotif(notif.id, el);
+
+                // Ведём к конкретному достижению: вкладка «Достижения» + его страница + подсветка
+                const key = notif.achievement_key;
+                try { localStorage.setItem('pp-active-tab', 'pp-tab-achievements'); } catch (e) {}
+                window._pendingAchievementKey = key;
+
                 const profilePage = document.getElementById('profile-page');
                 const alreadyOnProfile = profilePage && profilePage.style.display !== 'none';
 
                 if (alreadyOnProfile) {
-                    const section = document.getElementById('pp-achievements-section');
-                    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    const tabBtn = document.querySelector('#pp-tabs .pp-tab[data-tab="pp-tab-achievements"]');
+                    if (tabBtn) tabBtn.click();
+                    if (document.querySelector('#pp-ach-pages .pp-ach-page-btn')) {
+                        window._pendingAchievementKey = null;
+                        if (typeof window.revealProfileAchievement === 'function') window.revealProfileAchievement(key);
+                    }
+                    // Если сетка ещё грузится — pending подхватит renderAchievementPages
                 } else {
                     if (typeof navigateTo === 'function') navigateTo('profile');
+                    // Достижения догружаются асинхронно — раскроем, когда сетка отрисуется
                     setTimeout(() => {
-                        const section = document.getElementById('pp-achievements-section');
-                        if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }, 600);
+                        if (window._pendingAchievementKey && typeof window.revealProfileAchievement === 'function') {
+                            const k = window._pendingAchievementKey;
+                            window._pendingAchievementKey = null;
+                            window.revealProfileAchievement(k);
+                        }
+                    }, 1000);
                 }
             });
             list.appendChild(el);
@@ -523,16 +630,20 @@ async function loadSuggestionNotifications() {
 
         list.innerHTML = '';
 
-        const openBtn = document.createElement('button');
-        openBtn.className = 'notif-sg-open';
-        openBtn.textContent = 'Открыть предложку';
-        openBtn.onclick = () => {
-            _notifOpen = false;
-            const panel = document.getElementById('notif-panel');
-            if (panel) panel.style.display = 'none';
-            if (typeof openSuggestionsPanel === 'function') openSuggestionsPanel();
-        };
-        list.appendChild(openBtn);
+        // Кнопка входа в предложку — только в её собственном режиме,
+        // в «Все» секция должна содержать лишь сами уведомления
+        if (_activeNotifTab === 'suggestions') {
+            const openBtn = document.createElement('button');
+            openBtn.className = 'notif-sg-open';
+            openBtn.textContent = 'Открыть предложку';
+            openBtn.onclick = () => {
+                _notifOpen = false;
+                const panel = document.getElementById('notif-panel');
+                if (panel) panel.style.display = 'none';
+                if (typeof openSuggestionsPanel === 'function') openSuggestionsPanel();
+            };
+            list.appendChild(openBtn);
+        }
 
         if (items.length === 0) {
             const empty = document.createElement('div');
@@ -725,7 +836,7 @@ function clearNotifications() {
         _notifIntervalId = null;
     }
     _notifCounts = { feats: 0, messages: 0, achievements: 0, games: 0, suggestions: 0 };
-    _activeNotifTab = 'feats';
+    _activeNotifTab = 'all';
     _notifOpen = false;
     _firstCheck = true;
     _prevNotifData = { featIds: new Set(), achIds: new Set(), gameIds: new Set(), suggIds: new Set() };

@@ -278,6 +278,15 @@ function resetCustomProperties() {
         '--accent-70',
         '--accent-80',
         '--logo-filter',
+        // Переменные полноценной темы по обложке — тоже сбрасывать,
+        // иначе после закрытия альбома фон/тексты останутся от обложки
+        '--accent-tertiary',
+        '--bg-card',
+        '--bg-overlay',
+        '--text-primary',
+        '--text-secondary',
+        '--text-muted',
+        '--favorite-color',
     ];
     customProps.forEach(prop => root.style.removeProperty(prop));
 }
@@ -305,6 +314,9 @@ function applyTheme(theme) {
     if (theme === 'album') applyAlbumPalette();
 
     updateGradientText();
+    // Тема аккаунта может догрузиться с сервера уже после открытия альбома —
+    // не даём ей стереть палитру обложки, пока альбом/плеер открыт
+    if (coverThemeActive) refreshCoverTheme();
 }
 
 // Ревалидация уже применённой темы после загрузки данных о покупках с сервера.
@@ -494,14 +506,6 @@ function applyCustomColor(color) {
         return;
     }
 
-    function hexToRgba(hex, alpha) {
-        hex = hex.replace('#', '');
-        const r = parseInt(hex.substring(0, 2), 16);
-        const g = parseInt(hex.substring(2, 4), 16);
-        const b = parseInt(hex.substring(4, 6), 16);
-        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    }
-
     // Слишком тёмный (вплоть до чёрного) основной цвет выглядит плохо — не видно
     // свечения/акцента, кнопки теряются на фоне. Не блокируем выбор, а просто
     // поднимаем светлоту до минимума, оттенок и насыщенность не трогаем.
@@ -630,6 +634,7 @@ function applyCustomColor(color) {
     root.style.setProperty('--logo-filter', logoFilter);
 
     updateGradientText();
+    if (coverThemeActive) refreshCoverTheme();
 }
 
 // Обновление градиентного текста. Цвета уже меняются через CSS-переменные:
@@ -1148,37 +1153,105 @@ function applyAlbumPalette(colors) {
     }
     if (!Array.isArray(colors) || colors.length !== 2 ||
         !colors.every(c => /^#[0-9a-f]{6}$/i.test(c))) colors = ['#e6a462', '#687dd4'];
+    applyCoverPaletteVars(colors);
+}
+
+// Ставит палитру из двух цветов обложки как полноценную тему (весь набор
+// переменных, как в variables.css), не трогая data-theme
+function hexToRgba(hex, alpha) {
+    hex = hex.replace('#', '');
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function coverMixHex(a, b, t) {
+    const pa = a.replace('#', ''), pb = b.replace('#', '');
+    return '#' + [0, 2, 4].map(i => {
+        const va = parseInt(pa.substring(i, i + 2), 16);
+        const vb = parseInt(pb.substring(i, i + 2), 16);
+        return Math.round(va * t + vb * (1 - t)).toString(16).padStart(2, '0');
+    }).join('');
+}
+
+function coverLuminance(hex) {
+    const rgb = hex.slice(1).match(/../g).map(c => parseInt(c, 16) / 255)
+        .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
+}
+
+// Почти чёрные цвета не читаются на чёрном фоне плеера/сайта — осветляем,
+// сохраняя оттенок; почти белые оставляем (текст на них считается отдельно)
+function normalizeCoverColor(hex) {
+    return coverLuminance(hex) < 0.18 ? coverMixHex('#ffffff', hex, 0.55) : hex;
+}
+
+function applyCoverPaletteVars(colors) {
     const root = document.documentElement;
-    const [primary, secondary] = colors;
+    const primary = normalizeCoverColor(colors[0]);
+    const secondary = normalizeCoverColor(colors[1]);
+    const bg = coverMixHex(primary, '#000000', 0.10);
     root.style.setProperty('--accent-primary', primary);
     root.style.setProperty('--accent-secondary', secondary);
+    root.style.setProperty('--accent-tertiary', coverMixHex(primary, secondary, 0.5));
     root.style.setProperty('--gradient-start', primary);
     root.style.setProperty('--gradient-end', secondary);
+    root.style.setProperty('--bg-primary', bg);
+    root.style.setProperty('--bg-secondary', coverMixHex(primary, '#000000', 0.05));
+    root.style.setProperty('--bg-card', hexToRgba(coverMixHex(primary, '#000000', 0.16), 0.8));
+    root.style.setProperty('--bg-overlay', hexToRgba(coverMixHex(primary, '#000000', 0.08), 0.95));
+    root.style.setProperty('--text-primary', '#ffffff');
+    root.style.setProperty('--text-secondary', 'rgba(255, 255, 255, 0.8)');
+    root.style.setProperty('--text-muted', 'rgba(255, 255, 255, 0.5)');
     root.style.setProperty('--progress-color', primary);
+    root.style.setProperty('--favorite-color', '#ff3860');
     root.style.setProperty('--border-color', hexToRgba(primary, .3));
     root.style.setProperty('--accent-glow', hexToRgba(primary, .5));
-    root.style.setProperty('--accent-glow-strong', hexToRgba(primary, .8));
-    root.style.setProperty('--shadow-color', hexToRgba(primary, .4));
+    root.style.setProperty('--accent-glow-strong', hexToRgba(primary, .9));
+    root.style.setProperty('--shadow-color', hexToRgba(secondary, .4));
+    root.style.setProperty('--logo-filter', 'none');
     for (const alpha of [20, 25, 30, 40, 50, 60, 70, 80]) {
         root.style.setProperty('--accent-' + String(alpha).padStart(2, '0'), hexToRgba(primary, alpha / 100));
     }
     // 05/10/15 — непрозрачные поверхности под фон темы (см. applyCustomColor)
-    const albumBg = (getComputedStyle(root).getPropertyValue('--bg-primary').trim() || '#0a0a14').replace('#', '');
     for (const alpha of [5, 10, 15]) {
-        const a = alpha / 100;
-        const ch = primary.replace('#', '');
-        const mix = (i) => Math.round(parseInt(ch.substring(i, i + 2), 16) * a + parseInt(albumBg.substring(i, i + 2), 16) * (1 - a));
-        root.style.setProperty('--accent-' + String(alpha).padStart(2, '0'), '#' + [0, 2, 4].map(i => mix(i).toString(16).padStart(2, '0')).join(''));
+        root.style.setProperty('--accent-' + String(alpha).padStart(2, '0'), coverMixHex(primary, bg, alpha / 100));
     }
-    colors.forEach((color, index) => {
-        const rgb = color.slice(1).match(/../g).map(c => parseInt(c, 16) / 255)
-            .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
-        const luminance = rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
-        const text = luminance > .179 ? '#000000' : '#ffffff';
+    [primary, secondary].forEach((color, index) => {
+        const text = coverLuminance(color) > .179 ? '#000000' : '#ffffff';
         root.style.setProperty(index ? '--text-on-secondary' : '--text-on-primary', text);
         if (!index) root.style.setProperty('--btn-text-color', text);
     });
     updateGradientText();
+}
+
+// Два самых частых цвета обложки (квантование в 8×8×8 корзин)
+async function extractCoverColors(cover) {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.src = cover;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 96;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0, 96, 96);
+    const pixels = context.getImageData(0, 0, 96, 96).data;
+    const bins = new Map();
+    for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 128) continue;
+        const key = (pixels[i] >> 5) * 64 + (pixels[i + 1] >> 5) * 8 + (pixels[i + 2] >> 5);
+        const bin = bins.get(key) || [0, 0, 0, 0];
+        bin[0]++;
+        for (let c = 0; c < 3; c++) bin[c + 1] += pixels[i + c];
+        bins.set(key, bin);
+    }
+    const dominant = [...bins.values()].sort((a, b) => b[0] - a[0]).slice(0, 2);
+    if (!dominant.length) throw new Error('На обложке не найдено цветов');
+    const colors = dominant.map(bin => '#' + bin.slice(1)
+        .map(sum => Math.round(sum / bin[0]).toString(16).padStart(2, '0')).join(''));
+    if (colors.length === 1) colors.push(colors[0]);
+    return colors;
 }
 
 let albumThemeRequest = 0;
@@ -1186,29 +1259,7 @@ async function updateAlbumTheme(cover) {
     const request = ++albumThemeRequest;
     if (document.documentElement.dataset.theme !== 'album' || !cover) return;
     try {
-        const image = new Image();
-        image.crossOrigin = 'anonymous';
-        image.src = cover;
-        await image.decode();
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = 96;
-        const context = canvas.getContext('2d', { willReadFrequently: true });
-        context.drawImage(image, 0, 0, 96, 96);
-        const pixels = context.getImageData(0, 0, 96, 96).data;
-        const bins = new Map();
-        for (let i = 0; i < pixels.length; i += 4) {
-            if (pixels[i + 3] < 128) continue;
-            const key = (pixels[i] >> 5) * 64 + (pixels[i + 1] >> 5) * 8 + (pixels[i + 2] >> 5);
-            const bin = bins.get(key) || [0, 0, 0, 0];
-            bin[0]++;
-            for (let c = 0; c < 3; c++) bin[c + 1] += pixels[i + c];
-            bins.set(key, bin);
-        }
-        const dominant = [...bins.values()].sort((a, b) => b[0] - a[0]).slice(0, 2);
-        if (!dominant.length) return;
-        const colors = dominant.map(bin => '#' + bin.slice(1)
-            .map(sum => Math.round(sum / bin[0]).toString(16).padStart(2, '0')).join(''));
-        if (colors.length === 1) colors.push(colors[0]);
+        const colors = await extractCoverColors(cover);
         if (request !== albumThemeRequest || document.documentElement.dataset.theme !== 'album') return;
         applyAlbumPalette(colors);
         try { localStorage.setItem('albumThemePalette', JSON.stringify(colors)); } catch (_) {}
@@ -1216,5 +1267,79 @@ async function updateAlbumTheme(cover) {
     } catch (error) {
         // При недоступной обложке сохраняем предыдущую палитру.
         console.warn('Не удалось прочитать цвета обложки', error);
+    }
+}
+
+// ===== ВРЕМЕННАЯ ТЕМА ПО ОБЛОЖКЕ (детали альбома + фулл-плеер) =====
+// Пока открыт альбом или плеер — primary/secondary берутся с обложки,
+// при закрытии возвращается тема сайта. Настройка: localStorage.coverTheme.
+const coverThemeCovers = { album: null, player: null, profile: null };
+let coverThemeActive = false;
+let coverThemeRequest = 0;
+
+function isCoverThemeEnabled() {
+    return localStorage.getItem('coverTheme') !== 'false';
+}
+
+function setCoverThemeSource(source, cover) {
+    cover = cover || null;
+    if (coverThemeCovers[source] === cover) return;
+    coverThemeCovers[source] = cover;
+    refreshCoverTheme();
+}
+
+function refreshCoverTheme() {
+    const request = ++coverThemeRequest;
+    // Приоритет: плеер > альбом > профиль. Профиль работает без тоггла, всегда.
+    const fromProfile = !coverThemeCovers.player && !coverThemeCovers.album && !!coverThemeCovers.profile;
+    const value = coverThemeCovers.player || coverThemeCovers.album || coverThemeCovers.profile;
+    if (!value || (!fromProfile && !isCoverThemeEnabled())) {
+        restoreSiteThemeAfterCover();
+        return;
+    }
+    // Профиль отдаёт готовую пару цветов, альбом/плеер — URL обложки
+    const colorsReady = Array.isArray(value) ? Promise.resolve(value) : extractCoverColors(value);
+    colorsReady.then(colors => {
+        if (request !== coverThemeRequest) return;
+        applyCoverPaletteVars(colors);
+        coverThemeActive = true;
+    }).catch(err => {
+        // Обложка недоступна — оставляем текущую тему
+        console.warn('Тема по обложке: не удалось прочитать цвета', err);
+    });
+}
+
+// Тема по оформлению профиля: два основных цвета выставленного фона (profile-deco).
+// Работает всегда, без настройки; только если фон реально выставлен.
+function updateProfileCoverTheme() {
+    if (typeof setCoverThemeSource !== 'function') return;
+    // Что-то открыто поверх профиля (альбом/плейлист) — тема профиля не действует
+    const overlayOpen = document.querySelector('#album-detail-page.adp-open, #playlist-detail-page.pl-detail-open');
+    const modal = document.getElementById('user-profile-page');
+    const modalActive = !overlayOpen && modal && typeof currentOpenProfileUserId !== 'undefined' && currentOpenProfileUserId;
+    const ownPage = document.getElementById('profile-page');
+    const ownActive = !overlayOpen && ownPage && typeof getCurrentPageId === 'function' && getCurrentPageId() === 'profile-page';
+    const el = modalActive ? modal.querySelector('.adp-modal-inner') : (ownActive ? ownPage : null);
+    if (!el) { setCoverThemeSource('profile', null); return; }
+    const deco = Array.from(el.classList).find(c => c.startsWith('profile-deco-'));
+    if (!deco) { setCoverThemeSource('profile', null); return; }
+    const cs = getComputedStyle(el);
+    const primary = cs.getPropertyValue('--accent-primary').trim();
+    const secondary = cs.getPropertyValue('--accent-secondary').trim();
+    if (/^#[0-9a-f]{6}$/i.test(primary) && /^#[0-9a-f]{6}$/i.test(secondary)) {
+        setCoverThemeSource('profile', [primary, secondary]);
+    } else {
+        setCoverThemeSource('profile', null);
+    }
+}
+
+function restoreSiteThemeAfterCover() {
+    if (!coverThemeActive) return;
+    coverThemeActive = false;
+    if (customizationState.theme === 'custom') {
+        resetCustomProperties();
+        applyCustomColor(customizationState.accentColor);
+    } else {
+        applyTheme(customizationState.theme);
     }
 }

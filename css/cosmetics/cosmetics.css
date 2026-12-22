@@ -3187,6 +3187,13 @@ html.perf-mode .adp-modal-inner.profile-deco-gas_haze>.gas-track {
   }
 }
 
+/* На мобилке верхняя градиентная линия оформления профиля скрыта */
+@media (max-width: 768px) {
+  #profile-page[class*="profile-deco-"]::after {
+    display: none;
+  }
+}
+
 /* ── Артист-профиль (.adp-modal-inner) рисует поверх .adp-bg / .adp-bg-overlay
    размытую обложку артиста (position: fixed, z-index 0/1), которая перекрывает
    собственный CSS-фон контейнера — поэтому раньше в этой модалке менялся

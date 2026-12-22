@@ -339,6 +339,7 @@ async function openPlaylistDetail(playlistId, sharedPl) {
     setTimeout(() => {
         page.classList.add('pl-detail-open');
         if (typeof updateBottomMenuVisibility === 'function') updateBottomMenuVisibility();
+        if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
     }, 16);
 
     // Грузим треки
@@ -422,6 +423,7 @@ function closePlaylistDetail() {
     if (!page) return;
     page.classList.remove('pl-detail-open');
     if (typeof updateBottomMenuVisibility === 'function') updateBottomMenuVisibility();
+    if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
     const savedY = parseInt(sessionStorage.getItem('playlistDetailScrollY') || '0', 10);
     setTimeout(() => {
         page.style.display = 'none';

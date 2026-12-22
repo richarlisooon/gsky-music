@@ -105,8 +105,8 @@ const _lazyPageResources = {
     rate: { templateId: 'rate-page' },
     rewards: { templateId: 'rewards-page' },
     chat: { templateId: 'chat-page' },
-    settings: { scripts: ['js/pages/settings.js?v=album-theme-2'] },
-    shop: { scripts: ['js/pages/settings.js?v=album-theme-2', 'js/pages/shop-page.js?v=release-looks-1'] },
+    settings: { scripts: ['js/pages/settings.js?v=cover-theme-1'] },
+    shop: { scripts: ['js/pages/settings.js?v=cover-theme-1', 'js/pages/shop-page.js?v=release-looks-1'] },
     premia: { scripts: ['js/pages/premia.js?v=release-looks-1'] }
 };
 
@@ -224,6 +224,7 @@ async function transitionToPage(pageId, params = null) {
                 loadUserProfileModal(params.id);
             }
         }, 50);
+        if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
         isTransitioning = false; window._isTransitioning = false;
         return;
     }
@@ -251,6 +252,7 @@ async function transitionToPage(pageId, params = null) {
             }
         }
 
+        if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
         isTransitioning = false; window._isTransitioning = false;
         return;
     }
@@ -340,6 +342,9 @@ async function transitionToPage(pageId, params = null) {
         const savedY = parseInt(sessionStorage.getItem('scrollY_' + targetId) || '0', 10);
         if (savedY > 0) window.scrollTo({ top: savedY, behavior: 'instant' });
     }
+    // Страница уже сменилась — пересчитываем тему профиля (раньше это делалось
+    // до конца async-перехода, и тема профиля залипала до следующей навигации)
+    if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
 }
 
 
@@ -387,6 +392,7 @@ window.addEventListener('popstate', function(event) {
             // Закрываем модалку без повторного updateUrl (URL уже откатился popstate'ом)
             albumModal.classList.remove('adp-open');
             albumModal.style.zIndex = '';
+            if (typeof setCoverThemeSource === 'function') setCoverThemeSource('album', null);
             const savedY = parseInt(sessionStorage.getItem('albumDetailScrollY') || '0', 10);
             document.body.style.position = '';
             document.body.style.top = '';
@@ -410,6 +416,7 @@ window.addEventListener('popstate', function(event) {
             currentOpenProfileUserId = null;
             userModal.classList.remove('adp-open');
             userModal.style.zIndex = '';
+            if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
             const savedY = parseInt(sessionStorage.getItem('userProfileScrollY') || '0', 10);
             document.body.style.position = '';
             document.body.style.top = '';
@@ -826,7 +833,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             animatePageContent(visiblePage);
         }
 
-        document.querySelectorAll('button:not(.volume-control button):not(.navbar-actions-cell button):not(.navbar-profile-btn)').forEach(btn => {
+        document.querySelectorAll('button:not(.volume-control button):not(.navbar-actions-cell button):not(.navbar-profile-btn):not(#gsky26button)').forEach(btn => {
             btn.classList.add('color-transition', 'hover-lift');
         });
 

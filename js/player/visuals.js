@@ -99,6 +99,7 @@ function closeFullPlayer() {
     fullPlayer.style.transition = '';
     fullPlayer.style.transform = '';
     fullPlayer.classList.remove('active');
+    if (typeof setCoverThemeSource === 'function') setCoverThemeSource('player', null);
 
     // Разблокируем скролл
     document.body.classList.remove('full-player-open');
@@ -272,6 +273,12 @@ function updateFullPlayer() {
     const cover = currentTrackData.cover || 'images/logo.png';
     const title = currentTrackData.trackTitle || 'Неизвестно';
     const artist = currentTrackData.artist || 'Неизвестно';
+
+    // Тема по обложке живёт только пока плеер открыт
+    if (typeof setCoverThemeSource === 'function') {
+        const fpOpen = document.getElementById('full-player')?.classList.contains('active');
+        setCoverThemeSource('player', fpOpen ? cover : null);
+    }
 
     const coverEl = document.getElementById('full-player-cover');
     const titleEl = document.getElementById('full-player-title');

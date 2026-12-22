@@ -471,6 +471,8 @@ function closeAlbumDetail() {
   if (!modal) return;
   modal.classList.remove('adp-open');
   modal.style.zIndex = '';  // сброс z-index
+  if (typeof setCoverThemeSource === 'function') setCoverThemeSource('album', null);
+  if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
   if (typeof updateBottomMenuVisibility === 'function') updateBottomMenuVisibility();
 
   const overUserProfile = sessionStorage.getItem('albumDetailOverUserProfile') === '1';
@@ -573,6 +575,8 @@ async function showAlbumDetail(albumId) {
     const albumDetailArtist = document.getElementById('album-detail-artist');
     const tracksContainer   = document.getElementById('album-tracks');
     if (typeof updateAlbumTheme === 'function') updateAlbumTheme(album.cover);
+    if (typeof setCoverThemeSource === 'function') setCoverThemeSource('album', album.cover);
+    if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
     if (albumDetailCover)  albumDetailCover.style.backgroundImage = `url('${album.cover}')`;
     if (albumDetailTitle)  albumDetailTitle.textContent = album.title;
     if (albumDetailArtist) {

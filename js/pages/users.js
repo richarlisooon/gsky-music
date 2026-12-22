@@ -428,6 +428,7 @@ function closeUserProfile() {
     if (!modal) return;
     modal.classList.remove('adp-open');
     modal.style.zIndex = '';  // сброс z-index
+    if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
     if (typeof updateBottomMenuVisibility === 'function') updateBottomMenuVisibility();
     const savedY = parseInt(sessionStorage.getItem('userProfileScrollY') || '0', 10);
     document.body.style.position = '';

@@ -177,17 +177,50 @@ function initProfileTabs() {
     const buttons = Array.from(tabsBar.querySelectorAll('.pp-tab'));
     const panels = Array.from(document.querySelectorAll('.pp-tab-panel'));
 
+    // Мобильный селектор разделов со стрелками (как в уведомлениях).
+    // На десктопе скрыт (CSS), на мобилке заменяет собой ряд вкладок.
+    const selector = document.createElement('div');
+    selector.className = 'pp-selector';
+    selector.innerHTML =
+        '<button type="button" class="pp-selector-arrow" data-dir="-1" aria-label="Предыдущий раздел"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>' +
+        '<div class="pp-selector-label"></div>' +
+        '<button type="button" class="pp-selector-arrow" data-dir="1" aria-label="Следующий раздел"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>';
+    tabsBar.parentNode.insertBefore(selector, tabsBar.nextSibling);
+    const selectorLabel = selector.querySelector('.pp-selector-label');
+
+    function syncSelector() {
+        const active = buttons.find(b => b.classList.contains('active'));
+        if (active) selectorLabel.innerHTML = active.innerHTML;
+    }
+
+    selector.querySelectorAll('.pp-selector-arrow').forEach(a => {
+        a.addEventListener('click', () => {
+            const vis = buttons.filter(b => b.style.display !== 'none');
+            if (!vis.length) return;
+            let i = vis.findIndex(b => b.classList.contains('active'));
+            if (i === -1) i = 0;
+            // Клик по кнопке переиспользует её обработчик (activate + догрузка данных)
+            vis[(i + Number(a.dataset.dir) + vis.length) % vis.length].click();
+        });
+    });
+
     function activate(tabId, save = true) {
         const btn = buttons.find(b => b.dataset.tab === tabId);
         // Не переключаемся на скрытую (недоступную) вкладку
         if (!btn || btn.style.display === 'none') return;
 
-        // Переключение с короткой вкладки на длинную (и обратно) не должно
-        // перебрасывать страницу выше: на время смены фиксируем высоту блока
-        // и возвращаем прежнюю позицию скролла.
-        const bodyEl = save ? tabsBar.closest('.pp-body') : null;
-        const keepY = window.scrollY;
-        if (bodyEl) bodyEl.style.minHeight = bodyEl.offsetHeight + 'px';
+        // Видно ли название текущего блока (заголовок раздела) на текущем скролле.
+        const bodyEl = tabsBar.closest('.pp-body');
+        const navbar = document.querySelector('header.navbar');
+        const offset = (navbar && getComputedStyle(navbar).display !== 'none') ? navbar.offsetHeight : 0;
+        const curPanel = panels.find(p => p.classList.contains('active'));
+        const heading = curPanel && curPanel.querySelector('.pp-section-header');
+        const titleHidden = (heading || bodyEl).getBoundingClientRect().bottom <= offset;
+
+        // На время смены фиксируем высоту тела: иначе страница схлопывается
+        // и браузер сам резко обрезает скролл до нового низа («телепорт вверх»).
+        const prevMin = bodyEl ? bodyEl.style.minHeight : '';
+        if (save && bodyEl) bodyEl.style.minHeight = bodyEl.offsetHeight + 'px';
 
         buttons.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
         panels.forEach(p => {
@@ -196,13 +229,26 @@ function initProfileTabs() {
             p.style.display = isActive ? '' : 'none';
         });
         if (save) localStorage.setItem(STORAGE_KEY, tabId);
+        syncSelector();
 
-        if (bodyEl) {
-            const restore = () => window.scrollTo({ top: keepY, left: 0, behavior: 'instant' });
-            restore();
-            requestAnimationFrame(restore);
-            // Вкладка может дорисовываться после загрузки данных — держим высоту чуть дольше
-            setTimeout(() => { restore(); bodyEl.style.minHeight = ''; }, 1200);
+        if (save && bodyEl) {
+            if (titleHidden) {
+                // Название блока уехало за экран — плавно мотаем к верху блока.
+                // Фиксацию высоты снимаем после прокрутки: мы уже наверху,
+                // поэтому схлопывание страницы скролл не дёрнет.
+                const release = () => { bodyEl.style.minHeight = prevMin; };
+                requestAnimationFrame(() => {
+                    const y = bodyEl.getBoundingClientRect().top + window.scrollY - offset - 10;
+                    let done = false;
+                    const finish = () => { if (!done) { done = true; release(); } };
+                    window.addEventListener('scrollend', finish, { once: true });
+                    setTimeout(finish, 900);
+                    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                });
+            } else {
+                // Название блока видно — скролл не трогаем.
+                bodyEl.style.minHeight = prevMin;
+            }
         }
     }
 
@@ -705,6 +751,7 @@ function renderAchievementPages(gridId, pagesId, regular, awards = [], showLocke
         button.type = 'button';
         button.className = 'pp-ach-page-btn' + (index === 0 ? ' active' : '') + ' rarity-' + category.key;
         button.textContent = category.label;
+        button.dataset.achKeys = category.items.map(a => a.key).join('|');
         button.addEventListener('click', () => {
             nav.querySelectorAll('.pp-ach-page-btn').forEach(b => b.classList.toggle('active', b === button));
             renderPage(category);
@@ -723,6 +770,13 @@ function renderAchievementPages(gridId, pagesId, regular, awards = [], showLocke
         category.items.forEach(a => grid.appendChild(buildAchCard(a, category.key === 'awards')));
     }
     renderPage(categories[0]);
+
+    // Если из уведомления запрошено конкретное достижение — раскрываем его
+    if (gridId === 'pp-ach-grid' && window._pendingAchievementKey) {
+        const k = window._pendingAchievementKey;
+        window._pendingAchievementKey = null;
+        requestAnimationFrame(() => revealProfileAchievement(k));
+    }
 }
 
 async function loadProfileAchievements(currentUser) {
@@ -808,8 +862,29 @@ function buildAchCard(ach, forceAward) {
         (card.querySelector('.pp-ach-body') || card).appendChild(btn);
     }
 
+    card.dataset.key = ach.key;
     return card;
 }
+
+// Раскрыть конкретное достижение в сетке профиля: переключить на его страницу
+// (редкость) и подсветить карточку. Вызывается при переходе из уведомления.
+function revealProfileAchievement(key) {
+    if (!key) return;
+    const pages = document.getElementById('pp-ach-pages');
+    const grid = document.getElementById('pp-ach-grid');
+    if (!pages || !grid) return;
+    const btns = Array.from(pages.querySelectorAll('.pp-ach-page-btn'));
+    const target = btns.find(b => b.dataset.achKeys && b.dataset.achKeys.split('|').includes(key));
+    if (target) target.click();
+    requestAnimationFrame(() => {
+        const card = grid.querySelector('.pp-ach-card[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
+        if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('pp-ach-highlight');
+        setTimeout(() => card.classList.remove('pp-ach-highlight'), 2200);
+    });
+}
+window.revealProfileAchievement = revealProfileAchievement;
 
 // Забрать монеты за достижение (начисляется один раз, после успеха кнопка исчезает)
 async function claimAchievementReward(ach, btn) {

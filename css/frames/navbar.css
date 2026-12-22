@@ -95,6 +95,16 @@ header.navbar {
   flex-shrink: 0;
 }
 
+/* FA-иконки страниц (как в мобильном меню) ведут себя как прежние SVG */
+.nav-link i.fas {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 16px;
+  font-size: 16px;
+  text-align: center;
+}
+
 .nav-link span {
   position: relative;
   z-index: 1;
@@ -1294,6 +1304,18 @@ header.navbar {
   opacity: 0.7;
 }
 
+.npp-item i.fas {
+  flex-shrink: 0;
+  opacity: 0.7;
+  width: 15px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.npp-item.active i.fas {
+  opacity: 1;
+}
+
 .npp-item-danger {
   color: rgba(255, 80, 80, 0.65);
 }
@@ -1566,6 +1588,71 @@ header.navbar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Селектор категорий со стрелками (один блок вместо вкладок) */
+.notif-selector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.notif-arrow {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.55);
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.notif-arrow:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.notif-arrow:active {
+  transform: scale(0.9);
+}
+
+.notif-selector-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-family: var(--font-primary);
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  color: var(--text-primary, #fff);
+  white-space: nowrap;
+}
+
+/* Секции режима «Все» */
+.notif-section-title {
+  padding: 10px 16px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  font-family: var(--font-primary);
+}
+
+.notif-section + .notif-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  margin-top: 6px;
 }
 
 .notif-close-btn {
@@ -1933,29 +2020,53 @@ header.navbar {
     transform: scale(0.92);
   }
 
-  /* Панель уведомлений */
+  /* Панель уведомлений — поповер под колокольчиком в правом верхнем углу */
   .notif-panel {
     position: fixed !important;
-    bottom: 68px !important;
-    left: 8px !important;
+    top: calc(62px + env(safe-area-inset-top, 0px)) !important;
+    bottom: auto !important;
     right: 8px !important;
-    top: auto !important;
-    width: auto !important;
-    max-height: calc(100dvh - 130px) !important;
+    left: auto !important;
+    width: min(360px, calc(100vw - 16px)) !important;
+    max-height: min(60dvh, 480px) !important;
     overflow-y: auto !important;
-    border-radius: 20px !important;
-    transform-origin: bottom center !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: rgba(12, 12, 12, 0.98) !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65) !important;
+    transform-origin: top right !important;
     z-index: 1100 !important;
+    padding-bottom: 8px !important;
   }
 
   .notif-panel::before {
     display: none !important;
   }
 
+  /* Селектор категорий — крупнее под палец */
+  .notif-panel-header {
+    padding: 10px 12px 0 !important;
+  }
+
+  .notif-arrow {
+    width: 34px;
+    height: 34px;
+  }
+
+  .notif-selector-label {
+    font-size: 13px;
+  }
+
+  /* Скроллится весь попап целиком, а не список внутри */
+  .notif-list {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   @keyframes notif-panel-in {
     from {
       opacity: 0;
-      transform: scale(0.95) translateY(12px);
+      transform: scale(0.9) translateY(-10px);
     }
 
     to {
