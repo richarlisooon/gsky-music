@@ -1,4 +1,4 @@
-.rt-open, .rt-dialog button {
+.release-tracks-open, .release-tracks-dialog button {
   font: 600 14px var(--font-primary);
   cursor: pointer;
   border: 1px solid var(--accent-30);
@@ -8,10 +8,11 @@
   min-height: 44px;
   padding: 10px 18px;
 }
-.rt-open { margin: 0 0 18px; border-radius: 24px; }
-.rt-open[hidden] { display: none !important; }
-.rt-open:hover, .rt-dialog button:hover:not(:disabled) { background: var(--accent-30); }
-.rt-dialog {
+.release-tracks-open { margin: 0 0 18px; border-radius: 24px; }
+.release-tracks-open[hidden] { display: none !important; }
+.release-tracks-open:hover, .release-tracks-dialog button:hover:not(:disabled) { background: var(--accent-30); }
+dialog.release-tracks-dialog:not([open]) { display: none !important; }
+.release-tracks-dialog {
   box-sizing: border-box;
   width: min(460px, calc(100vw - 28px));
   max-height: 90dvh;
@@ -26,33 +27,33 @@
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
 }
-.rt-dialog::backdrop { background: #050610bc; backdrop-filter: blur(12px); }
-.rt-header, .rt-row, .rt-dialog .rt-choice { display: flex; align-items: center; gap: 12px; }
-.rt-header { margin-bottom: 20px; }
-.rt-art { width: 52px; height: 52px; object-fit: cover; border-radius: 12px; }
-.rt-dialog h2 { font: 700 18px/1.25 var(--font-primary); margin: 0 0 4px; }
-.rt-dialog p { margin: 0; }
-.rt-info { flex: 1; min-width: 0; }
-.rt-info p, .rt-caption { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .76; }
-.rt-body { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-.rt-dialog .rt-close { border: none; background: transparent; padding: 0; min-width: 36px; font-size: 24px; color: inherit; }
-.rt-dialog .rt-choice { text-align: left; min-height: 62px; color: inherit; background: #ffffff06; border-color: #ffffff15; }
-.rt-dialog .rt-choice span { font-size: 22px; color: var(--accent-primary); }
-.rt-dialog .rt-choice span:last-child { margin-left: auto; }
-.rt-dialog button:disabled { opacity: .45; cursor: default; }
-.rt-dialog .rt-primary { background: var(--accent-primary); color: var(--text-on-primary); }
-.rt-dialog .rt-primary:hover:not(:disabled) { background: var(--accent-primary); filter: brightness(1.12); }
-.rt-dialog .rt-danger, .rt-dialog .rt-danger:hover:not(:disabled) { border: none; color: white; background: #c42f51; }
-.rt-list { overflow-y: auto; max-height: 42dvh; }
-.rt-row { min-height: 46px; border-bottom: 1px solid #ffffff15; cursor: pointer; }
-.rt-row input { width: 19px; height: 19px; accent-color: var(--accent-primary); flex: none; }
-.rt-dialog .rt-input { box-sizing: border-box; width: 100%; padding: 14px; border: 1px solid var(--accent-30); border-radius: 12px; background: #0002; color: inherit; font-size: 16px; }
-.rt-warning { color: #ff91a4; }
-.rt-warning:empty { display: none; }
-.rt-header + .rt-body + .rt-warning:not(:empty) { margin-top: 12px; }
-.rt-name { font-size: 18px; }
-.rt-caption { color: #fff; margin: 0 22px 12px; font-size: 14px; }
-.rt-price { color: #ddd; text-align: center; font-size: 13px; }
+.release-tracks-dialog::backdrop { background: #050610bc; backdrop-filter: blur(12px); }
+.release-tracks-header, .release-tracks-row, .release-tracks-dialog .release-tracks-choice { display: flex; align-items: center; gap: 12px; }
+.release-tracks-header { margin-bottom: 20px; }
+.release-tracks-art { width: 52px; height: 52px; object-fit: cover; border-radius: 12px; }
+.release-tracks-dialog h2 { font: 700 18px/1.25 var(--font-primary); margin: 0 0 4px; }
+.release-tracks-dialog p { margin: 0; }
+.release-tracks-info { flex: 1; min-width: 0; }
+.release-tracks-info p, .release-tracks-caption { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .76; }
+.release-tracks-body { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.release-tracks-dialog .release-tracks-close { border: none; background: transparent; padding: 0; min-width: 36px; font-size: 24px; color: inherit; }
+.release-tracks-dialog .release-tracks-choice { text-align: left; min-height: 62px; color: inherit; background: #ffffff06; border-color: #ffffff15; }
+.release-tracks-dialog .release-tracks-choice span { font-size: 22px; color: var(--accent-primary); }
+.release-tracks-dialog .release-tracks-choice span:last-child { margin-left: auto; }
+.release-tracks-dialog button:disabled { opacity: .45; cursor: default; }
+.release-tracks-dialog .release-tracks-primary { background: var(--accent-primary); color: var(--text-on-primary); }
+.release-tracks-dialog .release-tracks-primary:hover:not(:disabled) { background: var(--accent-primary); filter: brightness(1.12); }
+.release-tracks-dialog .release-tracks-danger, .release-tracks-dialog .release-tracks-danger:hover:not(:disabled) { border: none; color: white; background: #c42f51; }
+.release-tracks-list { overflow-y: auto; max-height: 42dvh; }
+.release-tracks-row { min-height: 46px; border-bottom: 1px solid #ffffff15; cursor: pointer; }
+.release-tracks-row input { width: 19px; height: 19px; accent-color: var(--accent-primary); flex: none; }
+.release-tracks-dialog .release-tracks-input { box-sizing: border-box; width: 100%; padding: 14px; border: 1px solid var(--accent-30); border-radius: 12px; background: #0002; color: inherit; font-size: 16px; }
+.release-tracks-warning { color: #ff91a4; }
+.release-tracks-warning:empty { display: none; }
+.release-tracks-header + .release-tracks-body + .release-tracks-warning:not(:empty) { margin-top: 12px; }
+.release-tracks-name { font-size: 18px; }
+.release-tracks-caption { color: #fff; margin: 0 22px 12px; font-size: 14px; }
+.release-tracks-price { color: #ddd; text-align: center; font-size: 13px; }
 #upload-modal.release-edit .um-single-item { display: flex; margin: 0; }
 #upload-modal.release-edit .um-singles-hint, #upload-modal.release-edit .um-single-date,
 #upload-modal.release-edit .form-group > label { color: #bdc2d0; }
@@ -60,9 +61,9 @@
 #upload-modal.release-edit .um-order-title { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
 #upload-modal.release-edit #upload-status { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 520px) {
-  .rt-dialog { padding: 16px; }
-  .rt-dialog h2 { font-size: 16px; }
-  .rt-open { width: 100%; }
+  .release-tracks-dialog { padding: 16px; }
+  .release-tracks-dialog h2 { font-size: 16px; }
+  .release-tracks-open { width: 100%; }
   #upload-modal.release-edit .um-order-badge { display: none; }
   #upload-modal.release-edit .um-order-item { gap: 5px; padding: 6px; }
 }
