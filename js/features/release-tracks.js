@@ -3,9 +3,22 @@ window.ReleaseTracks = (() => {
     const byId = id => document.getElementById(id);
     const template = byId('upload-modal').cloneNode(true);
     const dialog = document.createElement('dialog');
-    dialog.className = 'rt-dialog';
-    dialog.setAttribute('aria-labelledby', 'rt-title');
+    dialog.className = 'release-tracks-dialog';
+    dialog.setAttribute('aria-labelledby', 'release-tracks-title');
     document.body.append(dialog);
+    // Редактор привязан к открытому релизу, включая возврат кнопкой браузера.
+    let editingId = null;
+    let closeUpload = null;
+    function leaveRelease() {
+        editingId = null;
+        if (dialog.open) dialog.close();
+        closeUpload?.();
+    }
+    const detail = byId('album-detail-page');
+    new MutationObserver(() => {
+        if (!detail.classList.contains('adp-open') || detail.style.display === 'none') leaveRelease();
+    }).observe(detail, { attributes: true, attributeFilter: ['class', 'style'] });
+
     let activeAlbum = null;
     let busy = false;
     dialog.oncancel = event => { if (busy) event.preventDefault(); };
@@ -25,11 +38,12 @@ window.ReleaseTracks = (() => {
     }
 
     function bind(album) {
+        if (editingId != null && editingId != album.id) leaveRelease();
         const user = getCurrentUser();
-        let btn = byId('rt-open');
+        let btn = byId('release-tracks-open');
         if (!btn) {
-            btn = button('Редактировать релиз', 'rt-open', null);
-            btn.id = 'rt-open';
+            btn = button('Редактировать релиз', 'release-tracks-open', null);
+            btn.id = 'release-tracks-open';
             byId('album-tracks').parentElement.prepend(btn);
         }
         btn.hidden = !user || (user.role !== 'admin' && user.username !== album.artist);
@@ -38,26 +52,26 @@ window.ReleaseTracks = (() => {
 
     function updateAccess() {
         const id = sessionStorage.getItem('lastAlbumId');
-        if (id && albumsData[id] && byId('rt-open')) bind(albumsData[id]);
+        if (id && albumsData[id] && byId('release-tracks-open')) bind(albumsData[id]);
     }
     document.addEventListener('userLoggedOut', updateAccess);
     document.addEventListener('userLoggedIn', updateAccess);
 
     function panel(album, title) {
-        const header = node('div', 'rt-header');
-        const art = node('img', 'rt-art');
+        const header = node('div', 'release-tracks-header');
+        const art = node('img', 'release-tracks-art');
         art.onerror = () => { art.hidden = true; };
         art.src = album.cover;
         art.alt = '';
-        const info = node('div', 'rt-info');
+        const info = node('div', 'release-tracks-info');
         const heading = node('h2', '', title);
-        heading.id = 'rt-title';
+        heading.id = 'release-tracks-title';
         info.append(heading, node('p', '', album.artist + ' · ' + album.title));
-        const close = button('×', 'rt-close', () => { if (!busy) dialog.close(); });
+        const close = button('×', 'release-tracks-close', () => { if (!busy) dialog.close(); });
         close.ariaLabel = 'Закрыть';
         header.append(art, info, close);
-        const body = node('div', 'rt-body');
-        const error = node('div', 'rt-warning');
+        const body = node('div', 'release-tracks-body');
+        const error = node('div', 'release-tracks-warning');
         error.role = 'alert';
         dialog.replaceChildren(header, body, error);
         if (!dialog.open) dialog.showModal();
@@ -79,13 +93,14 @@ window.ReleaseTracks = (() => {
     }
 
     async function open(album, user) {
+        editingId = album.id;
         const { body, error } = panel(album, 'Редактировать релиз');
         body.textContent = 'Проверяем состав релиза…';
         try {
             const data = await request(album, user, 'check');
             if (!body.isConnected || !dialog.open) return;
             const choice = (icon, name, onClick) => {
-                const b = button(name, 'rt-choice', onClick);
+                const b = button(name, 'release-tracks-choice', onClick);
                 b.prepend(node('span', '', icon));
                 b.append(node('span', '', '›'));
                 return b;
@@ -101,11 +116,11 @@ window.ReleaseTracks = (() => {
         } catch (e) {
             body.textContent = '';
             if (e.status !== 401) { error.textContent = e.message; return; }
-            const input = node('input', 'rt-input');
+            const input = node('input', 'release-tracks-input');
             input.type = 'password';
             input.autocomplete = 'current-password';
             input.placeholder = 'Пароль';
-            const login = button('Подтвердить вход', 'rt-primary', async () => {
+            const login = button('Подтвердить вход', 'release-tracks-primary', async () => {
                 login.disabled = true;
                 try {
                     const result = await apiLogin(user.username, input.value);
@@ -123,16 +138,16 @@ window.ReleaseTracks = (() => {
 
     function selectTracks(album, user) {
         const { body } = panel(album, 'Удаление треков');
-        const list = node('div', 'rt-list');
-        const warning = node('p', 'rt-warning');
+        const list = node('div', 'release-tracks-list');
+        const warning = node('p', 'release-tracks-warning');
         const selected = new Set();
-        const ok = button('ОК', 'rt-primary', () => {
+        const ok = button('ОК', 'release-tracks-primary', () => {
             const tracks = album.tracks.filter(t => selected.has(t.id));
             confirmTrack(album, user, tracks, {}, 0);
         });
         ok.disabled = true;
         album.tracks.forEach((track, i) => {
-            const label = node('label', 'rt-row');
+            const label = node('label', 'release-tracks-row');
             const check = node('input', '');
             check.type = 'checkbox';
             check.onchange = () => {
@@ -152,11 +167,11 @@ window.ReleaseTracks = (() => {
         const last = index === tracks.length - 1;
         const all = tracks.length === album.tracks.length;
         const { body, error } = panel(album, 'Удаление · ' + (index + 1) + ' из ' + tracks.length);
-        const input = node('input', 'rt-input');
+        const input = node('input', 'release-tracks-input');
         input.placeholder = 'Название трека';
         input.autocomplete = 'off';
         input.spellcheck = false;
-        const submit = button('Подтвердить', 'rt-primary rt-danger', async () => {
+        const submit = button('Подтвердить', 'release-tracks-primary release-tracks-danger', async () => {
             if (busy || input.value.trim() !== track.title.trim()) return;
             confirm[track.id] = input.value;
             if (!last) return confirmTrack(album, user, tracks, confirm, index + 1);
@@ -172,8 +187,8 @@ window.ReleaseTracks = (() => {
         submit.disabled = true;
         input.oninput = () => { submit.disabled = input.value.trim() !== track.title.trim(); };
         input.onkeydown = e => { if (e.key === 'Enter') submit.click(); };
-        body.append(node('p', '', 'Введите точное название трека'), node('strong', 'rt-name', track.title), input,
-            node('p', 'rt-warning', (last ? 'После подтверждения ' : 'После последнего подтверждения ') +
+        body.append(node('p', '', 'Введите точное название трека'), node('strong', 'release-tracks-name', track.title), input,
+            node('p', 'release-tracks-warning', (last ? 'После подтверждения ' : 'После последнего подтверждения ') +
                 (all ? 'релиз и все его треки будут удалены навсегда.' : 'выбранные треки будут удалены навсегда.')), submit);
         input.focus();
     }
@@ -194,7 +209,7 @@ window.ReleaseTracks = (() => {
         modal.setAttribute('aria-label', album.title);
         original.replaceWith(modal);
         modal.querySelector('h2').textContent = isAdd ? 'Добавление треков' : 'Изменение порядка треков';
-        modal.querySelector('.um-tabs').replaceWith(node('div', 'rt-caption', album.artist + ' · ' + album.title));
+        modal.querySelector('.um-tabs').replaceWith(node('div', 'release-tracks-caption', album.artist + ' · ' + album.title));
         modal.querySelectorAll('.um-section-row, #um-publish-section, #um-scheduled-section, .track-upload-form, #addAlbum > :not(.um-singles-section):not(.um-order-section)').forEach(el => el.remove());
         byId('addAlbum').style.display = '';
         const host = byId('additional-tracks');
@@ -223,7 +238,7 @@ window.ReleaseTracks = (() => {
             add.onclick = () => addForm().scrollIntoView({ block: 'center' });
             addForm();
             if (!['admin','unlimited'].includes(user.role)) {
-                add.after(node('p', 'rt-price', 'Загрузка — 200 монет за новый трек. Перенос синглов бесплатно.'));
+                add.after(node('p', 'release-tracks-price', 'Загрузка — 200 монет за новый трек. Перенос синглов бесплатно.'));
             }
         } else {
             byId('um-singles-section').remove();
@@ -235,18 +250,20 @@ window.ReleaseTracks = (() => {
         function exit() {
             if (busy || !modal.isConnected) return;
             observer.disconnect();
+            closeUpload = null;
             umDisposeAllPreviews();
             activeAlbum = null;
             _umOrderKeys = oldOrder;
             modal.replaceWith(original);
             unlockScroll();
-            byId('rt-open')?.focus({preventScroll:true});
+            if (editingId != null) byId('release-tracks-open')?.focus({preventScroll:true});
         }
         const observer = new MutationObserver(() => { if (modal.style.display === 'none') exit(); });
         observer.observe(modal, { attributes:true, attributeFilter:['style'] });
         close.tabIndex = 0;
         close.role = 'button';
         close.ariaLabel = 'Закрыть';
+        closeUpload = exit;
         close.onclick = exit;
         close.focus();
         modal.onkeydown = e => {
@@ -272,7 +289,7 @@ window.ReleaseTracks = (() => {
                 busy = false;
                 modal.querySelector('.modal-content').inert = false;
                 save.disabled = false;
-                if (modal.style.display === 'none') exit();
+                if (editingId == null || modal.style.display === 'none') exit();
             }
         };
     }
