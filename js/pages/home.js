@@ -1066,17 +1066,43 @@ function displayRecentRatings(ratings) {
 }
 
 // ─── ПОСЛЕДНИЕ ДОСТИЖЕНИЯ (все пользователи) ─────────────────
-async function loadRecentAchievements() {
-    const container = document.getElementById('recent-achievements-container');
-    if (!container) return;
+const recentFeed = { viewer: null, latest: null, request: 0, pending: false };
 
+async function loadRecentAchievements(background = false) {
+    const container = document.getElementById('recent-achievements-container');
+    if (!container || (background && recentFeed.pending)) return;
+
+    const viewer = getCurrentUser()?.id || 0;
+    const request = ++recentFeed.request;
+    recentFeed.pending = true;
+    if (viewer !== recentFeed.viewer) {
+        container.replaceChildren();
+        recentFeed.viewer = viewer;
+        recentFeed.latest = null;
+    }
     try {
-        const achievements = await apiGetRecentAchievements(10);
+        const achievements = await apiGetRecentAchievements(10, background ? recentFeed.latest : null);
+        if (request !== recentFeed.request || viewer !== (getCurrentUser()?.id || 0) || !achievements) return;
         displayRecentAchievements(achievements);
+        recentFeed.latest = achievements[0]?.id ?? 0;
     } catch (error) {
-        container.innerHTML = '<div class="no-data">Не удалось загрузить последние достижения</div>';
+        if (request === recentFeed.request && recentFeed.latest === null) {
+            container.innerHTML = '<div class="no-data">Не удалось загрузить последние достижения</div>';
+        }
+    } finally {
+        if (request === recentFeed.request) recentFeed.pending = false;
     }
 }
+
+function refreshVisibleAchievements(event) {
+    if (!document.hidden && _isPageVisible('main-page')) {
+        loadRecentAchievements(event?.type !== 'achievement:received');
+    }
+}
+
+document.addEventListener('achievement:received', refreshVisibleAchievements);
+document.addEventListener('visibilitychange', refreshVisibleAchievements);
+setInterval(refreshVisibleAchievements, 3000);
 
 function displayRecentAchievements(achievements) {
     const container = document.getElementById('recent-achievements-container');

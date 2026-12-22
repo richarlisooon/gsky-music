@@ -1065,12 +1065,13 @@ async function apiGetRecentRatings(limit = 20) {
     return data.ratings;
 }
 
-async function apiGetRecentAchievements(limit = 10) {
+async function apiGetRecentAchievements(limit = 10, latestId = null) {
     let viewerId = 0;
     try { viewerId = getCurrentUser()?.id || 0; } catch (e) {}
-    const response = await fetch(`../api/get_recent_achievements.php?limit=${limit}&viewer_id=${viewerId}`);
+    const cursor = latestId == null ? '' : '&latest_id=' + latestId;
+    const response = await fetch(`../api/get_recent_achievements.php?limit=${limit}&viewer_id=${viewerId}${cursor}`, { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     const data = await response.json();
     if (!data.success) throw new Error(data.error || 'Ошибка загрузки последних достижений');
-    return data.achievements;
+    return data.unchanged ? null : data.achievements;
 }

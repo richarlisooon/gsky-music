@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/achievement_checker.php';
+require_once __DIR__ . '/achievement_charts.php';
 api_headers();
 
 // display_errors должен быть OFF в production — убрано намеренно
@@ -117,6 +118,7 @@ try {
         }
         
         $db->commit();
+        refresh_chart_achievements($db, true);
         echo json_encode([
             'success' => true,
             'message' => 'Rating updated successfully',
@@ -158,6 +160,7 @@ try {
     }
     
     $db->commit();
+    refresh_chart_achievements($db, true);
 
     // Проверяем ачивки сразу, не дожидаясь захода на профиль
     check_user_achievements($db, $userId);

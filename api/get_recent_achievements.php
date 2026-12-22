@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 api_headers();
+header('Cache-Control: private, no-store');
 
 $db = db_connect();
 
@@ -11,6 +12,18 @@ if ($db->connect_error) {
         'error'   => 'DB connection failed',
         'details' => $db->connect_error,
     ]));
+}
+
+require_once __DIR__ . '/achievement_charts.php';
+refresh_chart_achievements($db);
+
+if (isset($_GET['latest_id'])) {
+    $latest = $db->query('SELECT ua.id FROM user_achievements ua JOIN users u ON u.id=ua.user_id
+        ORDER BY ua.earned_at DESC, ua.id DESC LIMIT 1');
+    if ($latest && (int)($latest->fetch_row()[0] ?? 0) === (int)$_GET['latest_id']) {
+        echo json_encode(['success' => true, 'unchanged' => true]);
+        exit;
+    }
 }
 
 // ── Описания ачивок (имя, описание, иконка, редкость) ─────────
