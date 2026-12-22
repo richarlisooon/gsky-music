@@ -142,10 +142,7 @@ $s = $db->prepare('SELECT COUNT(*) FROM users_rating WHERE user_id=?');
 $s->bind_param('i',$userId); $s->execute(); $s->bind_result($ratingsCnt); $s->fetch(); $s->close();
 
 // ── Статы артиста (свои треки + фиты) ───────────────────────
-function calcMultiplier(int $n): float {
-    // Динамический коэффициент: старт 0.4, +0.01 за каждый трек, максимум 1
-    return min(1.0, 0.4 + 0.01 * $n);
-}
+require_once __DIR__ . '/achievement_charts.php';
 
 $ownTracksCnt = 0; $totalOwnPlays = 0; $legendaryTracksCnt = 0; $goldTracksCnt = 0;
 $artistRank = 0; $artistFinalRating = 0.0;
@@ -249,111 +246,10 @@ if ($username) {
     ");
     $legendaryTracksCnt = $legRes ? $legRes->num_rows : 0;
 
-    // Ранг в топе артистов — такой же расчёт как в get_users.php (с учётом фитов)
-    $ftTableExists = true; // track_feats таблица существует
-    if ($ftTableExists) {
-        $rankSql = "
-            SELECT u.id, u.username,
-                COUNT(DISTINCT all_tracks.track_id) AS songs_count,
-                IFNULL(AVG(track_avgs.avg_rating), 0) AS avg_rating
-            FROM users u
-            LEFT JOIN (
-                SELECT u2.id AS user_id, t.id AS track_id
-                FROM users u2 JOIN tracks t ON t.artist = u2.username
-                UNION
-                SELECT tf.user_id, tf.track_id
-                FROM track_feats tf
-                JOIN tracks t ON t.id = tf.track_id
-                JOIN users u3 ON u3.id = tf.user_id
-                WHERE t.artist != u3.username
-            ) AS all_tracks ON all_tracks.user_id = u.id
-            LEFT JOIN (
-                SELECT t2.id AS track_id, AVG(ur.rating) AS avg_rating
-                FROM tracks t2 JOIN users_rating ur ON t2.audio = ur.song_id
-                GROUP BY t2.id
-            ) AS track_avgs ON track_avgs.track_id = all_tracks.track_id
-            WHERE u.username IS NOT NULL AND u.username != ''
-            GROUP BY u.id
-            HAVING songs_count > 0
-        ";
-    } else {
-        $rankSql = "
-            SELECT u.id, u.username,
-                COUNT(DISTINCT t.id) AS songs_count,
-                COALESCE(AVG(track_avgs.avg_rating), 0) AS avg_rating
-            FROM users u
-            LEFT JOIN tracks t ON u.username = t.artist
-            LEFT JOIN (
-                SELECT t2.id AS track_id, AVG(ur.rating) AS avg_rating
-                FROM tracks t2 JOIN users_rating ur ON t2.audio = ur.song_id
-                GROUP BY t2.id
-            ) AS track_avgs ON track_avgs.track_id = t.id
-            WHERE u.username IS NOT NULL AND u.username != ''
-            GROUP BY u.id
-            HAVING songs_count > 0
-        ";
-    }
-
-    $rankRes = $db->query($rankSql);
-    $allUsers = [];
-    while ($rankRes && $row = $rankRes->fetch_assoc()) {
-        $allUsers[] = [
-            'username'     => $row['username'],
-            'final_rating' => (float)$row['avg_rating'] * calcMultiplier((int)$row['songs_count']),
-        ];
-    }
-    usort($allUsers, fn($a,$b) => $b['final_rating'] <=> $a['final_rating']);
-    foreach ($allUsers as $i => $u) {
-        if (strtolower($u['username']) === strtolower($username)) {
-            $artistRank        = $i + 1;
-            $artistFinalRating = $u['final_rating'];
-            break;
-        }
-    }
-
-    // ── Топ-5 альбомов на главной (averageRating desc, только альбомы с 4+ треками) ──
-    $albumTop5Res = $db->query("
-        SELECT a.id AS album_id, a.artist AS album_artist,
-               (a.release_date IS NULL OR a.release_date <= DATE_SUB(CURDATE(), INTERVAL 7 DAY)) AS is_aged,
-               IFNULL(AVG(track_avgs.avg_rating), 0) AS averageRating,
-               COUNT(DISTINCT t.id) AS trackCount
-        FROM albums a
-        LEFT JOIN tracks t ON a.id = t.album_id
-        LEFT JOIN (
-            SELECT t2.id AS track_id, AVG(ur.rating) AS avg_rating
-            FROM tracks t2 JOIN users_rating ur ON t2.audio = ur.song_id
-            GROUP BY t2.id
-        ) AS track_avgs ON track_avgs.track_id = t.id
-        GROUP BY a.id
-        HAVING trackCount > 3
-        ORDER BY averageRating DESC
-        LIMIT 5
-    ");
-    if ($albumTop5Res) {
-        while ($row = $albumTop5Res->fetch_assoc()) {
-            // Ачивка выдаётся, только если альбом вышел не менее 7 дней назад
-            if (strcasecmp((string)$row['album_artist'], $username) === 0 && (int)$row['is_aged'] === 1) { $inAlbumTop5 = true; break; }
-        }
-    }
-
-    // ── Топ-5 треков на главной (rating desc) ─────────────────────
-    $trackTop5Res = $db->query("
-        SELECT t.id, t.artist,
-               (al.release_date IS NULL OR al.release_date <= DATE_SUB(CURDATE(), INTERVAL 7 DAY)) AS is_aged
-        FROM tracks t
-        LEFT JOIN albums al ON al.id = t.album_id
-        WHERE t.rating > 0
-        ORDER BY t.rating DESC, t.id ASC
-        LIMIT 5
-    ");
-    if ($trackTop5Res) {
-        while ($row = $trackTop5Res->fetch_assoc()) {
-            $isOwn  = (strcasecmp((string)$row['artist'], $username) === 0);
-            $isFeat = $hasFeat && in_array((int)$row['id'], $allFeatTrackIds, true);
-            // Ачивка выдаётся, только если релиз трека вышел не менее 7 дней назад
-            if (($isOwn || $isFeat) && (int)$row['is_aged'] === 1) { $inTrackTop5 = true; break; }
-        }
-    }
+    [$artists, $chartAwards] = achievement_charts($db);
+    [$artistRank, $artistFinalRating] = $artists[$userId] ?? [0, $artistFinalRating];
+    $inAlbumTop5 = isset($chartAwards[$userId]['top5_album_ever']);
+    $inTrackTop5 = isset($chartAwards[$userId]['top5_track_ever']);
 }
 
 // ── Вычисляем заработанные ачивки ────────────────────────────
