@@ -7,7 +7,8 @@ const ReleaseThemes = (() => {
         { id: 'prism', label: 'Призма', price: 2750 },
         { id: 'aurora', label: 'Сияние', price: 3000 }
     ];
-    const valid = id => catalog.some(theme => theme.id === id);
+    const annual = {id:'annual_release', label:'Огранка'};
+    const valid = id => id===annual.id || catalog.some(theme => theme.id === id);
     const lookup = id => albumsData?.[id]?.release_theme;
     function paint(el, theme) {
         if (valid(theme)) el.dataset.releaseLook = theme;
@@ -33,7 +34,7 @@ const ReleaseThemes = (() => {
         field.className = 'release-look-picker';
         field.innerHTML = '<legend>Тема релиза</legend><div class="release-look-grid"></div>';
         const grid = field.querySelector('.release-look-grid');
-        const options = [{ id:'', label:'Без темы' }, ...catalog];
+        const options = [annual, { id:'', label:'Без темы' }, ...catalog];
         field.dataset.selected = owned.includes(current) ? current : '';
         for (const theme of options) {
             const locked = !!theme.id && !owned.includes(theme.id);
@@ -42,9 +43,17 @@ const ReleaseThemes = (() => {
             option.className = 'release-look-choice';
             option.disabled = locked;
             option.setAttribute('aria-pressed', String(theme.id === field.dataset.selected));
-            option.setAttribute('aria-label', theme.label + (locked ? ', закрыто, ' + theme.price + ' монет' : ''));
-            option.innerHTML = '<span>' + theme.label + '</span>' +
-                (locked ? '<small>' + lock + theme.price + _coinSvg + '</small>' : '<small class="release-look-tick">✓</small>');
+            if(theme===annual){
+                const hint='Разблокируется за победу на ежегодной премии GSKY';
+                option.classList.add('rarity-legendary');
+                option.setAttribute('aria-label','Огранка, легендарная тема. '+(locked?hint:'Доступна'));
+                option.innerHTML='<span>Огранка</span><b class="settings-item-rarity settings-item-rarity--legendary">Легендарная</b>'+
+                    (locked?'<small>'+lock+hint+'</small>':'<small class="release-look-tick">✓</small>');
+            } else {
+                option.setAttribute('aria-label', theme.label + (locked ? ', закрыто, ' + theme.price + ' монет' : ''));
+                option.innerHTML = '<span>' + theme.label + '</span>' +
+                    (locked ? '<small>' + lock + theme.price + _coinSvg + '</small>' : '<small class="release-look-tick">✓</small>');
+            }
             paint(option, theme.id);
             option.onclick = () => {
                 if (window.__uploadInFlight) return;
@@ -55,7 +64,7 @@ const ReleaseThemes = (() => {
             grid.append(option);
         }
         if (catalog.some(t => !owned.includes(t.id))) {
-            field.insertAdjacentHTML('beforeend', '<p>Закрытые темы доступны в магазине в разделе «Темы релизов».</p>');
+            field.insertAdjacentHTML('beforeend', '<p>Остальные закрытые темы доступны в магазине в разделе «Темы релизов».</p>');
         }
         return field;
     }
@@ -77,12 +86,13 @@ const ReleaseThemes = (() => {
     const selected = () => document.getElementById('upload-release-look')?.dataset.selected || '';
 
     // После истечения PHP-сессии не теряем выбранные файлы и не списываем монеты до входа.
-    async function confirmLogin() {
+    async function confirmLogin(reason = 'выбора темы') {
         const user = getCurrentUser();
         if (!user) return false;
         const dialog = document.createElement('dialog');
         dialog.className = 'release-look-auth';
-        dialog.innerHTML = '<form><label>Подтвердите вход для выбора темы<input type="password" placeholder="Пароль" autocomplete="current-password" required></label><p role="alert"></p><button type="button">Отмена</button><button type="submit">Войти</button></form>';
+        dialog.innerHTML = '<form><label>Подтвердите вход для <span></span><input type="password" placeholder="Пароль" autocomplete="current-password" required></label><p role="alert"></p><button type="button">Отмена</button><button type="submit">Войти</button></form>';
+        dialog.querySelector('label span').textContent = reason;
         document.body.append(dialog);
         return new Promise(resolve => {
             dialog.onclose = () => { dialog.remove(); resolve(dialog.returnValue === 'ok'); };

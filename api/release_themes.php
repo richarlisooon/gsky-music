@@ -20,7 +20,7 @@ function release_themes_owned(mysqli $db, int $userId): array {
     $stmt->bind_param('i', $userId);
     $stmt->execute();
     $ids = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'item_id');
-    return array_values(array_intersect(array_keys($RELEASE_THEMES), $ids));
+    return array_values(array_intersect(array_merge(array_keys($RELEASE_THEMES), ['annual_release']), $ids));
 }
 
 function release_theme_allowed(mysqli $db, int $userId, string $artist, string $theme): bool {

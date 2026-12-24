@@ -1,0 +1,161 @@
+/* Легендарная коллекция ежегодной премии */
+:root {
+  --annual-stone: url('../../assets/annual/diamond.svg');
+  --annual-sky: radial-gradient(ellipse at right bottom, #733087, #203775 44%, #0b1533 85%);
+}
+.annual-notice {
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+}
+.annual-notice::before {
+  content: '';
+  flex: 0 0 42px;
+  height: 42px;
+  background: var(--annual-stone) center/contain no-repeat;
+  filter: drop-shadow(0 0 8px #97dbff66);
+}
+.annual-notice .notif-btn {
+  margin-top: 9px;
+  color: #0b1c28;
+  background: var(--tier-legendary);
+  font-weight: 800;
+  white-space: normal;
+  height: auto;
+  padding: 8px 12px;
+}
+body .settings-item-btn.rarity-legendary,
+body .release-look-grid .release-look-choice.rarity-legendary {
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(140deg, #111a31, #231936) padding-box,
+    var(--tier-legendary) border-box !important;
+  opacity: 1;
+  filter: none;
+}
+body .settings-item-btn.rarity-legendary.active,
+body .release-look-grid .release-look-choice.rarity-legendary[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #80f5d6,
+    0 0 19px #8acbff65;
+}
+body .settings-item-rarity--legendary {
+  display: inline-flex;
+  align-items: center;
+  background: var(--tier-legendary);
+  color: #08172b;
+  font: 800 10px var(--font-primary);
+  letter-spacing: 0;
+  border-radius: 6px;
+  padding: 3px 7px;
+  text-transform: none;
+}
+.settings-item-btn.rarity-legendary .settings-item-req {
+  line-height: 1.3;
+  white-space: normal;
+  max-height: none;
+  color: #c3caeb;
+}
+body .release-look-grid .release-look-choice.rarity-legendary {
+  grid-column: 1/-1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 70px;
+  padding: 12px 16px;
+  background:
+    var(--annual-stone) right 14px center/50px auto no-repeat padding-box,
+    linear-gradient(110deg, #161836, #254075 72%, #533377) padding-box,
+    var(--tier-legendary) border-box !important;
+  padding-right: 68px;
+}
+.release-look-choice.rarity-legendary:disabled small {
+  width: 100%;
+  white-space: normal;
+  text-align: left;
+  color: #e3ebff;
+}
+.release-look-choice.rarity-legendary small svg {
+  flex: none;
+}
+.nick-color-annual_nick {
+  --nick-grad: var(--tier-legendary);
+  --nick-size: 100% 100%;
+  --nick-filter: drop-shadow(0 0 5px #76ecfe30);
+}
+.avatar-frame-annual_frame[class]::before {
+  background: var(--tier-legendary) border-box !important;
+  border-width: 4px !important;
+  animation: none !important;
+  bottom: auto !important;
+}
+.avatar-frame-annual_frame[class]::after {
+  content: '';
+  position: absolute;
+  inset: -4% -4% auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+  z-index: 5;
+  background: url('../../assets/annual/frame.svg') center/contain no-repeat !important;
+  filter: drop-shadow(0 0 4px #9eeaff60);
+}
+.pp-avatar-wrap.avatar-frame-annual_frame::after {
+  inset: -12% -12% auto;
+}
+body .artist-bg-annual_bg[class] {
+  background:
+    var(--annual-stone) 97% 5%/23% auto no-repeat,
+    var(--annual-stone) 5% 78%/16% auto no-repeat,
+    var(--annual-stone) 91% 87%/10% auto no-repeat,
+    radial-gradient(#fff9 0.65px, transparent 1px) 0 0/33px 41px,
+    var(--annual-sky) !important;
+  box-shadow:
+    inset 0 0 0 1px #91e5f477,
+    0 0 18px #65e8ff19;
+}
+[data-release-look='annual_release'] {
+  --look-art:
+    var(--annual-stone) 96% 78% / min(23%, 90px) auto no-repeat,
+    var(--annual-stone) 74% 14% / min(9%, 30px) auto no-repeat,
+    linear-gradient(124deg, transparent 40%, #8dceff30 51%, transparent 53%), var(--annual-sky);
+  --look-ink: #cdf9ff;
+}
+#profile-page.profile-deco-annual_profile::before,
+.adp-modal-inner.profile-deco-annual_profile,
+.shop-profile-deco-preview.profile-deco-annual_profile {
+  background:
+    url('../../assets/annual/peak.svg') bottom right/auto min(85%, 720px) no-repeat,
+    radial-gradient(#cfefff88 0.6px, transparent 1px) 0 0/49px 61px,
+    radial-gradient(ellipse at 85% 85%, #305789, #171a3d 57%, #090f21) !important;
+}
+:is(#profile-page, .adp-modal-inner).profile-deco-annual_profile {
+  --pd-font-heading: 'Wix Madefor Display', sans-serif;
+  --pd-font-body: 'Wix Madefor Text', sans-serif;
+}
+:is(#profile-page, .adp-modal-inner).profile-deco-annual_profile::after {
+  background: var(--tier-legendary) !important;
+}
+.profile-deco-annual_profile :is(.pp-tab.active, .up-tab.active, .pp-section-title, .up-section-title) {
+  color: #9dfbef !important;
+}
+
+.settings-item-btn.rarity-legendary .shop-profile-deco-preview {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-bottom: 0;
+}
+.settings-item-btn.rarity-legendary .settings-item-rarity {
+  text-transform: none;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+
+.settings-item-btn.rarity-legendary .shop-profile-deco-avatar {
+  width: 26px;
+  height: 26px;
+  border-color: #9eeaff;
+  background: radial-gradient(circle at 30% 20%, #d2fffb, #5686f3 44%, #351b65);
+}
+.settings-item-btn.rarity-legendary .shop-profile-deco-preview { padding: 6px; }

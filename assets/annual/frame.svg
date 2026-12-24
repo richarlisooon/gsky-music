@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140"><defs>
+<linearGradient id="ice" x2="1" y2="1"><stop stop-color="#baffea"/><stop offset=".32" stop-color="#57d8ff"/><stop offset=".58" stop-color="#7077ff"/><stop offset=".85" stop-color="#ffabf4"/><stop offset="1" stop-color="#49ddeb"/></linearGradient>
+<linearGradient id="wave" x2="1" y2=".3"><stop stop-color="#40ffca"/><stop offset=".4" stop-color="#dffffe"/><stop offset=".7" stop-color="#985dff"/><stop offset="1" stop-color="#ff92de"/></linearGradient>
+<radialGradient id="planet" cx=".28" cy=".2" r=".8"><stop stop-color="#eefffa"/><stop offset=".25" stop-color="#56e2fa"/><stop offset=".63" stop-color="#4c4fea"/><stop offset="1" stop-color="#140d47"/></radialGradient>
+<symbol id="star" viewBox="0 0 40 40"><path fill="white" d="M20 0 Q21 19 40 20 Q21 21 20 40 Q19 21 0 20 Q19 19 20 0"/></symbol>
+<symbol id="gem" viewBox="0 0 200 164">
+<path fill="url(#ice)" d="M0 49 40 3 153 3 200 49 100 161Z"/>
+<path fill="#9effeb" d="M0 49 40 3 56 52Z"/><path fill="#398dcf" d="M0 49 56 52 100 161Z"/>
+<path fill="#bffbff" d="M0 49 33 67 100 161Z"/><path fill="#3386d9" d="M40 3 56 52 100 3Z"/>
+<path fill="#eaffff" d="M40 3 56 52 67 5Z"/><path fill="#d2edff" d="M56 52 100 3 145 52Z"/>
+<path fill="#9e8aff" d="M100 3 145 52 153 3Z"/><path fill="#ffddff" d="M153 3 145 52 200 49Z"/>
+<path fill="#7b73ed" d="M145 52 200 49 100 161Z"/><path fill="#f3afff" d="M165 78 200 49 100 161Z"/>
+<path fill="#e7fffe" d="M56 52 100 161 100 100Z"/><path fill="#577bee" d="M56 52 100 100 145 52Z"/>
+<path fill="#aafafa" d="M56 52 100 73 145 52Z"/><path fill="#9475ed" d="M100 100 145 52 100 161Z"/>
+<path fill="#fff" opacity=".66" d="M13 35 40 3 153 3 171 21 89 10Z"/>
+<path fill="none" stroke="#fff" stroke-width="1.2" d="M1 49 40 3 153 3 199 49 100 161Z M1 49 56 52 145 52 199 49 M40 3 56 52 100 3 145 52 153 3 M56 52 100 161 145 52"/>
+</symbol></defs><circle cx="70" cy="70" r="63" fill="none" stroke="url(#wave)" stroke-width="1.3" stroke-dasharray="31 6 3 5"/><use href="#gem" x="16" y="12" width="24" height="19.68" transform="rotate(-22 28 21.6)"/><use href="#gem" x="100" y="14" width="22" height="18.04" transform="rotate(25 111 22.8)"/><use href="#gem" x="53" y="110" width="34" height="27.88" transform="rotate(0 70 123.6)"/><use href="#star" x="4" y="71" width="17" height="17"/><use href="#star" x="116" y="65" width="21" height="21"/><use href="#star" x="46" y="4" width="11" height="11"/></svg>

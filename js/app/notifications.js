@@ -30,7 +30,7 @@ function syncMobileNotifBtn() {
     const icon = document.getElementById('mobile-notif-icon');
     if (!panel || !icon) return;
     const open = panel.style.display !== 'none' && panel.style.display !== '';
-    const total = _notifCounts.feats + _notifCounts.messages + _notifCounts.achievements + _notifCounts.games + _notifCounts.suggestions;
+    const total = _notifCounts.feats + _notifCounts.messages + _notifCounts.achievements + _notifCounts.games + _notifCounts.suggestions + _notifCounts.prizes;
     const lit = open || total > 0;
     icon.style.color = lit ? 'var(--accent-primary)' : 'var(--text-secondary)';
     icon.style.filter = lit ? 'drop-shadow(0 0 8px var(--accent-glow))' : '';
@@ -55,7 +55,9 @@ function toggleNotifPanel() {
     panel.style.display = _notifOpen ? 'block' : 'none';
     if (_notifOpen) {
         // Если есть шахматные приглашения — открываем вкладку Игры
-        if (_notifCounts.games > 0 && _notifCounts.feats === 0 && _notifCounts.messages === 0 && _notifCounts.achievements === 0) {
+        if (_notifCounts.prizes > 0) {
+            switchNotifTab('prizes');
+        } else if (_notifCounts.games > 0 && _notifCounts.feats === 0 && _notifCounts.messages === 0 && _notifCounts.achievements === 0) {
             switchNotifTab('games');
         // Если есть непрочитанные ачивки — открываем вкладку ачивок
         } else if (_notifCounts.achievements > 0 && _notifCounts.feats === 0 && _notifCounts.messages === 0) {
@@ -182,14 +184,14 @@ document.addEventListener('click', e => {
 // ── ИНИЦИАЛИЗАЦИЯ ПРИ ЛОГИНЕ ─────────────────────────────
 
 // ── ЕДИНЫЙ СЧЁТЧИК УВЕДОМЛЕНИЙ ───────────────────────────────
-let _notifCounts = { feats: 0, messages: 0, achievements: 0, games: 0, suggestions: 0 };
+let _notifCounts = { feats: 0, messages: 0, achievements: 0, games: 0, prizes: 0, suggestions: 0 };
 let _activeNotifTab = 'all';
 let _notifIntervalId = null;
 
-const _notifTabNames = { all: 'Все', feats: 'Фиты', messages: 'Сообщения', achievements: 'Достижения', games: 'Игры', suggestions: 'Предложка' };
+const _notifTabNames = { all: 'Все', prizes: 'Награды премии', feats: 'Фиты', messages: 'Сообщения', achievements: 'Достижения', games: 'Игры', suggestions: 'Предложка' };
 
 function _notifTabOrder() {
-    const tabs = ['all', 'feats', 'messages', 'achievements', 'games'];
+    const tabs = ['all', 'prizes', 'feats', 'messages', 'achievements', 'games'];
     if (typeof isAdmin === 'function' && isAdmin()) tabs.push('suggestions');
     return tabs;
 }
@@ -207,7 +209,7 @@ function updateNotifSelector() {
     name.textContent = _notifTabNames[_activeNotifTab] || 'Все';
     const badge = document.getElementById('notif-selector-badge');
     if (badge) {
-        const total = _notifCounts.feats + _notifCounts.messages + _notifCounts.achievements + _notifCounts.games + _notifCounts.suggestions;
+        const total = _notifCounts.feats + _notifCounts.messages + _notifCounts.achievements + _notifCounts.games + _notifCounts.suggestions + _notifCounts.prizes;
         const n = _activeNotifTab === 'all' ? total : (_notifCounts[_activeNotifTab] || 0);
         badge.textContent = n > 99 ? '99+' : n;
         badge.style.display = n > 0 ? 'inline-flex' : 'none';
@@ -215,7 +217,7 @@ function updateNotifSelector() {
 }
 
 function updateNotifBadges() {
-    const total = _notifCounts.feats + _notifCounts.messages + _notifCounts.achievements + _notifCounts.games + _notifCounts.suggestions;
+    const total = _notifCounts.feats + _notifCounts.messages + _notifCounts.achievements + _notifCounts.games + _notifCounts.suggestions + _notifCounts.prizes;
     const badge = document.getElementById('notif-badge');
     if (badge) {
         badge.textContent = total > 99 ? '99+' : total;
@@ -289,6 +291,8 @@ function switchNotifTab(tab) {
 
     if (tab === 'all') {
         loadAllNotifications();
+    } else if (tab === 'prizes') {
+        AnnualPrizes.notifications();
     } else if (tab === 'suggestions') {
         loadSuggestionNotifications();
     } else if (tab === 'feats') {
@@ -310,6 +314,7 @@ async function loadAllNotifications() {
     list.innerHTML = '<div class="notif-empty" style="opacity:.4">Загрузка...</div>';
 
     const sections = [
+        { title: 'Награды премии', load: AnnualPrizes.notifications },
         { title: 'Фиты', load: loadNotifications },
         { title: 'Сообщения', load: loadMessageNotifications },
         { title: 'Достижения', load: loadAchievementNotifications },
@@ -848,12 +853,13 @@ async function respondChessInvite(inviteId, accept, btnEl) {
 }
 
 function clearNotifications() {
+    AnnualPrizes.reset();
     // Останавливаем опрос сервера при выходе из аккаунта
     if (_notifIntervalId !== null) {
         clearInterval(_notifIntervalId);
         _notifIntervalId = null;
     }
-    _notifCounts = { feats: 0, messages: 0, achievements: 0, games: 0, suggestions: 0 };
+    _notifCounts = { feats: 0, messages: 0, achievements: 0, games: 0, prizes: 0, suggestions: 0 };
     _activeNotifTab = 'all';
     _notifOpen = false;
     _firstCheck = true;
@@ -876,7 +882,7 @@ function initFeatNotifications() {
     if (!wrap) return;
 
     // Сбрасываем счётчики и список при каждом вызове (смена аккаунта)
-    _notifCounts = { feats: 0, messages: 0, achievements: 0, games: 0, suggestions: 0 };
+    _notifCounts = { feats: 0, messages: 0, achievements: 0, games: 0, prizes: 0, suggestions: 0 };
     _firstCheck = true;
     _prevNotifData = { featIds: new Set(), achIds: new Set(), gameIds: new Set(), suggIds: new Set() };
     const list = document.getElementById('notif-list');
@@ -902,6 +908,7 @@ function initFeatNotifications() {
         // Дальнейшие обновления приходят мгновенно через SSE (см. handleFeatSSENotifications),
         // отдельный polling больше не нужен.
         checkNotifCount(user.id);
+        AnnualPrizes.refresh().catch(e=>console.warn(e));
     } else {
         wrap.style.display = 'none';
     }
@@ -932,6 +939,9 @@ function _applyNotifData(data, isFullSnapshot) {
     const achs  = data.notifications  || [];
     const games = data.game_invites   || [];
     const suggs = data.suggestions    || [];
+    if (!isFullSnapshot && achs.some(a => a.achievement_key?.startsWith('award_best_'))) {
+        AnnualPrizes.refresh().catch(e=>console.warn(e));
+    }
 
     if (!_firstCheck) {
         feats.forEach(inv => {

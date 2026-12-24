@@ -733,11 +733,13 @@ function _settingsRarityLabel(rarity) {
 // Текст требования для предмета за ачивку: для секретных ачивок название
 // достижения не раскрываем — только то, что оно секретное.
 function _achReqText(item) {
+    if (item.annual) return 'Разблокируется за победу на ежегодной премии GSKY';
     if (item.wheel) return 'Только в колесе удачи';
     return item.rarity === 'secret' ? 'За секретное достижение' : `За ачивку «${item.achName}»`;
 }
 
 function _achLockedNotify(item) {
+    if (item.annual) return 'Разблокируется за победу на ежегодной премии GSKY';
     if (item.wheel) return 'Этот предмет выпадает только в колесе удачи — крутите его каждый день в профиле';
     return item.rarity === 'secret' ? 'Это секретное достижение — выполните его, чтобы узнать, какое' : `Получите ачивку «${item.achName}»`;
 }
