@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/royale_invites.php';
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/achievement_checker.php';
 api_headers();
@@ -50,7 +51,7 @@ if ($action === 'get_invites') {
     ");
     $rows = [];
     while($r=$res->fetch_assoc()) $rows[]=$r;
-    resp(['success'=>true,'invites'=>$rows]);
+    resp(['success'=>true,'invites'=>array_merge(royale_invites($db,$uid), $rows)]);
 }
 
 // ── RESPOND: принять / отклонить ─────────────────────────────

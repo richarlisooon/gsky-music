@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/royale_invites.php';
 // SSE endpoint — особые заголовки, не JSON
 header('Content-Type: text/event-stream');
 header('Cache-Control: no-cache');
@@ -169,6 +170,7 @@ function fetch_pending_notifications(mysqli $db, int $userId): array {
         $chessInvites = $s->get_result()->fetch_all(MYSQLI_ASSOC);
         $s->close();
     }
+    $chessInvites = array_merge(royale_invites($db,$userId), $chessInvites);
 
     // 4. Предложка (только для администраторов)
     $suggestions = fetch_suggestion_notifications($db, $userId);

@@ -775,7 +775,7 @@ async function loadGameNotifications() {
             el.innerHTML = `
                 <div class="notif-msg-avatar">${avatar}</div>
                 <div class="notif-body">
-                    <div class="notif-text"><b>${inv.username}</b> вызывает тебя на шахматы ♟️</div>
+                    <div class="notif-text"><b>${inv.username}</b> вызывает тебя на ${inv.game==='royale'?'GSKY Royale':'шахматы ♟️'}</div>
                     <div class="notif-track" style="opacity:.6;font-size:11px">Нажми принять, чтобы начать матч</div>
                     <div class="notif-actions" style="margin-top:8px;display:flex;gap:6px;">
                         <button class="notif-btn notif-accept" onclick="respondChessInvite(${inv.id}, true, this)">✓ Принять</button>
@@ -793,6 +793,24 @@ async function loadGameNotifications() {
 async function respondChessInvite(inviteId, accept, btnEl) {
     const user = getCurrentUser();
     if (!user) return;
+    if (inviteId < 0) {
+        const item = btnEl.closest('.notif-item-game');
+        const actions = item.querySelectorAll('button');
+        actions.forEach(b=>b.disabled=true);
+        try {
+            await ensurePageResources('minigames');
+            await window.respondRoyale(-inviteId,accept);
+            if (accept) {
+                _notifOpen=false;
+                document.getElementById('notif-panel').style.display='none';
+            }
+            await loadGameNotifications();
+        } catch(e) {
+            actions.forEach(b=>b.disabled=false);
+            item.querySelector('.notif-track').textContent=e.message;
+        }
+        return;
+    }
     const actionsEl = btnEl.closest('.notif-actions');
     if (actionsEl) actionsEl.innerHTML = '<span style="opacity:.5;font-size:12px">Сохраняется...</span>';
     try {
@@ -1081,7 +1099,7 @@ function _showNotifToast(type, data) {
         toast.innerHTML = `
             ${avatarHtml}
             <div style="flex:1;min-width:0">
-                <div class="notif-toast-label">Вызов на шахматы</div>
+                <div class="notif-toast-label">Вызов на ${data.game==='royale'?'GSKY Royale':'шахматы'}</div>
                 <div class="notif-toast-title">${data.username || 'Игрок'}</div>
                 <div class="notif-toast-sub">Нажми принять в уведомлениях</div>
             </div>

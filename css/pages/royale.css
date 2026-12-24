@@ -74,3 +74,16 @@ body:has(#sky-royale[open]) { overflow: hidden; }
   #sky-royale header { gap:4px; padding:6px; }
   #sky-royale output { font-size:13px; }
 }
+
+#sky-royale .sky-hand button.waiting { filter: grayscale(1) brightness(.7); }
+#sky-royale article .sky-duel { margin:5px; background:#393761; color:white; }
+#sky-royale article input, #sky-royale article select {
+  display:block; width:100%; padding:8px; margin:6px auto; box-sizing:border-box;
+  background:#161930; color:white; border:1px solid #676e98; border-radius:8px;
+}
+#sky-royale button:disabled { opacity:.55; cursor:default; }
+#sky-royale article:not([hidden]) { overflow:auto; }
+@media (max-height:650px) {
+  #sky-royale article div { padding:3%; }
+  #sky-royale article button { padding:9px; font-size:12px; }
+}
