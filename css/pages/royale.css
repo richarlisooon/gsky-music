@@ -1,0 +1,64 @@
+#sky-royale {
+  --arena: min(96vw, 480px, 54dvh);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: var(--arena);
+  max-width: 100vw;
+  max-height: 100dvh;
+  border: 1px solid #485478;
+  border-radius: 18px;
+  background: #0c1026;
+  color: #f8faff;
+  padding: 0;
+  font: 600 14px var(--font-primary);
+  box-shadow: 0 22px 100px #000b;
+  overscroll-behavior: contain;
+}
+#sky-royale::backdrop { background: #040617ee; }
+body:has(#sky-royale[open]) { overflow: hidden; }
+#sky-royale button { font: inherit; color: inherit; cursor: pointer; border: 0; background: #222b46; border-radius: 9px; }
+#sky-royale header, #sky-royale .sky-status { display:flex; align-items:center; gap:8px; padding: 7px 10px; }
+#sky-royale header strong { margin-right:auto; font: italic 900 clamp(12px, 4vw, 17px) Arial; }
+#sky-royale b { color:#6eefff; }
+#sky-royale header button { width:32px; height:32px; font-size:19px; }
+#sky-royale output { font: bold 16px monospace; color:#ffe49e; }
+#sky-royale section { position:relative; padding:0; margin:0; }
+#sky-royale canvas { display:block; width:100%; height:auto; touch-action:none; }
+#sky-royale section canvas { cursor:crosshair; }
+#sky-royale article:not([hidden]) { position:absolute; inset:0; display:grid; place-items:center; background:#08091844; }
+#sky-royale article div { background:#0b1027f7; border:1px solid #555e99; width:89%; text-align:center; padding:5%; border-radius:17px; box-sizing:border-box; }
+#sky-royale article small { color:#74eaff; font: bold 10px Arial; letter-spacing:1px; }
+#sky-royale h2 { font:italic 900 clamp(23px,7vw,34px) Arial; margin:10px 0; }
+#sky-royale p { color:#d4dcf7; font: 500 clamp(12px,3vw,15px)/1.45 var(--font-primary); margin:0 0 14px; }
+#sky-royale article button { padding:12px 20px; background:#72f1ed; color:#081531; font-weight:800; }
+#sky-royale .sky-controls { position:static; background:none; padding:0 0 9px; }
+#sky-royale .sky-status { font: bold clamp(10px,2.7vw,12px) Arial; white-space:nowrap; }
+#sky-royale meter { width:18%; height:14px; }
+#sky-royale meter::-webkit-meter-optimum-value { background:#55deff; }
+#sky-royale .sky-status span { margin-left:auto; overflow:hidden; text-overflow:ellipsis; }
+#sky-royale .sky-hand { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:0 8px; }
+#sky-royale .sky-hand button {
+  position:relative; touch-action:none; user-select:none;
+  font: bold clamp(10px,3vw,14px) Arial;
+  border:2px solid transparent; padding:2px 0 6px;
+  background: radial-gradient(ellipse at 50% 40%,#354874,#10142a 72%) padding-box, var(--rim) border-box;
+}
+#sky-royale .sky-hand button[aria-pressed=true] { transform:translateY(-3px); box-shadow:0 0 0 2px #8bf8ff,0 0 14px #41cfff80; }
+#sky-royale .waiting canvas { opacity:.42; }
+#sky-royale .sky-hand small { display:block; margin-top:3px; background:var(--rim); background-clip:text; color:transparent; font-size:10px; }
+#sky-royale i { position:absolute; left:3px; top:3px; font:bold 12px Arial; background:#74eaff; color:#080a24; border-radius:50%; width:17px; line-height:17px; }
+@media (max-height: 600px) and (orientation: landscape) {
+  #sky-royale { --arena: 62dvh; width:calc(var(--arena) + 225px); }
+  #sky-royale section { width:var(--arena); }
+  #sky-royale .sky-controls { position:absolute; right:0; top:50px; width:225px; }
+  #sky-royale .sky-hand { grid-template-columns:1fr 1fr; }
+  #sky-royale .sky-status { flex-wrap:wrap; }
+  #sky-royale .sky-status span { width:100%; }
+  #sky-royale .sky-hand canvas { width:70%; margin:auto; }
+  #sky-royale article:not([hidden]) { right:-225px; z-index:2; background:#080918dd; }
+  #sky-royale article div { padding:3%; }
+  #sky-royale article p { font: 13px/1.35 Arial; margin:4px 0 10px; }
+  #sky-royale article h2 { font-size:22px; margin:4px 0; }
+  #sky-royale .sky-hand button { font-size:11px; }
+}
