@@ -94,7 +94,7 @@ const _lazyScriptCache = Object.create(null);
 const _lazyPageResources = {
     minigames: {
         templateId: 'minigames-page',
-        scripts: ['js/pages/games.js?v=award-rim-1', 'js/pages/royale.js?v=3'],
+        scripts: ['js/pages/games.js?v=award-rim-1', 'js/pages/royale.js?v=4'],
         afterLoad() {
             if (window._pendingMainGame && typeof setupMinigamesMainPageHook === 'function') {
                 setupMinigamesMainPageHook();
