@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/royale_invites.php';
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/achievement_meta.php';
 require_once __DIR__ . '/suggestions_common.php';
@@ -146,6 +147,7 @@ elseif ($action === 'get_all_notifications') {
         $chessInvites = $s->get_result()->fetch_all(MYSQLI_ASSOC);
         $s->close();
     }
+    $chessInvites = array_merge(royale_invites($db,$userId), $chessInvites);
 
     // 4. Предложка — уведомления только для администраторов (для остальных пусто)
     $suggestionNotifs = fetch_suggestion_notifications($db, $userId);

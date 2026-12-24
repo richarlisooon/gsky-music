@@ -2,12 +2,12 @@
 (() => {
     const cards = [
         ['Воин','bronze','Бронза',3,'Ближний бой, защищает лучников',480,40,9,83,0.95],
-        ['Лучники','silver','Серебро',3,'Два стрелка дальнего боя',145,35,102,36,1.05],
-        ['Пушка','gold','Золото',4,'Оборона на 30 секунд',630,0,126,98,1.15],
-        ['Гигант','legendary','Легенда',5,'Атакует только постройки',1150,23,10,140,1.6]
+        ['Лучники','bronze','Бронза',3,'Два стрелка дальнего боя',145,35,102,36,1.05],
+        ['Пушка','bronze','Бронза',4,'Оборона на 30 секунд',630,0,126,98,1.15],
+        ['Гигант','silver','Серебро',5,'Атакует только постройки',1150,23,10,140,1.6]
     ];
     const sides = ['#45eaff','#ff657e'];
-    const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+    const distance = (a,b) => Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2);
     const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
     const lane = x => x<200 ? 99 : 301;
     let units, shots, sparks, energy, cooldown, time, think, selected, state, pointer, frame, last;
@@ -70,6 +70,130 @@
     };
     audioIcon();
 
+    // Сервер назначает каждой команде такт. Показываем только подтверждённые такты.
+    let duel=null, me=0, generation=0;
+    const projectY=y=>me?500-y:y;
+    async function request(action,fields={}){
+        const user=getCurrentUser();
+        if(!user)throw Error('Для дуэли войдите в аккаунт');
+        const res=await fetch('../api/royale.php',{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({action,user_id:user.id,...fields}),
+            keepalive:action==='leave',signal:AbortSignal.timeout(6000)
+        });
+        if(!res.ok)throw Error('Ошибка подключения');
+        const data=await res.json();
+        if(!data.success)throw Object.assign(Error(data.error),{rejected:true});
+        return data;
+    }
+    function finishDuel(leave=false){
+        ++generation;
+        const d=duel;
+        duel=null;me=0;
+        if(!d)return;
+        clearTimeout(d.timer);
+        if(leave && !d.done)request('leave',{id:d.id}).catch(()=>{});
+    }
+    function message(title,description){
+        cancelAnimationFrame(frame);
+        state='lobby';panel.hidden=false;get('[data-pause]').disabled=true;
+        get('article div').innerHTML='<h2></h2><p></p><button>Назад</button>';
+        get('article h2').textContent=title;
+        get('article p').textContent=description;
+        get('article button').onclick=()=>{finishDuel(true);reset();show('intro','GSKY Royale');};
+    }
+    async function lobby(){
+        message('Дуэль','Загружаем игроков…');
+        const token=++generation;
+        try{
+            const user=getCurrentUser();
+            if(!user)throw Error('Для дуэли войдите в аккаунт');
+            const users=(await apiGetUsers()).filter(u=>Number(u.id)!==Number(user.id));
+            if(token!==generation)return;
+            get('article p').innerHTML='<input placeholder="Найти игрока" aria-label="Найти игрока"><select aria-label="Соперник"></select><button>Пригласить</button>';
+            const search=get('article input'),list=get('article select'),invite=get('article p button');
+            search.oninput=()=>{
+                const q=search.value.trim().toLowerCase();
+                list.replaceChildren(...users.filter(u=>u.username.toLowerCase().includes(q)).map(u=>new Option(u.username,u.id)));
+                invite.disabled=!list.value;
+            };
+            search.oninput();
+            invite.onclick=async()=>{
+                if(!list.value)return;
+                const name=list.selectedOptions[0].text;
+                message('Отправка…',name);
+                try{
+                    const data=await request('invite',{to:Number(list.value)});
+                    if(token!==generation){request('leave',{id:data.id}).catch(()=>{});return;}
+                    message('Ждём ответа',name+' • Приглашение действует 2 минуты');
+                    get('article button').textContent='Отменить вызов';
+                    connect(data);
+                }catch(e){if(token===generation)message('Не удалось вызвать',e.message);}
+            };
+        }catch(e){if(token===generation)message('Дуэль',e.message);}
+    }
+    window.respondRoyale=async(id,accept)=>{
+        if(accept && dialog.open)throw Error('Сначала завершите текущую игру');
+        const data=await request(accept?'accept':'decline',{id});
+        if(!accept)return;
+        initSounds();dialog.showModal();connect(data);
+    };
+    function connect(data){
+        reset();
+        const d=duel={id:data.id,moves:[],cursor:0,frame:0,latest:0,queue:[],done:false};
+        me=data.side;
+        receive(d,data);
+        poll(d);
+    }
+    function receive(d,data){
+        if(data.status==='pending')return;
+        if(data.status!=='playing'){
+            d.done=true;
+            const reason={left:data.lost?'Вы вышли из боя':'Победа! Соперник вышел',declined:'Вызов отклонён',expired:'Время ожидания истекло',cancelled:'Вызов отменён'};
+            message('Дуэль',reason[data.status]||'Матч завершён');
+            return;
+        }
+        d.moves.push(...data.moves);
+        d.latest=data.tick;
+        d.received=performance.now();
+        if(data.tick<0){
+            message('Бой через '+Math.ceil(-data.tick/40),'Вы играете за голубых. В дуэли нет паузы.');
+            get('article button').textContent='Выйти';
+        }else if(state!=='battle'){
+            show('battle');sound('deploy');
+        }
+    }
+    async function poll(d){
+        if(duel!==d || d.done || d.busy)return;
+        clearTimeout(d.timer);
+        d.busy=true;
+        const move=d.queue.shift();
+        try{
+            const data=await request(move?'move':'sync',{id:d.id,since:d.moves.length,...move});
+            if(duel!==d||d.done)return;
+            receive(d,data);
+            d.error=false;
+        }catch(e){
+            if(duel!==d||d.done)return;
+            if(e.rejected){d.done=true;message('Дуэль',e.message);return;}
+            d.error=true;
+            if(state!=='battle')message('Дуэль','Восстанавливаем соединение…');
+        }finally{
+            d.busy=false;
+            if(duel===d&&!d.done)d.timer=setTimeout(()=>poll(d),d.error?1200:d.queue.length?0:state==='battle'?280:650);
+        }
+    }
+    function advance(d,now){
+        const target=d.latest>=7200?7200:Math.min(d.latest,Math.floor(d.latest-12+(now-d.received)/25));
+        while(d.frame<target && state==='battle'){
+            while(d.cursor<d.moves.length && d.moves[d.cursor][0]<=d.frame){
+                const [,side,type,x,y]=d.moves[d.cursor++];
+                play(side,type,x,y);
+            }
+            step(0.025);d.frame++;
+        }
+    }
+
     function spawn(side,type,x,y) {
         const core = type===5, tower = type>=4;
         const [, , , , ,hp,speed,range,damage,delay] = cards[type] ||
@@ -95,13 +219,13 @@
         const cost=cards[type][3];
         if(energy[side]<cost || cooldown[side][type]>0 || !valid(side,type,x,y)) return false;
         energy[side]-=cost;
-        if(!side)sound('deploy');
+        if(side===me)sound('deploy');
         cooldown[side][type]=3;
         if(type===1) {
             spawn(side,type,x-11,y);
             spawn(side,type,x+11,y);
         } else spawn(side,type,x,y);
-        sparks.push({x,y,t:0.36,color:sides[side]});
+        sparks.push({x,y,t:0.36,color:sides[side^me]});
         return true;
     }
     function bot() {
@@ -130,6 +254,7 @@
         u.cd-=dt; u.flash-=dt;
         if(u.type===2) {u.life-=dt; u.hp=Math.min(u.hp,u.max*u.life/30);}
         if(u.hp<=0) return;
+        if(u.type===5 && u.hp===u.max && units.filter(v=>v.side===u.side && v.type===4 && v.hp>0).length===2)return;
         let v=u.target;
         if(!v || v.hp<=0 || gap(u,v)>u.range) {
             v=null;
@@ -146,7 +271,7 @@
         if(gap(u,v)<=u.range && (u.range>20 || Math.abs(u.y-250)>22 || Math.abs(v.y-250)<22 || (u.y-250)*(v.y-250)>0)){
             if(u.cd<=0){
                 sound(u.type===2?'boom':u.range>20?'shot':'hit');
-                shots.push({x:u.x,y:u.y,v,damage:u.damage,color:sides[u.side],speed:u.range>20?330:650});
+                shots.push({x:u.x,y:u.y,v,damage:u.damage,color:sides[u.side^me],speed:u.range>20?330:650});
                 u.cd=u.delay;
             }
         } else if(u.speed){
@@ -156,13 +281,13 @@
         }
     }
     function step(dt) {
-        time=Math.max(0,time-dt);
+        time=duel ? (7199-duel.frame)/40 : Math.max(0,time-dt);
         for(let s=0;s<2;s++){
             energy[s]=Math.min(10,energy[s]+dt/(time<=60?1.25:2.5));
             cooldown[s]=cooldown[s].map(t=>Math.max(0,t-dt));
         }
         think-=dt;
-        if(think<=0){bot();think=1+Math.random()*1.7;}
+        if(!duel && think<=0){bot();think=1+Math.random()*1.7;}
         for(const u of units) act(u,dt);
         for(const u of units) if(u.speed){
             for(const v of units){
@@ -191,7 +316,7 @@
         const alive=towers.map(ts=>ts.some(u=>u.type===5));
         if(!time || !alive[0] || !alive[1]){
             const score=towers.map((ts,i)=>alive[i]?ts.length*10000+Math.ceil(ts.reduce((n,t)=>n+t.hp,0)):0);
-            show('end',score[0]===score[1]?'Ничья':score[0]>score[1]?'Победа!':'Поражение');
+            show('end',score[0]===score[1]?'Ничья':score[me]>score[1-me]?'Победа!':'Поражение');
         }
     }
 
@@ -377,14 +502,14 @@
             ctx.strokeStyle='#69f5ff77';ctx.setLineDash([6,6]);ctx.strokeRect(24,283,352,195);ctx.setLineDash([]);
             if(pointer){
                 const {x,y}=pointer;
-                disk(ctx,x,y,17,valid(0,selected,x,y)?'#62ffee77':'#ff516577');
+                disk(ctx,x,y,17,valid(me,selected,x,projectY(y))?'#62ffee77':'#ff516577');
             }
         }
         for(const u of units){
-            const {x,y,type,side,radius:r}=u;
-            const color=u.flash>0?'white':sides[side];
+            const {x,type,side,radius:r}=u, y=projectY(u.y);
+            const color=u.flash>0?'white':sides[side^me];
             disk(ctx,x,y+6,r,'#05091d99');
-            sprite(ctx,type,color,x,y+Math.sin(u.walk)*1.3,r/(u.tower?18:13),!!side,Math.max(0,1-(u.delay-u.cd)*5));
+            sprite(ctx,type,color,x,y+Math.sin(u.walk)*1.3,r/(u.tower?18:13),side!==me,Math.max(0,1-(u.delay-u.cd)*5));
             const w=u.tower?56:r*2+5, top=y-r*1.76-6;
             ctx.fillStyle='#080b21';ctx.fillRect(x-w/2-1,top-1,w+2,6);
             ctx.fillStyle=color;ctx.fillRect(x-w/2,top,w*u.hp/u.max,4);
@@ -393,6 +518,8 @@
                 ctx.fillText(Math.ceil(u.hp),x,Math.max(11,top-4));
             }
         }
+        ctx.save();
+        if(me){ctx.translate(0,500);ctx.scale(1,-1);}
         for(const p of shots){const k=13/Math.max(13,distance(p,p.v));
             const dx=(p.v.x-p.x)*k,dy=(p.v.y-p.y)*k;
             poly(ctx,p.color,p.x-dy*.27,p.y+dx*.27,p.x-dx,p.y-dy,p.x+dy*.27,p.y-dx*.27);
@@ -401,27 +528,29 @@
             ctx.strokeStyle=p.color;ctx.globalAlpha=p.t*2.5;
             ctx.beginPath();ctx.arc(p.x,p.y,25-p.t*60,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
         }
+        ctx.restore();
     }
 
     function hud(){
         const left=Math.ceil(time);
         get('output').textContent=(left<=60?'×2  ':'')+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
-        get('meter').value=energy[0];
-        get('.sky-controls b').textContent='⚡ '+Math.floor(energy[0]);
-        const wait=Math.ceil(cooldown[0][selected]||0);
-        const info=performance.now()<hintUntil?'Выберите свободное место внизу':selected===null?'Выберите карту': wait?'Карта готова через '+wait+' с':
-            energy[0]<cards[selected][3]?'Не хватает энергии':cards[selected][4];
+        get('meter').value=energy[me];
+        get('.sky-controls b').textContent='⚡ '+Math.floor(energy[me]);
+        const wait=Math.ceil(cooldown[me][selected]||0);
+        const info=duel?.error?'Восстанавливаем соединение…':performance.now()<hintUntil?'Выберите свободное место внизу':selected===null?'Выберите карту': wait?'Карта готова через '+wait+' с':
+            energy[me]<cards[selected][3]?'Не хватает энергии':cards[selected][4];
         if(get('.sky-controls span').textContent!==info) get('.sky-controls span').textContent=info;
         buttons.forEach((b,i)=>{
             b.setAttribute('aria-pressed',String(selected===i));
-            b.classList.toggle('waiting',energy[0]<cards[i][3] || cooldown[0][i]>0);
+            b.classList.toggle('waiting',energy[me]<cards[i][3] || cooldown[me][i]>0);
         });
     }
     function tick(now){
         if(state!=='battle')return;
         let dt=Math.min((now-last)/1000,0.25);
         last=now;
-        while(dt>0 && state==='battle'){
+        if(duel)advance(duel,now);
+        else while(dt>0 && state==='battle'){
             step(Math.min(dt,1/40));dt-=1/40;
         }
         draw();
@@ -434,9 +563,10 @@
     function show(mode,title){
         cancelAnimationFrame(frame);
         state=mode;
+        if(mode==='end' && duel){duel.done=true;clearTimeout(duel.timer);}
         if(mode==='pause')stopSounds();
         panel.hidden=mode==='battle';
-        get('[data-pause]').disabled=mode!=='battle';
+        get('[data-pause]').disabled=!!duel||mode!=='battle';
         hud();draw();
         if(mode==='battle'){
             last=performance.now();lastHud=0;
@@ -444,14 +574,20 @@
             return;
         }
         const count=s=>units.filter(u=>u.tower&&u.side===s).length;
-        const desc=mode==='end'?'Осталось башен • Вы '+count(0)+' / Бот '+count(1):
+        const desc=mode==='end'?'Осталось башен • Вы '+count(me)+(duel?' / Соперник ':' / Бот ')+count(1-me):
             'Вы играете за голубых. Выберите карту и нажмите на своей половине арены. Сломайте главную башню или сохраните больше башен за 3 минуты. При равенстве решает их здоровье.';
         get('article div').innerHTML='<small>АРЕНА 01　 /　 ЗВЁЗДНЫЙ РАЗЛОМ</small><h2>'+title+'</h2><p>'+desc+'</p><button>'+
-            (mode==='pause'?'Продолжить':mode==='end'?'Реванш':'В бой против бота')+'</button>';
+            (mode==='pause'?'Продолжить':mode==='end'?(duel?'В меню':'Реванш'):'В бой против бота')+'</button>';
         get('article button').onclick=()=>{
+            if(mode==='end' && duel){finishDuel();reset();show('intro','GSKY Royale');return;}
             if(mode==='end')reset();
             show('battle');sound('deploy');
         };
+        if(mode==='intro'){
+            const btn=document.createElement('button');
+            btn.className='sky-duel';btn.textContent='С игроком';btn.onclick=lobby;
+            get('article div').append(btn);
+        }
         get('article button').focus();
     }
     function point(e){
@@ -460,7 +596,13 @@
     }
     function place(p){
         if(state!=='battle'||selected===null)return;
-        if(play(0,selected,p.x,p.y)) {selected=null;hintUntil=0;}
+        if(duel){
+            const x=Math.round(p.x),y=Math.round(p.y);
+            if(!valid(me,selected,x,projectY(y)))hintUntil=performance.now()+1200;
+            else if(energy[me]>=cards[selected][3] && !(cooldown[me][selected]>0) && !duel.error){
+                duel.queue.push({type:selected,x,y});poll(duel);selected=null;
+            }
+        } else if(play(0,selected,p.x,p.y)) {selected=null;hintUntil=0;}
         else if(!valid(0,selected,p.x,p.y)) hintUntil=performance.now()+1200;
         pointer=null;
         draw();hud();
@@ -491,11 +633,12 @@
     board.onpointermove=e=>{pointer=point(e);};
     board.onpointerleave=()=>{pointer=null;};
     board.onclick=e=>place(point(e));
-    const pause=()=>{if(state==='battle')show('pause','Пауза');};
+    const pause=()=>{if(!duel && state==='battle')show('pause','Пауза');};
     get('[data-pause]').onclick=pause;
     get('[data-close]').onclick=()=>dialog.close();
-    dialog.oncancel=e=>{if(state==='battle'){e.preventDefault();pause();}};
-    dialog.onclose=()=>{stopSounds();state='closed';cancelAnimationFrame(frame);};
+    dialog.oncancel=e=>{if(state==='battle' && !duel){e.preventDefault();pause();}};
+    window.addEventListener('pagehide',()=>{if(duel)dialog.close();finishDuel(true);});
+    dialog.onclose=()=>{finishDuel(true);stopSounds();state='closed';cancelAnimationFrame(frame);};
     document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
     window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();});
     window.openSkyRoyale=()=>{
