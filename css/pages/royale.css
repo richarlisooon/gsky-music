@@ -62,3 +62,15 @@ body:has(#sky-royale[open]) { overflow: hidden; }
   #sky-royale article h2 { font-size:22px; margin:4px 0; }
   #sky-royale .sky-hand button { font-size:11px; }
 }
+
+#sky-royale header { background:linear-gradient(110deg,#26284a,#101328 70%); border-bottom:1px solid #59608b; }
+#sky-royale [data-audio] { display:grid; place-items:center; padding:0; color:#95eeff; }
+#sky-royale .sky-controls { background:linear-gradient(#1b2543,#090c1d); border-top:1px solid #697698; }
+#sky-royale .sky-hand button { box-shadow:inset 0 0 0 2px #0e1329,0 4px 0 #07091c; }
+#sky-royale .sky-hand i { box-shadow:0 2px 3px #02061e; border:1px solid #bcfdff; }
+#sky-royale .waiting canvas { opacity:.68; }
+#sky-royale article div { background:radial-gradient(ellipse at 50% 0%,#353063,#10132afa 65%); box-shadow:inset 0 0 0 3px #12162d,0 10px 40px #03061eaa; border-color:#c5ad7f; }
+@media (max-width:380px) {
+  #sky-royale header { gap:4px; padding:6px; }
+  #sky-royale output { font-size:13px; }
+}
