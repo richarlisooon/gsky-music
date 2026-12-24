@@ -25,8 +25,8 @@ function premia_rows(mysqli $db, string $sql): array {
 function premia_rating($v): ?float { return $v === null ? null : round((float)$v, 1); }
 
 // Карточки номинантов в порядке списка. Чужие голоса сюда не попадают.
-function premia_nominees(mysqli $db, string $category): array {
-    $ids = PREMIA_NOMINEES[$category];
+function premia_nominees(mysqli $db, string $category, ?array $archiveIds = null): array {
+    $ids = $archiveIds === null ? PREMIA_NOMINEES[$category] : array_map("intval", $archiveIds);
     $in  = implode(',', $ids);
     $pub = sql_published('t');
     $items = [];

@@ -796,7 +796,7 @@ function _renderNickColorsTab() {
     const sampleName = _shopEscape(me?.username || 'Никнейм');
 
     const cards = pageItems.map(n => _nickCardHtml(n, equipped, sampleName)).join('');
-    const achCards = SHOP_ACH_NICK.map(n => _achNickCardHtml(n, equipped, sampleName)).join('');
+    const achCards = SHOP_ACH_NICK.filter(n => !n.annual).map(n => _achNickCardHtml(n, equipped, sampleName)).join('');
 
     const unequipBtn = equipped
         ? `<button class="shop-unequip-btn" id="shop-unequip-nick">Сбросить цвет ника</button>`
