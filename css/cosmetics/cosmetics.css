@@ -3101,30 +3101,74 @@ html.perf-mode .adp-modal-inner.profile-deco-gas_haze>.gas-track {
    5 оформлений: noir · aurum · bloom · abyss · ember.
 ============================================================ */
 
-/* ── Шрифты: единое правило для body/заголовков всех оформлений,
-   конкретные гарнитуры задаются переменными --pd-font-body/-heading
-   внутри блока каждого оформления ниже. ── */
-#profile-page[class*="profile-deco-"],
-.adp-modal-inner[class*="profile-deco-"] {
-  font-family: var(--pd-font-body), var(--font-primary);
+@font-face {
+  font-family: "Profile Manrope";
+  src: url("../../fonts/Manrope-Variable.ttf");
+  font-weight: 200 800;
+  font-display: swap;
 }
 
-#profile-page[class*="profile-deco-"] .pp-username,
-#profile-page[class*="profile-deco-"] .pp-username-input,
-#profile-page[class*="profile-deco-"] .pp-section-title,
-#profile-page[class*="profile-deco-"] .pp-tab,
-#profile-page[class*="profile-deco-"] .pp-stat-value,
-#profile-page[class*="profile-deco-"] .pp-action-btn,
-#profile-page[class*="profile-deco-"] .pp-album-title,
-#profile-page[class*="profile-deco-"] .pp-empty,
-.adp-modal-inner[class*="profile-deco-"] .adp-title,
-.adp-modal-inner[class*="profile-deco-"] .adp-label,
-.adp-modal-inner[class*="profile-deco-"] .adp-stat,
-.adp-modal-inner[class*="profile-deco-"] .adp-play-btn,
-.adp-modal-inner[class*="profile-deco-"] .up-section-title,
-.adp-modal-inner[class*="profile-deco-"] .up-tab,
-.adp-modal-inner[class*="profile-deco-"] .up-empty {
-  font-family: var(--pd-font-heading), var(--font-primary);
+@font-face {
+  font-family: "Profile Exo 2";
+  src: url("../../fonts/Exo2-Variable.ttf");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Profile Onest";
+  src: url("../../fonts/onest-latin.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+@font-face {
+  font-family: "Profile Onest";
+  src: url("../../fonts/onest-cyrillic.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-052F, U+2116;
+}
+
+@font-face {
+  font-family: "Profile Russo One";
+  src: url("../../fonts/russo-one-latin.woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+@font-face {
+  font-family: "Profile Russo One";
+  src: url("../../fonts/russo-one-cyrillic.woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-052F, U+2116;
+}
+
+@font-face {
+  font-family: "Profile Unbounded";
+  src: url("../../fonts/Unbounded-Variable.ttf");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+/* Вкладки, кнопки и мелкие подписи используют текстовую гарнитуру. */
+:is(#profile-page, .adp-modal-inner):is(.profile-deco-noir, .profile-deco-aurum, .profile-deco-bloom, .profile-deco-abyss, .profile-deco-ember, .profile-deco-arcade) {
+  --font-heading: var(--pd-font-heading);
+  --font-primary: var(--pd-font-body);
+  font-family: var(--pd-font-body);
+}
+
+:is(#profile-page, .adp-modal-inner):is(.profile-deco-noir, .profile-deco-aurum, .profile-deco-bloom, .profile-deco-abyss, .profile-deco-ember, .profile-deco-arcade) :is(.pp-tab, .up-tab, .pp-action-btn, .adp-play-btn, .pp-username-input) {
+  font-family: var(--pd-font-body);
+}
+
+:is(#profile-page, .adp-modal-inner):is(.profile-deco-noir, .profile-deco-aurum, .profile-deco-bloom, .profile-deco-abyss, .profile-deco-ember, .profile-deco-arcade) :is(.pp-username, .pp-username-input, .adp-title, .pp-section-title, .up-section-title) {
+  font-family: var(--pd-font-heading);
+  font-weight: var(--pd-weight, 700);
+  letter-spacing: var(--pd-spacing, 0);
 }
 
 /* ── Общая "рамка" контейнера + фон.
@@ -3212,8 +3256,10 @@ html.perf-mode .adp-modal-inner.profile-deco-gas_haze>.gas-track {
    диагональная штриховка-скан. */
 #profile-page.profile-deco-noir,
 .adp-modal-inner.profile-deco-noir {
-  --pd-font-body: 'Space Mono', monospace;
-  --pd-font-heading: 'Space Mono', monospace;
+  --pd-font-body: "Profile Onest", Arial, sans-serif;
+  --pd-font-heading: "Wix Madefor Display", Arial, sans-serif;
+  --pd-weight: 800;
+  --pd-spacing: -0.025em;
   --accent-primary: #f2f2f2;
   --accent-secondary: #9a9a9a;
   --accent-tertiary: #4d4d4d;
@@ -3274,8 +3320,10 @@ html.perf-mode .adp-modal-inner.profile-deco-gas_haze>.gas-track {
    гравированная рамка по периметру. */
 #profile-page.profile-deco-aurum,
 .adp-modal-inner.profile-deco-aurum {
-  --pd-font-body: 'Cormorant Garamond', serif;
-  --pd-font-heading: 'Cinzel', serif;
+  --pd-font-body: "Profile Manrope", Arial, sans-serif;
+  --pd-font-heading: "Georgia", "Times New Roman", serif;
+  --pd-weight: 700;
+  --pd-spacing: 0.015em;
   --accent-primary: #d4af37;
   --accent-secondary: #f5e1a4;
   --accent-tertiary: #8a6d1f;
@@ -3355,8 +3403,10 @@ html.perf-mode .adp-modal-inner.profile-deco-gas_haze>.gas-track {
    плавающие световые пятна. */
 #profile-page.profile-deco-bloom,
 .adp-modal-inner.profile-deco-bloom {
-  --pd-font-body: 'Comfortaa', sans-serif;
-  --pd-font-heading: 'Comfortaa', sans-serif;
+  --pd-font-body: "Profile Onest", Arial, sans-serif;
+  --pd-font-heading: "Profile Manrope", Arial, sans-serif;
+  --pd-weight: 800;
+  --pd-spacing: -0.02em;
   --accent-primary: #ff8fc7;
   --accent-secondary: #c9a6ff;
   --accent-tertiary: #ffd6ec;
@@ -3435,8 +3485,10 @@ html.perf-mode .adp-modal-inner.profile-deco-gas_haze>.gas-track {
    в толще воды, лёгкое волновое свечение. */
 #profile-page.profile-deco-abyss,
 .adp-modal-inner.profile-deco-abyss {
-  --pd-font-body: 'Quicksand', sans-serif;
-  --pd-font-heading: 'Quicksand', sans-serif;
+  --pd-font-body: "Profile Manrope", Arial, sans-serif;
+  --pd-font-heading: "Profile Exo 2", Arial, sans-serif;
+  --pd-weight: 650;
+  --pd-spacing: 0.01em;
   --accent-primary: #21e6c1;
   --accent-secondary: #0072ff;
   --accent-tertiary: #00334d;
@@ -3524,8 +3576,10 @@ html.perf-mode .adp-modal-inner.profile-deco-gas_haze>.gas-track {
    поднимающиеся искры. */
 #profile-page.profile-deco-ember,
 .adp-modal-inner.profile-deco-ember {
-  --pd-font-body: 'Oswald', sans-serif;
-  --pd-font-heading: 'Bebas Neue', sans-serif;
+  --pd-font-body: "Profile Exo 2", Arial, sans-serif;
+  --pd-font-heading: "Profile Russo One", Arial, sans-serif;
+  --pd-weight: 400;
+  --pd-spacing: 0.015em;
   --accent-primary: #ff4d1c;
   --accent-secondary: #ffb700;
   --accent-tertiary: #5c1500;
@@ -3695,6 +3749,14 @@ html.perf-mode .adp-modal-inner.profile-deco-gas_haze>.gas-track {
    04. Аркадный профиль
    ============================================================ */
 
+#profile-page.profile-deco-arcade,
+.adp-modal-inner.profile-deco-arcade {
+  --pd-font-body: "Profile Onest", Arial, sans-serif;
+  --pd-font-heading: "Profile Unbounded", Arial, sans-serif;
+  --pd-weight: 650;
+  --pd-spacing: -0.02em;
+}
+
 .adp-modal-inner.profile-deco-arcade {
   background: var(--bg-primary);
 }
@@ -3744,7 +3806,7 @@ html.perf-mode .adp-modal-inner.profile-deco-gas_haze>.gas-track {
 
 #profile-page.profile-deco-arcade .pp-username,
 .adp-modal-inner.profile-deco-arcade .adp-title {
-  letter-spacing: 2px;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
   text-shadow: 0 0 8px rgba(46, 242, 255, 0.7), 2px 2px 0 rgba(255, 61, 240, 0.75);
 }
