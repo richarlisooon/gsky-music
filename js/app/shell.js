@@ -155,6 +155,15 @@ function ensurePageResources(pageId) {
     return promise;
 }
 
+function readPageHash() {
+    const hash = window.location.hash.substring(1);
+    if (!PREMIA_TAB_ENABLED && hash.split('?')[0] === 'premia') {
+        history.replaceState(history.state, '', '#main');
+        return 'main';
+    }
+    return hash;
+}
+
 async function transitionToPage(pageId, params = null) {
     if (isTransitioning) return;
 
@@ -379,7 +388,7 @@ function updateUrlWithParams(page, params) {
     }
 }
 window.addEventListener('popstate', function(event) {
-    const hash = window.location.hash.substring(1);
+    const hash = readPageHash();
 
     // Если модалка деталей альбома открыта и URL уже НЕ указывает на альбом с id —
     // просто закрываем модалку, страница под ней уже на месте
@@ -725,7 +734,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     loadSelectedTagsFromStorage();
 
     // 3. Получаем целевую страницу из hash (единственное место чтения хэша)
-    const hash = window.location.hash.substring(1);
+    const hash = readPageHash();
     let targetPage = 'main';
     let targetParams = null;
 
