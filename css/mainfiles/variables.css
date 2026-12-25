@@ -39,6 +39,72 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Регистрация цветовых CSS-переменных темы как <color>, чтобы браузер мог
+   плавно интерполировать их (включая градиенты, свечения, рамки и фоны)
+   при смене темы в фулл-плеере, деталях альбома и профиле. */
+@property --accent-primary     { syntax: '<color>'; inherits: true; initial-value: #00ff9d; }
+@property --accent-secondary   { syntax: '<color>'; inherits: true; initial-value: #7a04eb; }
+@property --accent-tertiary    { syntax: '<color>'; inherits: true; initial-value: #ff00ff; }
+@property --accent-glow        { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.5); }
+@property --accent-glow-strong { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.9); }
+@property --gradient-start     { syntax: '<color>'; inherits: true; initial-value: #00ff9d; }
+@property --gradient-end       { syntax: '<color>'; inherits: true; initial-value: #7a04eb; }
+@property --bg-primary         { syntax: '<color>'; inherits: true; initial-value: #0a0a14; }
+@property --bg-secondary       { syntax: '<color>'; inherits: true; initial-value: #0a0a0a; }
+@property --bg-card            { syntax: '<color>'; inherits: true; initial-value: rgba(20, 20, 40, 0.8); }
+@property --bg-overlay         { syntax: '<color>'; inherits: true; initial-value: rgba(10, 10, 20, 0.95); }
+@property --border-color       { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.3); }
+@property --shadow-color       { syntax: '<color>'; inherits: true; initial-value: rgba(122, 4, 235, 0.4); }
+@property --progress-color     { syntax: '<color>'; inherits: true; initial-value: #00ff9d; }
+@property --btn-text-color     { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --text-on-primary    { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --text-on-secondary  { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --accent-05          { syntax: '<color>'; inherits: true; initial-value: #0a161b; }
+@property --accent-10          { syntax: '<color>'; inherits: true; initial-value: #092222; }
+@property --accent-15          { syntax: '<color>'; inherits: true; initial-value: #082f29; }
+@property --accent-20          { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.20); }
+@property --accent-25          { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.25); }
+@property --accent-30          { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.30); }
+@property --accent-40          { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.40); }
+@property --accent-50          { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.50); }
+@property --accent-60          { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.60); }
+@property --accent-70          { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.70); }
+@property --accent-80          { syntax: '<color>'; inherits: true; initial-value: rgba(0, 255, 157, 0.80); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transitions-ready:not(.perf-mode) {
+    transition:
+      --accent-primary     0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-secondary   0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-tertiary    0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-glow        0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-glow-strong 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --gradient-start     0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --gradient-end       0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --bg-primary         0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --bg-secondary       0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --bg-card            0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --bg-overlay         0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --border-color       0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --shadow-color       0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --progress-color     0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --btn-text-color     0.5s ease,
+      --text-on-primary    0.5s ease,
+      --text-on-secondary  0.5s ease,
+      --accent-05          0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-10          0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-15          0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-20          0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-25          0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-30          0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-40          0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-50          0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-60          0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-70          0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      --accent-80          0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
 :root {
   /* Типографика: общий шрифт сайта и отдельный шрифт чата */
   --font-primary: "Wix Madefor Text", Arial, sans-serif;

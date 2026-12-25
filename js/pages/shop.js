@@ -466,7 +466,7 @@ const ShopManager = (() => {
     }
 
     // ── Применение визуальных эффектов к своему аватару/карточке ──
-    function applyEquippedVisuals() {
+    function applyEquippedVisuals(opts = {}) {
         window.NickColors?.setMine(_state.equipped_nick_color);
         const frame = _state.equipped_frame;
         const wraps = [
@@ -502,15 +502,25 @@ const ShopManager = (() => {
                 .forEach(el => applyNickColorClass(el, _state.equipped_nick_color));
         }
 
-        // Оформление профиля — применяется ко всей странице своего профиля
+        // Оформление профиля — применяется ко всей странице своего профиля.
+        // Не снимаем и не навешиваем заново тот же самый класс, чтобы браузер
+        // не сбрасывал растрированный слой ::before и анимации при каждом входе.
         const profileTheme = _state.equipped_profile_theme;
         const profileEl = document.getElementById('profile-page');
         if (profileEl) {
-            SHOP_PROFILE_THEMES.forEach(p => profileEl.classList.remove('profile-deco-' + p.id));
-            SHOP_ACH_PROFILE.forEach(p => profileEl.classList.remove('profile-deco-' + p.id));
-            if (profileTheme) profileEl.classList.add('profile-deco-' + profileTheme);
+            const targetClass = profileTheme ? ('profile-deco-' + profileTheme) : null;
+            [...profileEl.classList].forEach(c => {
+                if (c.startsWith('profile-deco-') && c !== targetClass) {
+                    profileEl.classList.remove(c);
+                }
+            });
+            if (targetClass && !profileEl.classList.contains(targetClass)) {
+                profileEl.classList.add(targetClass);
+            }
         }
-        if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
+        if (!opts.skipCoverTheme && typeof updateProfileCoverTheme === 'function') {
+            updateProfileCoverTheme();
+        }
     }
 
     return {
@@ -568,10 +578,14 @@ function applyShopVisualsToProfileModal(user) {
     // Оформление профиля артиста/пользователя (публичный просмотр) — на весь модал
     const modalInnerEl = document.querySelector('#user-profile-page .adp-modal-inner');
     if (modalInnerEl) {
-        SHOP_PROFILE_THEMES.forEach(p => modalInnerEl.classList.remove('profile-deco-' + p.id));
-        SHOP_ACH_PROFILE.forEach(p => modalInnerEl.classList.remove('profile-deco-' + p.id));
-        if (user && user.equipped_profile_theme) {
-            modalInnerEl.classList.add('profile-deco-' + user.equipped_profile_theme);
+        const targetClass = (user && user.equipped_profile_theme) ? ('profile-deco-' + user.equipped_profile_theme) : null;
+        [...modalInnerEl.classList].forEach(c => {
+            if (c.startsWith('profile-deco-') && c !== targetClass) {
+                modalInnerEl.classList.remove(c);
+            }
+        });
+        if (targetClass && !modalInnerEl.classList.contains(targetClass)) {
+            modalInnerEl.classList.add(targetClass);
         }
         syncGasScene(modalInnerEl);
     }

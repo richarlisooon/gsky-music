@@ -105,8 +105,8 @@ const _lazyPageResources = {
     rate: { templateId: 'rate-page' },
     rewards: { templateId: 'rewards-page' },
     chat: { templateId: 'chat-page' },
-    settings: { scripts: ['js/pages/settings.js?v=annual-1'] },
-    shop: { scripts: ['js/pages/settings.js?v=annual-1', 'js/pages/shop-page.js?v=annual-1'] },
+    settings: { scripts: ['js/pages/settings.js?v=shop-redesign-1'] },
+    shop: { scripts: ['js/pages/settings.js?v=shop-redesign-1', 'js/pages/shop-page.js?v=shop-redesign-2'] },
     premia: { scripts: ['js/pages/premia.js?v=release-looks-1'] }
 };
 
@@ -199,7 +199,7 @@ async function transitionToPage(pageId, params = null) {
         }
 
         currentPage.classList.add('page-transition-out');
-        await sleep(250);
+        await sleep(220);
 
         // Снимаем фиксацию body — скролл вернётся к 0 (новая страница)
         if (!isMobileTransition) {
@@ -313,12 +313,16 @@ async function transitionToPage(pageId, params = null) {
         animatePageContent(targetPage);
 
         // Снимаем visibility ПОСЛЕ добавления класса анимации,
-        // чтобы браузер не рендерил страницу без анимации ни на один кадр
+        // чтобы браузер не рендерил страницу без анимации ни на один кадр.
+        // Тему профиля переключаем в этом же кадре, чтобы она не менялась заранее на пустом экране.
         requestAnimationFrame(() => {
             targetPage.style.visibility = '';
+            if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
         });
 
-        setTimeout(() => targetPage.classList.remove('page-transition'), 500);
+        const transitionDuration = targetPage.id === 'profile-page' ? 820
+            : (targetPage.id === 'main-page' ? 650 : 700);
+        setTimeout(() => targetPage.classList.remove('page-transition'), transitionDuration);
     }
 
     if (params) {
@@ -342,9 +346,8 @@ async function transitionToPage(pageId, params = null) {
         const savedY = parseInt(sessionStorage.getItem('scrollY_' + targetId) || '0', 10);
         if (savedY > 0) window.scrollTo({ top: savedY, behavior: 'instant' });
     }
-    // Страница уже сменилась — пересчитываем тему профиля (раньше это делалось
-    // до конца async-перехода, и тема профиля залипала до следующей навигации)
-    if (typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
+    // Если targetPage не было (например, fallback) — всё равно обновим тему профиля
+    if (!targetPage && typeof updateProfileCoverTheme === 'function') updateProfileCoverTheme();
 }
 
 

@@ -1,40 +1,24 @@
 /* ============================================================
-   НАГРАДЫ — «Церемония на сцене» G-SKY
-   Мир: ночная сцена. Софиты, афиша-постер главной награды,
-   виниловые конверты (пластинка выезжает при наведении),
-   перфорированные билеты сезона/архива, бегущая строка номинаций.
-   Адаптируется к темам сайта через --accent-* / --bg-* / --font-*.
-   Хуки фильтров (rewards.js) сохранены: .rw-card[data-category],
-   .rw-filter[data-filter], [data-year-block], #rewards-filter-status.
+   G-SKY MUSIC AWARDS — ЦЕРЕМОНИЯ И ЗАЛ СЛАВЫ (с нуля)
+   Чистая кинематографичная сцена: парящая эмблема, переключатель
+   сезонов, пьедестал «Трека года» с ореолом обложки, высокие
+   стеклянные постер-карточки с 3D-откликом и световым бликом
+   за курсором. Полностью подстраивается под активную тему сайта.
    ============================================================ */
 
-/* 01. Основа и токены */
 #rewards-page {
-  --rw-line: var(--accent-20);
-  --rw-line-soft: var(--accent-10);
-  --rw-surface: var(--bg-card);
-  --rw-solid: var(--bg-overlay);
-  --rw-ink: var(--text-primary);
-  --rw-ink-2: var(--text-secondary);
-  --rw-ink-3: var(--text-muted);
-  --rw-accent: var(--accent-primary);
-  --rw-on-accent: var(--text-on-primary, #000);
-  --rw-display: var(--font-heading, var(--font-primary));
-  --rw-ease: cubic-bezier(.16, 1, .3, 1);
-  --rw-laurel: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M24 50C14 42 12 28 18 16M40 50c10-8 12-22 6-34'/><path d='M18 22l-7-2M16 30l-7 0M18 38l-7 2M46 22l7-2M48 30l7 0M46 38l7 2'/><path d='M32 20l4 8 9 1-6.5 6 1.5 9-8-4.5-8 4.5 1.5-9-6.5-6 9-1Z' fill='black' stroke='none'/></svg>");
-  --rw-ico-track: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 18V5l12-2v13'/><circle cx='6' cy='18' r='3'/><circle cx='18' cy='16' r='3'/></svg>");
-  --rw-ico-album: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='2.5'/></svg>");
-  --rw-ico-artist: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='9' y='2' width='6' height='12' rx='3'/><path d='M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8'/></svg>");
-  --rw-ico-cover: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='3'/><circle cx='9' cy='9' r='2'/><path d='m21 15-5-5-11 11'/></svg>");
+  --aw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --aw-border: rgba(255, 255, 255, 0.09);
+  --aw-border-accent: var(--accent-30, rgba(0, 255, 157, 0.3));
 
   flex-shrink: 0;
   min-height: 100dvh;
-  padding-bottom: 120px;
-  background: transparent;
-  color: var(--rw-ink);
+  padding-bottom: 160px;
+  color: var(--text-primary, #fff);
   font-family: var(--font-primary);
   font-variant-numeric: tabular-nums;
-  caret-color: var(--rw-accent);
+  position: relative;
+  overflow-x: clip;
 }
 
 #rewards-page *,
@@ -47,859 +31,766 @@
   display: none !important;
 }
 
-#rewards-page ::selection {
-  background: var(--accent-30);
-  color: var(--rw-ink);
-}
-
-.rewards-wrap {
-  max-width: 1700px;
-  margin: 0 auto;
-  padding: 28px 24px 0;
-}
-
-/* 02. Сцена */
-.rw-stage {
-  display: block;
+.aw-shell {
   position: relative;
-  overflow: hidden;
-  border: 1px solid var(--rw-line);
-  border-radius: 24px;
-  background:
-    radial-gradient(120% 90% at 50% 108%, var(--accent-15), transparent 62%),
-    linear-gradient(180deg, var(--rw-line-soft), transparent 58%),
-    var(--rw-surface);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .05);
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 40px 28px 0;
 }
 
-.rw-stage-beams {
+/* Мягкое атмосферное свечение сверху по центру */
+.aw-ambient {
   position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(102deg, transparent 40%, var(--rw-line-soft) 46%, transparent 55%),
-    linear-gradient(258deg, transparent 40%, var(--rw-line-soft) 46%, transparent 55%);
-  pointer-events: none;
-}
-
-.rw-stage::after {
-  position: absolute;
-  top: 50%;
+  top: -80px;
   left: 50%;
-  width: 420px;
-  height: 420px;
-  transform: translate(-50%, -50%);
-  background: var(--rw-accent);
-  opacity: .07;
-  -webkit-mask: var(--rw-laurel) center / contain no-repeat;
-  mask: var(--rw-laurel) center / contain no-repeat;
-  content: "";
+  width: min(960px, 110vw);
+  height: 460px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 52% 65% at 50% 25%, var(--accent-20), transparent 72%),
+    radial-gradient(ellipse 36% 45% at 62% 35%, var(--shadow-color), transparent 70%);
   pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
 }
 
-.rw-stage-inner {
+/* ============================================================
+   01. ЦЕНТРАЛЬНАЯ ШАПКА ЦЕРЕМОНИИ
+   ============================================================ */
+.aw-header {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 48px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: 56px 48px 44px;
+  text-align: center;
+  margin-bottom: 38px;
 }
 
-.rw-stage-copy { container-type: inline-size; min-width: 0; }
-.rw-title {
-  overflow-wrap: anywhere;
-  margin: 0;
-  color: var(--rw-ink);
-  font-family: var(--rw-display);
-  font-size: clamp(26px, 6vw, 84px);
-  font-size: min(11.5cqw, 84px);
+.aw-emblem {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.16), transparent 60%),
+    linear-gradient(145deg, var(--accent-20), rgba(14, 14, 24, 0.85));
+  border: 1px solid var(--accent-40);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45),
+    0 0 32px var(--accent-25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: var(--accent-primary);
+}
+
+.aw-emblem svg {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 0 10px var(--accent-glow));
+}
+
+.aw-kicker {
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: -.02em;
-  line-height: .95;
+  letter-spacing: 0.26em;
   text-transform: uppercase;
-  animation: rw-title-enter .6s var(--rw-ease) both;
+  color: var(--accent-primary);
+  margin: 0 0 10px;
 }
 
-.rw-title span {
-  display: block;
-  color: var(--rw-accent);
+.aw-title {
+  margin: 0;
+  font-family: var(--font-heading, var(--font-primary));
+  font-size: clamp(36px, 6vw, 72px);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.62) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-.rw-lede {
-  max-width: 52ch;
-  margin: 18px 0 28px;
-  color: var(--rw-ink-2);
+.aw-subtitle {
+  max-width: 48ch;
+  margin: 14px 0 30px;
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.55;
+  color: var(--text-secondary);
 }
 
-.rw-cta {
+/* Переключатель сезонов — стеклянная капсула */
+.aw-season-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 24px;
-  border-radius: 12px;
-  background: var(--rw-accent);
-  color: var(--rw-on-accent);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-decoration: none;
-  box-shadow: 0 8px 24px var(--accent-20);
-  transition: box-shadow .2s ease, transform .2s var(--rw-ease);
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--aw-border);
+  background: rgba(14, 14, 24, 0.72);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.rw-cta:hover {
-  box-shadow: 0 12px 32px var(--accent-30);
-  transform: translateY(-2px);
-}
-
-/* Билет сезона */
-.rw-ticket {
+.aw-season-btn {
   position: relative;
-  padding: 22px 22px 22px 34px;
-  border: 1px solid var(--rw-line);
-  border-radius: 16px;
-  background: var(--rw-solid);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
-}
-
-.rw-ticket::before {
-  position: absolute;
-  top: 12px;
-  bottom: 12px;
-  left: 16px;
-  border-left: 2px dashed var(--rw-line);
-  content: "";
-}
-
-.rw-ticket-label {
-  color: var(--rw-ink-3);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-}
-
-.rw-ticket-year {
-  display: block;
-  margin: 8px 0 16px;
-  color: var(--rw-accent);
-  font-family: var(--rw-display);
-  font-size: 56px;
-  font-weight: 800;
-  letter-spacing: -.03em;
-  line-height: 1;
-}
-
-.rw-ticket-stats {
-  margin: 0 0 14px;
-}
-
-.rw-ticket-stats>div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 9px 0;
-  border-top: 1px solid var(--rw-line-soft);
-}
-
-.rw-ticket-stats dt {
-  color: var(--rw-ink-3);
-  font-size: 12px;
-}
-
-.rw-ticket-stats dd {
-  margin: 0;
-  color: var(--rw-accent);
-  font-family: var(--rw-display);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.rw-ticket-archive {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  color: var(--rw-ink-3);
-  font-size: 11px;
+  height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-heading, var(--font-primary));
+  font-size: 14px;
   font-weight: 700;
-  text-decoration: none;
-  transition: color .2s ease;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 0.25s ease, background 0.25s ease, transform 0.2s var(--aw-ease), box-shadow 0.25s ease;
 }
 
-.rw-ticket-archive:hover {
-  color: var(--rw-accent);
+.aw-season-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
 }
 
-/* Бегущая строка номинаций */
-.rw-marquee {
+.aw-season-btn:active {
+  transform: scale(0.96);
+}
+
+.aw-season-btn.is-active {
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+  box-shadow: 0 6px 22px var(--accent-35, var(--accent-30));
+}
+
+.aw-season-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 0 8px var(--accent-primary);
+}
+
+.aw-season-btn.is-active .aw-season-dot {
+  background: currentColor;
+  box-shadow: none;
+}
+
+/* ============================================================
+   02. ПЬЕДЕСТАЛ ГЛАВНОЙ НАГРАДЫ («ТРЕК ГОДА»)
+   ============================================================ */
+.aw-stage {
   position: relative;
   z-index: 1;
+}
+
+.aw-podium {
+  position: relative;
   overflow: hidden;
-  border-top: 1px solid var(--rw-line);
-  background: var(--rw-line-soft);
-  padding: 12px 0;
-}
-
-/* Строка-программа: статичная, читается целиком, без автопрокрутки */
-.rw-marquee-track {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 10px 26px;
-  padding: 0 16px;
+  gap: 44px;
+  padding: 40px 46px;
+  border-radius: 30px;
+  border: 1px solid var(--aw-border-accent);
+  background: rgba(12, 12, 22, 0.72);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  margin-bottom: 34px;
+  transition: transform 0.4s var(--aw-ease), border-color 0.3s ease, box-shadow 0.4s ease;
 }
 
-.rw-marquee-track span {
-  color: var(--rw-ink-3);
-  font-family: var(--rw-display);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+.aw-podium:hover {
+  border-color: var(--accent-60);
+  box-shadow:
+    0 34px 80px rgba(0, 0, 0, 0.62),
+    0 0 42px var(--accent-20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
-.rw-marquee-track i {
-  color: var(--rw-accent);
-  font-style: normal;
+/* Размытое цветовое свечение из обложки на всю сцену */
+.aw-podium-glow {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(52px) saturate(1.6) brightness(0.42);
+  transform: scale(1.12);
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.8s var(--aw-ease);
 }
 
-/* 03. Фильтры */
-.rewards-filter-bar {
-  position: sticky;
-  top: 58px;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 20px;
-  padding: 10px;
-  border: 1px solid var(--rw-line);
-  border-radius: 14px;
-  background: var(--rw-solid);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+.aw-podium:hover .aw-podium-glow {
+  transform: scale(1.18);
 }
 
-.rewards-filters {
-  display: flex;
-  gap: 6px;
+/* Виньетка и курсорный свет */
+.aw-podium::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(520px circle at var(--mx, 30%) var(--my, 30%), rgba(255, 255, 255, 0.08), transparent 60%),
+    linear-gradient(105deg, rgba(8, 8, 16, 0.25) 0%, rgba(8, 8, 16, 0.84) 58%, rgba(8, 8, 16, 0.92) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.aw-podium-cover-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 24px 54px rgba(0, 0, 0, 0.65),
+    0 0 40px var(--accent-25);
+  background: var(--bg-secondary);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out, box-shadow 0.35s ease;
+}
+
+.aw-podium-cover-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.aw-podium-info {
+  position: relative;
+  z-index: 2;
   min-width: 0;
 }
 
-.rw-filter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--rw-ink-3);
-  font-family: var(--font-primary);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .03em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s var(--rw-ease);
-}
-
-.rw-filter::before {
-  width: 15px;
-  height: 15px;
-  flex: 0 0 auto;
-  background: currentColor;
-  opacity: .85;
-  -webkit-mask: var(--rw-ico-track) center / contain no-repeat;
-  mask: var(--rw-ico-track) center / contain no-repeat;
-  content: "";
-}
-
-.rw-filter[data-filter="all"]::before {
-  -webkit-mask-image: var(--rw-laurel);
-  mask-image: var(--rw-laurel);
-}
-
-.rw-filter[data-filter="album"]::before {
-  -webkit-mask-image: var(--rw-ico-album);
-  mask-image: var(--rw-ico-album);
-}
-
-.rw-filter[data-filter="artist"]::before {
-  -webkit-mask-image: var(--rw-ico-artist);
-  mask-image: var(--rw-ico-artist);
-}
-
-.rw-filter[data-filter="cover"]::before {
-  -webkit-mask-image: var(--rw-ico-cover);
-  mask-image: var(--rw-ico-cover);
-}
-
-.rw-filter span {
-  color: currentColor;
-  font-size: 10px;
-  opacity: .6;
-}
-
-.rw-filter:hover {
-  border-color: var(--rw-line);
-  background: var(--rw-line-soft);
-  color: var(--rw-ink);
-}
-
-.rw-filter:active {
-  transform: scale(.97);
-}
-
-.rw-filter.is-active {
-  border-color: transparent;
-  background: var(--rw-accent);
-  color: var(--rw-on-accent);
-}
-
-.rw-filter.is-active span {
-  opacity: .7;
-}
-
-.rewards-filter-status {
-  flex: 0 0 auto;
-  margin: 0 8px 0 0;
-  color: var(--rw-ink-3);
-  font-size: 11px;
-}
-
-/* 04. Сезоны / слэйт */
-.rw-year-block {
-  padding-top: 48px;
-  scroll-margin-top: 138px;
-}
-
-.rw-slate {
+.aw-podium-badges {
   display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 28px;
-  margin-bottom: 24px;
-  padding: 0 4px 16px;
-  border-bottom: 1px solid var(--rw-line);
-}
-
-.rw-slate-left {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-}
-
-.rw-year-num {
-  margin: 0;
-  color: var(--rw-accent);
-  font-family: var(--rw-display);
-  font-size: 48px;
-  font-weight: 800;
-  letter-spacing: -.03em;
-  line-height: 1;
-}
-
-.rw-slate-chip {
-  padding: 5px 12px;
-  border: 1px solid var(--rw-line);
-  border-radius: 999px;
-  color: var(--rw-ink-3);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-
-.rw-year-summary {
-  margin: 0;
-  color: var(--rw-ink-3);
-  font-size: 11px;
-  letter-spacing: .06em;
-  line-height: 1.65;
-  text-align: right;
-  text-transform: uppercase;
-}
-
-/* 05. Постер главной награды */
-.rw-poster-row {
+  gap: 10px;
   margin-bottom: 18px;
 }
 
-.rw-card--poster {
-  position: relative;
-  display: block;
-  min-height: 440px;
-  overflow: hidden;
-  border: 1px solid var(--rw-line);
-  border-radius: 20px;
-  background: var(--rw-surface);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
-  transition: border-color .2s ease, box-shadow .25s ease, transform .25s var(--rw-ease);
+.aw-crown-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 22px var(--accent-30);
 }
 
-.rw-card--poster:hover {
-  border-color: var(--accent-40);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, .55);
-  transform: translateY(-4px);
+.aw-crown-tag svg {
+  width: 14px;
+  height: 14px;
 }
 
-.rw-card--poster .rw-card-cover {
-  position: absolute;
-  inset: 0;
-  background-position: center;
-  background-size: cover;
-  transition: background-size .6s var(--rw-ease);
+.aw-year-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-.rw-card--poster:hover .rw-card-cover {
-  background-size: 106%;
+.aw-podium-title {
+  margin: 0 0 12px;
+  font-family: var(--font-heading, var(--font-primary));
+  font-size: clamp(32px, 4.4vw, 56px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
 }
 
-.rw-card--poster .rw-card-cover::after {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, .18), rgba(0, 0, 0, .55) 62%, rgba(0, 0, 0, .82));
-  content: "";
+.aw-podium-artist {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
 }
 
-.rw-card-place {
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  z-index: 2;
+.aw-podium-divider {
+  width: 72px;
+  height: 3px;
+  border-radius: 999px;
+  margin: 24px 0 16px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+}
+
+.aw-podium-caption {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.58);
+  letter-spacing: 0.04em;
+}
+
+/* ============================================================
+   03. ФИЛЬТРЫ КАТЕГОРИЙ (КОМПАКТНАЯ ЛИНИЯ НАД ГАЛЕРЕЕЙ)
+   ============================================================ */
+.aw-gallery-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.aw-gallery-heading {
+  margin: 0;
+  font-family: var(--font-heading, var(--font-primary));
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.aw-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.aw-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 14px;
-  border: 1px solid rgba(255, 255, 255, .18);
+  height: 34px;
+  padding: 0 14px;
   border-radius: 999px;
-  background: var(--rw-accent);
-  color: var(--rw-on-accent);
+  border: 1px solid var(--aw-border);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+  font-family: var(--font-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s var(--aw-ease);
+}
+
+.aw-chip span {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.aw-chip:hover {
+  border-color: var(--accent-40);
+  color: #fff;
+  background: var(--accent-10);
+}
+
+.aw-chip.is-active {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+  font-weight: 700;
+  box-shadow: 0 4px 16px var(--accent-30);
+}
+
+.aw-chip.is-active span {
+  opacity: 0.8;
+}
+
+/* ============================================================
+   04. МУЗЕЙНЫЕ ПОСТЕР-КАРТОЧКИ ЛАУРЕАТОВ
+   ============================================================ */
+.aw-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.aw-poster {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--aw-border);
+  background: #0d0d16;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.3s var(--aw-ease), border-color 0.25s ease, box-shadow 0.35s ease;
+  isolation: isolate;
+}
+
+.aw-poster--clickable {
+  cursor: pointer;
+}
+
+.aw-poster:hover {
+  border-color: var(--accent-50);
+  box-shadow:
+    0 24px 54px rgba(0, 0, 0, 0.62),
+    0 0 30px var(--accent-20);
+}
+
+/* Полнокадровая обложка */
+.aw-poster-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.65s var(--aw-ease), filter 0.4s ease;
+  z-index: 0;
+}
+
+.aw-poster--artist .aw-poster-img {
+  object-position: center top;
+}
+
+.aw-poster:hover .aw-poster-img {
+  transform: scale(1.08);
+}
+
+/* Кинематографичный градиент снизу + курсорный блик сверху */
+.aw-poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(320px circle at var(--mx, 50%) var(--my, 20%), rgba(255, 255, 255, 0.14), transparent 58%),
+    linear-gradient(180deg, rgba(6, 6, 14, 0.32) 0%, rgba(6, 6, 14, 0.05) 32%, rgba(6, 6, 14, 0.72) 68%, rgba(6, 6, 14, 0.96) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.aw-poster-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.aw-poster-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(10, 10, 18, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--accent-primary);
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: .1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
 }
 
-.rw-card-place::before {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  background: currentColor;
-  -webkit-mask: var(--rw-laurel) center / contain no-repeat;
-  mask: var(--rw-laurel) center / contain no-repeat;
-  content: "";
+.aw-poster-cat svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
 }
 
-.rw-card--poster .rw-card-body {
+.aw-poster-year {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(10, 10, 18, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.aw-poster-bottom {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 1;
-  padding: 28px 32px;
+  z-index: 2;
+  padding: 20px 20px 22px;
 }
 
-.rw-card-topline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-  color: var(--rw-accent);
-  font-size: 10px;
+.aw-poster-title {
+  margin: 0 0 5px;
+  font-family: var(--font-heading, var(--font-primary));
+  font-size: 21px;
   font-weight: 800;
-  letter-spacing: .12em;
-  line-height: 1.4;
-  text-transform: uppercase;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
 }
 
-.rw-card-topline span:first-child {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.rw-card-topline span:first-child::before {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  background: currentColor;
-  -webkit-mask: var(--rw-ico-track) center / contain no-repeat;
-  mask: var(--rw-ico-track) center / contain no-repeat;
-  content: "";
-}
-
-.rw-card--album .rw-card-topline span:first-child::before {
-  -webkit-mask-image: var(--rw-ico-album);
-  mask-image: var(--rw-ico-album);
-}
-
-.rw-card--artist .rw-card-topline span:first-child::before {
-  -webkit-mask-image: var(--rw-ico-artist);
-  mask-image: var(--rw-ico-artist);
-}
-
-.rw-card--cover .rw-card-topline span:first-child::before {
-  -webkit-mask-image: var(--rw-ico-cover);
-  mask-image: var(--rw-ico-cover);
-}
-
-.rw-card:not(.rw-card--past) .rw-card-topline span:last-child {
-  display: none;
-}
-
-.rw-card-winner {
-  overflow: hidden;
-  margin: 0 0 6px;
-  color: var(--rw-ink-2);
-  font-size: 13px;
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rw-card-title {
-  overflow: hidden;
+.aw-poster-sub {
   margin: 0;
-  color: var(--rw-ink);
-  font-family: var(--rw-display);
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-  line-height: 1.2;
-  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
   white-space: nowrap;
-}
-
-.rw-card--poster .rw-card-title {
-  font-size: clamp(32px, 4vw, 56px);
-  white-space: normal;
-}
-
-/* 06. Виниловая полка */
-.rw-shelf {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.rw-card--sleeve {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.rw-sleeve-art {
-  position: relative;
-  aspect-ratio: 1;
-  transition: transform .3s var(--rw-ease);
-}
-
-.rw-card--sleeve:hover .rw-sleeve-art {
-  transform: translateY(-4px);
-}
-
-.rw-disc {
-  position: absolute;
-  top: 4%;
-  right: 2%;
-  z-index: 0;
-  width: 92%;
-  height: 92%;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle at 50% 50%, #101010 0 2px, #1d1d1d 2px 4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
-  transform: translateX(0);
-  transition: transform .45s var(--rw-ease);
-}
-
-.rw-disc::after {
-  position: absolute;
-  inset: 33%;
-  border-radius: 50%;
-  background: var(--rw-accent);
-  content: "";
-}
-
-.rw-disc::before {
-  position: absolute;
-  inset: 47%;
-  z-index: 1;
-  border-radius: 50%;
-  background: var(--bg-primary);
-  content: "";
-}
-
-.rw-card--sleeve:hover .rw-disc {
-  transform: translateX(30%);
-}
-
-.rw-card--sleeve .rw-card-cover {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  border: 1px solid var(--rw-line);
-  border-radius: 12px;
-  background-color: var(--bg-secondary);
-  background-position: center;
-  background-size: cover;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
-}
-
-.rw-card-cover--avatar {
-  background-position: center top;
-}
-
-.rw-card--sleeve .rw-card-body {
-  padding: 14px 4px 0;
-}
-
-.rw-card--sleeve .rw-card-title {
-  font-size: 20px;
-}
-
-/* 07. Архив — билеты */
-.rw-year-block--past {
-  padding-bottom: 48px;
-}
-
-.rw-stubs {
-  display: flex;
-}
-
-.rw-card--stub {
-  position: relative;
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  min-height: 150px;
-  max-width: 560px;
   overflow: hidden;
-  border: 1px solid var(--rw-line);
-  border-radius: 14px;
-  background:
-    radial-gradient(circle 9px at 150px 0, var(--bg-primary) 98%, transparent),
-    radial-gradient(circle 9px at 150px 100%, var(--bg-primary) 98%, transparent),
-    var(--rw-solid);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
-  transition: border-color .2s ease, transform .25s var(--rw-ease);
+  text-overflow: ellipsis;
 }
 
-.rw-card--stub:hover {
-  border-color: var(--accent-40);
-  transform: translateY(-3px);
-}
-
-.rw-card--stub::before {
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 150px;
-  border-left: 2px dashed var(--rw-line);
-  content: "";
-}
-
-.rw-card--stub .rw-card-cover {
-  min-height: 150px;
-  background-position: center;
-  background-size: cover;
-  filter: saturate(.5);
-  transition: filter .2s ease;
-}
-
-.rw-card--stub:hover .rw-card-cover {
-  filter: saturate(.85);
-}
-
-.rw-card--stub .rw-card-body {
-  align-self: center;
-  padding: 20px 22px;
-}
-
-.rw-card--past .rw-card-topline span:last-child {
-  padding: 3px 9px;
-  border: 1px solid var(--rw-line);
+.aw-poster-bar {
+  width: 28px;
+  height: 3px;
   border-radius: 999px;
-  color: var(--rw-ink-3);
-  font-size: 9px;
+  margin-top: 14px;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  transition: width 0.35s var(--aw-ease);
 }
 
-/* 08. Подвал */
-.rewards-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 22px 4px;
-  border-top: 1px solid var(--rw-line);
-  color: var(--rw-ink-3);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-transform: uppercase;
+.aw-poster:hover .aw-poster-bar {
+  width: 64px;
 }
 
-.rewards-footer span:first-child {
+/* ============================================================
+   05. ПУСТОЕ СОСТОЯНИЕ ДЛЯ СЕЗОНА 2026 (ЕСЛИ ЕЩЁ НЕТ ИТОГОВ)
+   ============================================================ */
+.aw-empty-stage {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 64px 32px;
+  border-radius: 30px;
+  border: 1px solid var(--aw-border-accent);
+  background:
+    radial-gradient(ellipse 60% 80% at 50% 0%, var(--accent-15), transparent 70%),
+    rgba(14, 14, 24, 0.72);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.aw-empty-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 20px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-15);
+  border: 1px solid var(--accent-30);
+  color: var(--accent-primary);
+}
+
+.aw-empty-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.aw-empty-stage h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-heading, var(--font-primary));
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  color: #fff;
+}
+
+.aw-empty-stage p {
+  max-width: 44ch;
+  margin: 0 auto 26px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.aw-empty-btn {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
+  height: 44px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  color: var(--btn-text-color, #000);
+  font-family: var(--font-primary);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px var(--accent-30);
+  transition: transform 0.25s var(--aw-ease), box-shadow 0.25s ease;
 }
 
-.rewards-footer span:first-child::before {
-  width: 16px;
-  height: 16px;
-  background: var(--rw-accent);
-  -webkit-mask: var(--rw-laurel) center / contain no-repeat;
-  mask: var(--rw-laurel) center / contain no-repeat;
-  content: "";
+.aw-empty-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px var(--accent-40);
 }
 
-/* 09. Фокус и анимация */
-#rewards-page a:focus-visible,
-#rewards-page button:focus-visible {
-  outline: 2px solid var(--rw-accent);
-  outline-offset: 3px;
+/* ============================================================
+   06. АНИМАЦИИ ВХОДА + PERF-MODE
+   ============================================================ */
+@keyframes awEnterUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-@keyframes rw-title-enter {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.perf-mode) .aw-anim {
+    animation: awEnterUp 0.45s var(--aw-ease) both;
+  }
 }
 
-/* 10. Адаптив */
-@media (max-width: 980px) {
-  .rw-stage-inner {
-    grid-template-columns: minmax(0, 1fr) 250px;
+html.perf-mode .aw-season-tabs,
+html.perf-mode .aw-poster-cat,
+html.perf-mode .aw-poster-year {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.perf-mode .aw-podium-glow {
+  filter: brightness(0.32) !important;
+}
+
+html.perf-mode .aw-podium-cover-wrap,
+html.perf-mode .aw-poster {
+  transform: none !important;
+}
+
+/* ============================================================
+   07. АДАПТИВ
+   ============================================================ */
+@media (max-width: 1040px) {
+  .aw-podium {
+    grid-template-columns: 230px minmax(0, 1fr);
     gap: 28px;
-    padding: 40px 32px 32px;
+    padding: 28px 30px;
   }
 
-  .rw-ticket-year { font-size: 48px; }
-  .rewards-filter-status { display: none; }
-  .rw-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aw-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 720px) {
-  #rewards-page { padding-bottom: 96px; }
-  .rewards-wrap { padding: 16px 12px 0; }
+  #rewards-page {
+    padding-bottom: 120px;
+  }
 
-  .rw-stage-inner {
+  .aw-shell {
+    padding: 22px 14px 0;
+  }
+
+  .aw-header {
+    margin-bottom: 26px;
+  }
+
+  .aw-emblem {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    margin-bottom: 14px;
+  }
+
+  .aw-subtitle {
+    font-size: 13px;
+    margin: 10px 0 20px;
+  }
+
+  .aw-season-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .aw-season-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .aw-season-btn {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .aw-podium {
     grid-template-columns: 1fr;
-    gap: 28px;
-    padding: 30px 22px 26px;
+    gap: 20px;
+    padding: 22px;
+    border-radius: 24px;
+    text-align: center;
   }
 
-  .rw-title { font-size: min(11.5cqw, 60px); }
-  .rw-lede { margin: 14px 0 22px; font-size: 14px; }
-
-  .rw-ticket {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: end;
-    column-gap: 20px;
+  .aw-podium-cover-wrap {
+    max-width: 220px;
+    margin: 0 auto;
   }
 
-  .rw-ticket-year { grid-column: 2; grid-row: 1 / 3; margin: 0; font-size: 44px; }
-  .rw-ticket-stats, .rw-ticket-archive { grid-column: 1; }
-
-  .rewards-filter-bar { top: 54px; padding: 8px; }
-  .rewards-filters { width: 100%; padding: 2px; overflow-x: auto; scrollbar-width: none; }
-  .rewards-filters::-webkit-scrollbar { display: none; }
-
-  .rw-year-block { padding-top: 36px; scroll-margin-top: 122px; }
-  .rw-year-num { font-size: 40px; }
-  .rw-card--poster { min-height: 360px; }
-  .rw-card--poster .rw-card-body { padding: 20px 22px; }
-}
-
-@media (max-width: 520px) {
-  .rw-title { font-size: min(11.5cqw, 48px); }
-  .rw-cta { width: 100%; justify-content: center; }
-
-  .rw-slate { align-items: start; gap: 14px; }
-  .rw-slate-left { flex-direction: column; align-items: start; gap: 8px; }
-  .rw-year-summary { padding-top: 4px; font-size: 9px; }
-
-  .rw-shelf { grid-template-columns: 1fr; gap: 16px; }
-  .rw-card--sleeve { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 14px; align-items: center; }
-  .rw-sleeve-art { aspect-ratio: 1; }
-  .rw-card--sleeve .rw-card-body { padding: 0; }
-  .rw-card--sleeve .rw-card-title { font-size: 18px; white-space: normal; }
-  .rw-card--sleeve:hover .rw-disc { transform: translateX(18%); }
-
-  .rw-card--poster { min-height: 320px; }
-  .rw-card--poster .rw-card-title { font-size: 28px; }
-
-  .rw-card--stub { grid-template-columns: 108px minmax(0, 1fr); }
-  .rw-card--stub::before { left: 108px; }
-  .rw-card--stub { background:
-    radial-gradient(circle 9px at 108px 0, var(--bg-primary) 98%, transparent),
-    radial-gradient(circle 9px at 108px 100%, var(--bg-primary) 98%, transparent),
-    var(--rw-solid); }
-
-  .rewards-footer { flex-direction: column; align-items: start; gap: 8px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #rewards-page *,
-  #rewards-page *::before,
-  #rewards-page *::after {
-    scroll-behavior: auto !important;
-    animation: none !important;
-    transition: none !important;
+  .aw-podium-badges {
+    justify-content: center;
   }
-}
 
-.rw-filter[data-filter="freshman"]::before {
-  mask-image: var(--rw-laurel);
-  -webkit-mask-image: var(--rw-laurel);
-}
-#rw-year-2026 .rw-card-cover img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
-}
-#rw-year-2026 .rw-card-title, #rw-year-2026 .rw-card-winner {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-#rw-year-2026 .rw-card--poster {
-  display: flex;
-  align-items: flex-end;
-  padding-top: 85px;
-  background: #141322;
-  color: #fff;
-}
-#rw-year-2026 .rw-card--poster .rw-card-body { position: relative; width: 100%; }
-#rw-year-2026 .rw-card--poster .rw-card-title { color: white; }
-#rw-year-2026 .rw-card--poster .rw-card-winner { color: #f2f2f2; }
-#rw-year-2026 .rw-card--poster + .rw-card--poster { margin-top: 18px; }
-.rewards-filters { overflow-x: auto; padding: 5px; }
-.rw-filter { flex-shrink: 0; white-space: nowrap; }
-.rw-filter:not(.is-active) { color: var(--rw-ink-2); }
-#rw-year-2026 .rw-card--poster .rw-card-topline { color: #ffda8b; }
+  .aw-podium-divider {
+    margin: 18px auto 12px;
+  }
 
+  .aw-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 
-@media (max-width: 370px) {
-  .rw-ticket { display: block; padding: 18px 22px; }
-  .rw-ticket-year { margin: 8px 0; }
-  .rw-ticket-label { white-space: normal; }
-  .rw-cta { padding-inline: 8px; }
+  .aw-poster {
+    border-radius: 18px;
+  }
+
+  .aw-poster-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .aw-poster-cat {
+    font-size: 9px;
+    padding: 5px 8px;
+  }
+
+  .aw-poster-bottom {
+    padding: 14px;
+  }
+
+  .aw-poster-title {
+    font-size: 16px;
+  }
+
+  .aw-poster-sub {
+    font-size: 12px;
+  }
 }

@@ -845,7 +845,7 @@ if (typeof audioPlayer !== 'undefined' && audioPlayer) {
 const _waveColors = { t: 0, a: '#00eeff', s: '#7a04eb' };
 function _readWaveColors() {
     const now = performance.now();
-    if (now - _waveColors.t > 500) {
+    if (now - _waveColors.t > 120) {
         const cs = getComputedStyle(document.documentElement);
         _waveColors.a = cs.getPropertyValue('--accent-primary').trim() || '#00eeff';
         _waveColors.s = cs.getPropertyValue('--accent-secondary').trim() || '#7a04eb';
@@ -854,22 +854,34 @@ function _readWaveColors() {
     return _waveColors;
 }
 
-function getAccentColor(opacity = 1) {
-    const color = _readWaveColors().a;
-    if (opacity < 1) {
-        const alpha = Math.round(opacity * 255).toString(16).padStart(2, '0');
-        return color + alpha;
+function _waveColorWithAlpha(color, opacity) {
+    if (opacity >= 1) return color;
+    const rgbMatch = color.match(/^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)/i);
+    if (rgbMatch) {
+        return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${opacity})`;
+    }
+    const hex = color.replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(hex)) {
+        const r = parseInt(hex[0] + hex[0], 16);
+        const g = parseInt(hex[1] + hex[1], 16);
+        const b = parseInt(hex[2] + hex[2], 16);
+        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+    }
+    if (/^[0-9a-f]{6}$/i.test(hex)) {
+        const r = parseInt(hex.slice(0, 2), 16);
+        const g = parseInt(hex.slice(2, 4), 16);
+        const b = parseInt(hex.slice(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
     }
     return color;
 }
 
+function getAccentColor(opacity = 1) {
+    return _waveColorWithAlpha(_readWaveColors().a, opacity);
+}
+
 function getSecondaryColor(opacity = 1) {
-    const color = _readWaveColors().s;
-    if (opacity < 1) {
-        const alpha = Math.round(opacity * 255).toString(16).padStart(2, '0');
-        return color + alpha;
-    }
-    return color;
+    return _waveColorWithAlpha(_readWaveColors().s, opacity);
 }
 
 (function () {

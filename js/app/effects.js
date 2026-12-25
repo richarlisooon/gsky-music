@@ -46,7 +46,9 @@ window.switchRatingTab = function(tab) {
 function animatePageContent(page) {
     if (!page) return;
 
-    // Анимируем заголовок страницы всегда, включая мобилку
+    // Анимируем заголовок страницы всегда, включая мобилку.
+    // Каскадное появление секций теперь целиком на CSS (.page-transition в base.css / home.css / profile.css),
+    // без задержек setTimeout и двойного прыжка карточек.
     const pageTitle = page.querySelector('.page-title-h2, .page-title, .rating-title, .home-header-title');
     if (pageTitle) {
         pageTitle.classList.add('page-title-animate');
@@ -54,30 +56,6 @@ function animatePageContent(page) {
             pageTitle.classList.remove('page-title-animate');
         }, 800);
     }
-
-    // На мобиле — только заголовок, без волнового появления каждого элемента
-    if (window.innerWidth <= 768) return;
-
-    // Главная страница уже имеет page-transition на контейнере —
-    // волновая анимация дочерних элементов конфликтует с ней (дёргание)
-    if (page.id === 'main-page') return;
-
-    // Находим все основные элементы для анимации
-    const contentItems = page.querySelectorAll(
-        '.smart-player-section, .charts-grid, ' +
-        ' .user-card, ' +
-        '.chart-card, .video-card'
-    );
-
-    // Анимируем остальные элементы с задержкой ПОСЛЕ заголовка
-    contentItems.forEach((item, index) => {
-        setTimeout(() => {
-            item.classList.add('page-content-item');
-            setTimeout(() => {
-                item.classList.remove('page-content-item');
-            }, 600);
-        }, 200 + (index * 50));
-    });
 }
 
 

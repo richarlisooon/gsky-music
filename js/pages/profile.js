@@ -84,9 +84,11 @@ async function initProfilePage() {
     if (avatarEl)  avatarEl.style.backgroundImage  = `url('${avatarUrl}')`;
     if (heroBg)    heroBg.style.backgroundImage    = `url('${avatarUrl}')`;
 
-    // Рамка аватара / оформление профиля (магазин монеток)
+    // Рамка аватара / оформление профиля (магазин монеток).
+    // skipCoverTheme: true — тему сайта переключит transitionToPage в момент показа
+    // страницы, чтобы тема не менялась заранее на пустом экране.
     if (typeof ShopManager !== 'undefined' && ShopManager.isLoaded()) {
-        ShopManager.applyEquippedVisuals();
+        ShopManager.applyEquippedVisuals({ skipCoverTheme: true });
     }
 
     // Заполняем имя артиста в формах загрузки
@@ -147,8 +149,10 @@ async function initProfilePage() {
     // Табы профиля
     initProfileTabs();
 
-    // Загружаем данные параллельно
-    await Promise.all([
+    // Не блокируем показ страницы ожиданием всех 10+ API-запросов:
+    // шапка, аватар и вкладки уже готовы, а данные подгрузятся в фоне
+    // (как на остальных страницах приложения).
+    Promise.allSettled([
         loadProfileStats(currentUser),
         loadProfileReleases(currentUser),
         typeof loadProfileScheduled === 'function' ? loadProfileScheduled(currentUser) : Promise.resolve(),
@@ -156,15 +160,11 @@ async function initProfilePage() {
         typeof loadProfilePlaylists === 'function' ? loadProfilePlaylists(currentUser) : Promise.resolve(),
         typeof loadProfileLikedPlaylists === 'function' ? loadProfileLikedPlaylists(currentUser).catch(() => {}) : Promise.resolve(),
         loadProfileAchievements(currentUser),
-        loadProfileFeatAlbums(currentUser)
+        loadProfileFeatAlbums(currentUser),
+        typeof CoinsManager !== 'undefined'
+            ? CoinsManager.refresh().then(() => CoinsManager.renderProfileWidget())
+            : Promise.resolve()
     ]);
-
-    // После загрузки профиля обновляем данные и повторно отрисовываем виджет,
-    // чтобы значения баланса/лимита/ежедневного бонуса всегда были актуальными.
-    if (typeof CoinsManager !== 'undefined') {
-        await CoinsManager.refresh();
-        CoinsManager.renderProfileWidget();
-    }
 }
 
 // ─── ТАБЫ ПРОФИЛЯ ───────────────────────────────────────────

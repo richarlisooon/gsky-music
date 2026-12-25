@@ -3,6 +3,30 @@
    ============================================================================ */
 
 let _shopActiveTab = 'home';
+let _shopOwnedOnly = false;
+
+const _inspectEyeSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+function _shopInspectBtnHtml(kind, id) {
+    return `<button type="button" class="shop-inspect-btn" data-inspect-kind="${kind}" data-inspect-id="${_shopEscape(id)}" title="Осмотреть предмет">${_inspectEyeSvg}</button>`;
+}
+
+function _shopExclusiveReqText(item) {
+    if (item.annual) return '🏆 Награда ежегодной премии GSKY';
+    if (item.wheel) return '🎡 Только в колесе удачи';
+    if (item.rarity === 'secret') return '🔒 Секретное достижение';
+    return `🔒 За ачивку «${item.achName || item.label}»`;
+}
+
+function _shopFilterBarHtml(allCount, ownedCount) {
+    return `
+        <div class="shop-filter-bar">
+            <div class="shop-filter-pills" role="tablist" aria-label="Фильтр каталога">
+                <button type="button" class="shop-filter-pill${!_shopOwnedOnly ? ' active' : ''}" data-shop-owned="0">Все <span>${allCount}</span></button>
+                <button type="button" class="shop-filter-pill${_shopOwnedOnly ? ' active' : ''}" data-shop-owned="1">Мои <span>${ownedCount}</span></button>
+            </div>
+        </div>`;
+}
 
 // Вкладки левого меню (порядок = порядок в списке)
 const SHOP_TABS = [
@@ -81,9 +105,10 @@ function _renderShopPage(page) {
 
 function _shopSetTab(tab) {
     _shopActiveTab = tab;
+    _shopOwnedOnly = false;
     document.querySelectorAll('#shop-sidebar .shop-side-btn')
         .forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    _renderShopTab();
+    _renderShopTab(true);
     window.scrollTo?.({ top: 0 });
 }
 
@@ -118,10 +143,16 @@ document.addEventListener('coins:changed', (e) => {
     }
 });
 
-function _renderShopTab() {
+function _renderShopTab(animate = false) {
 
     const content = document.getElementById('shop-tab-content');
     if (!content) return;
+
+    if (animate) {
+        content.classList.remove('shop-tab-enter');
+        void content.offsetWidth;
+        content.classList.add('shop-tab-enter');
+    }
 
     // Бегущая строка живёт только на главной; плавающая кнопка превью — только на вкладках с превью
     if (_shopActiveTab !== 'home') _stopShopMarquee();
@@ -169,8 +200,15 @@ function _renderShopTab() {
     else if (_shopActiveTab === 'themes') { content.innerHTML = _renderThemesTab(); _injectThemeSitePreview(); }
     else if (_shopActiveTab === 'frames') { content.innerHTML = _renderFramesTab(); _injectShopPreview('frames'); }
     else if (_shopActiveTab === 'releases') {
-        content.innerHTML = '<div class="shop-hint">Купите тему один раз и используйте для любых своих релизов. Выбрать её можно при загрузке или в меню «Редактировать релиз».</div>' +
-            '<div class="shop-grid release-look-shop">' + ReleaseThemes.catalog.map(t => _releaseLookCard(t)).join('') + '</div>';
+        const ownedIds = ShopManager.getState().owned_release_themes || [];
+        const allRel = ReleaseThemes.catalog;
+        const ownedRel = allRel.filter(t => ownedIds.includes(t.id));
+        const list = _shopOwnedOnly ? ownedRel : allRel;
+        content.innerHTML = _shopFilterBarHtml(allRel.length, ownedRel.length)
+            + '<div class="shop-hint">Купите тему один раз и используйте для любых своих релизов. Выбрать её можно при загрузке или в меню «Редактировать релиз».</div>'
+            + (list.length
+                ? '<div class="shop-grid release-look-shop">' + list.map(t => _releaseLookCard(t)).join('') + '</div>'
+                : '<div class="shop-home-empty">У вас пока нет купленных тем релизов</div>');
     }
     else if (_shopActiveTab === 'bg') { content.innerHTML = _renderArtistBgTab(); _injectShopPreview('bg'); }
     else if (_shopActiveTab === 'nick') { content.innerHTML = _renderNickColorsTab(); _injectShopPreview('nick'); }
@@ -316,7 +354,8 @@ function _shopPreviewProfileTheme(id) {
     const swatch = document.getElementById('shop-profile-preview-swatch');
     if (!swatch) return;
     const equipped = ShopManager.getState().equipped_profile_theme;
-    SHOP_PROFILE_THEMES.forEach(p => swatch.classList.remove('profile-deco-' + p.id));
+    [...SHOP_PROFILE_THEMES, ...(typeof SHOP_ACH_PROFILE !== 'undefined' ? SHOP_ACH_PROFILE : [])]
+        .forEach(p => swatch.classList.remove('profile-deco-' + p.id));
     const useId = (id !== undefined) ? id : equipped;
     if (useId) swatch.classList.add('profile-deco-' + useId);
 }
@@ -327,24 +366,34 @@ function _shopPreviewProfileTheme(id) {
 // ══════════════════════════════════════════════════
 function _themeCardHtml(name, opts = {}) {
     const currentTheme = customizationState.theme;
+    const achMeta = (typeof SHOP_ACH_THEMES !== 'undefined') ? SHOP_ACH_THEMES.find(t => t.name === name) : null;
     const meta = (typeof THEMES !== 'undefined') ? THEMES.find(t => t.name === name) : null;
-    const label = meta ? meta.label : name;
-    const gradient = meta ? meta.gradient : 'linear-gradient(135deg, #444, #888)';
+    const src = achMeta || meta;
+    const label = src ? src.label : name;
+    const gradient = src ? src.gradient : 'linear-gradient(135deg, #444, #888)';
     const owned = ShopManager.isThemeOwned(name);
     const free = ShopManager.isThemeFree(name);
     const active = currentTheme === name;
 
+    let actionHtml;
+    if (achMeta && !owned) {
+        actionHtml = `<div class="shop-item-tag">${_shopExclusiveReqText(achMeta)}</div>`;
+    } else if (free) {
+        actionHtml = `<div class="shop-item-tag shop-item-tag--free">Бесплатно</div>`;
+    } else if (owned) {
+        actionHtml = `<div class="shop-item-tag shop-item-tag--owned">${active ? 'Активна' : 'Открыто'}</div>`;
+    } else {
+        actionHtml = `<button class="shop-buy-btn" data-buy-theme="${name}">${name === 'album' ? 1750 : SHOP_THEME_PRICE} ${_coinSvg}</button>`;
+    }
+
     return `
         <div class="shop-item-card ${active ? 'active' : ''}" data-theme="${name}">
+            ${_shopInspectBtnHtml('theme', name)}
             ${opts.badge || ''}
+            ${achMeta ? `<span class="shop-rarity-badge shop-rarity-badge--${achMeta.rarity || 'elite'}">${_rarityLabel(achMeta.rarity)}</span>` : ''}
             <div class="shop-item-preview" style="background:${gradient}"></div>
             <div class="shop-item-name">${label}</div>
-            ${free
-                ? `<div class="shop-item-tag shop-item-tag--free">Бесплатно</div>`
-                : owned
-                    ? `<div class="shop-item-tag shop-item-tag--owned">${active ? 'Активна' : 'Куплено'}</div>`
-                    : `<button class="shop-buy-btn" data-buy-theme="${name}">${name === 'album' ? 1750 : SHOP_THEME_PRICE} ${_coinSvg}</button>`
-            }
+            ${actionHtml}
             ${(free || owned) && !active ? `<button class="shop-equip-btn" data-equip-theme="${name}">Применить</button>` : ''}
         </div>`;
 }
@@ -352,8 +401,15 @@ function _themeCardHtml(name, opts = {}) {
 function _frameCardHtml(f, equipped, opts = {}) {
     const owned = ShopManager.isFrameOwned(f.id);
     const active = equipped === f.id;
+    const isExclusive = f.price === undefined || f.price === null;
+    const action = owned
+        ? `<button class="shop-equip-btn" data-equip-frame="${f.id}" ${active ? 'disabled' : ''}>${active ? 'Надета' : 'Надеть'}</button>`
+        : isExclusive
+            ? `<div class="shop-item-tag">${_shopExclusiveReqText(f)}</div>`
+            : `<button class="shop-buy-btn ${f.gem ? 'shop-buy-btn--gem' : ''}" data-buy-frame="${f.id}">${_priceHtml(f.price)}</button>`;
     return `
         <div class="shop-item-card shop-rarity-${f.rarity || 'common'} ${active ? 'active' : ''} ${f.gem ? 'shop-item-card--gem' : ''} ${f.diamondTier ? 'shop-item-card--diamond-tier' : ''}" data-frame-id="${f.id}">
+            ${_shopInspectBtnHtml('frame', f.id)}
             ${opts.badge || ''}
             <span class="shop-rarity-badge shop-rarity-badge--${f.rarity || 'common'}">${_rarityLabel(f.rarity)}</span>
             <div class="shop-frame-preview">
@@ -361,10 +417,7 @@ function _frameCardHtml(f, equipped, opts = {}) {
             </div>
             <div class="shop-item-name">${f.label}</div>
             <div class="shop-item-desc">${f.desc}</div>
-            ${owned
-                ? `<button class="shop-equip-btn" data-equip-frame="${f.id}" ${active ? 'disabled' : ''}>${active ? 'Надета' : 'Надеть'}</button>`
-                : `<button class="shop-buy-btn ${f.gem ? 'shop-buy-btn--gem' : ''}" data-buy-frame="${f.id}">${_priceHtml(f.price)}</button>`
-            }
+            ${action}
         </div>`;
 }
 
@@ -372,7 +425,7 @@ function _releaseLookCard(theme, opts = {}) {
     const owned = ShopManager.getState().owned_release_themes?.includes(theme.id);
     const action = owned ? '<span class="shop-item-tag shop-item-tag--owned">✓ Куплено</span>'
         : '<button type="button" class="shop-buy-btn" data-buy-release="' + theme.id + '">' + _priceHtml(theme.price) + '</button>';
-    return '<div class="shop-item-card release-look-product">' + (opts.badge || '') +
+    return '<div class="shop-item-card release-look-product">' + _shopInspectBtnHtml('release', theme.id) + (opts.badge || '') +
         '<div class="shop-item-preview" data-release-look="' + theme.id + '"></div>' +
         '<div class="shop-item-name">' + theme.label + '</div>' + action + '</div>';
 }
@@ -380,30 +433,32 @@ function _releaseLookCard(theme, opts = {}) {
 function _bgCardHtml(b, equipped, opts = {}) {
     const owned = ShopManager.isArtistBgOwned(b.id);
     const active = equipped === b.id;
-    // Фоны за достижения (SHOP_ACH_BG) не продаются: у них нет price — вместо кнопки покупки
-    // показываем замок с названием ачивки (иначе _priceHtml(undefined) роняет всю вкладку).
     const isAchievementOnly = b.price === undefined || b.price === null;
-    // Без собственного gradient оформление рисуется CSS-классом .artist-bg-<id> (shop.css),
-    // поэтому inline-фон ставим только когда он задан явно.
-    const previewStyle = b.gradient
+    const previewStyle = (b.gradient && b.id !== 'lucky_spark')
         ? ` style="background:${b.gradient}"`
         : (isAchievementOnly ? '' : ' style="background:linear-gradient(135deg,#090817,#171039,#071b32)"');
-    const rarityText = isAchievementOnly && !owned ? (b.wheel ? 'Колесо удачи' : 'За достижение') : _rarityLabel(b.rarity);
+    let previewInner = '';
+    if (b.id === 'blockblast_legend' && window.buildBlockBlastRainMarkup) {
+        previewInner = window.buildBlockBlastRainMarkup();
+    } else if (b.id === 'lucky_spark' && typeof buildLuckySlotHTML === 'function') {
+        const me = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+        previewInner = buildLuckySlotHTML(me?.avatar || 'images/default-avatar.png', 32, 48, false);
+    }
+    const rarityText = isAchievementOnly && !owned ? (b.wheel ? 'Колесо удачи' : b.annual ? 'Премия' : _rarityLabel(b.rarity)) : _rarityLabel(b.rarity);
     let action;
     if (owned) {
         action = `<button class="shop-equip-btn" data-equip-bg="${b.id}" ${active ? 'disabled' : ''}>${active ? 'Применён' : 'Применить'}</button>`;
     } else if (isAchievementOnly) {
-        action = b.wheel
-            ? `<div class="shop-item-tag">🎡 Только в колесе удачи</div>`
-            : `<div class="shop-item-tag">🔒 За ачивку «${b.achName || b.label}»</div>`;
+        action = `<div class="shop-item-tag">${_shopExclusiveReqText(b)}</div>`;
     } else {
         action = `<button class="shop-buy-btn ${b.gem ? 'shop-buy-btn--gem' : ''}" data-buy-bg="${b.id}">${_priceHtml(b.price)}</button>`;
     }
     return `
         <div class="shop-item-card ${active ? 'active' : ''}" data-bg-id="${b.id}">
+            ${_shopInspectBtnHtml('bg', b.id)}
             ${opts.badge || ''}
             <span class="shop-rarity-badge shop-rarity-badge--${b.rarity || 'common'}">${rarityText}</span>
-            <div class="shop-item-preview artist-bg-${b.id}"${previewStyle}>${b.id === 'blockblast_legend' && window.buildBlockBlastRainMarkup ? window.buildBlockBlastRainMarkup() : ''}</div>
+            <div class="shop-item-preview artist-bg-${b.id}"${previewStyle}>${previewInner}</div>
             <div class="shop-item-name">${b.label}</div>
             ${isAchievementOnly && b.desc ? `<div class="shop-item-desc">${b.desc}</div>` : ''}
             ${action}
@@ -415,6 +470,7 @@ function _nickCardHtml(n, equipped, sampleName, opts = {}) {
     const active = equipped === n.id;
     return `
         <div class="shop-item-card shop-rarity-${n.rarity || 'common'} ${active ? 'active' : ''} ${n.gem ? 'shop-item-card--gem' : ''} ${n.diamondTier ? 'shop-item-card--diamond-tier' : ''}" data-nick-id="${n.id}">
+            ${_shopInspectBtnHtml('nick', n.id)}
             ${opts.badge || ''}
             <span class="shop-rarity-badge shop-rarity-badge--${n.rarity || 'common'}">${_rarityLabel(n.rarity)}</span>
             <div class="shop-nick-sample-wrap">
@@ -429,13 +485,14 @@ function _nickCardHtml(n, equipped, sampleName, opts = {}) {
         </div>`;
 }
 
-// Цвет ника, выданный за достижение: не продаётся — либо «Надеть», либо подпись с ачивкой
+// Цвет ника, выданный за достижение/премию: не продаётся — либо «Надеть», либо подпись с условием
 function _achNickCardHtml(n, equipped, sampleName) {
     const owned = ShopManager.isNickColorOwned(n.id);
     const active = equipped === n.id;
     return `
         <div class="shop-item-card shop-rarity-${n.rarity || 'unique'} ${active ? 'active' : ''}" data-nick-id="${n.id}">
-            <span class="shop-rarity-badge shop-rarity-badge--${n.rarity || 'unique'}">За достижение</span>
+            ${_shopInspectBtnHtml('nick', n.id)}
+            <span class="shop-rarity-badge shop-rarity-badge--${n.rarity || 'unique'}">${_rarityLabel(n.rarity)}</span>
             <div class="shop-nick-sample-wrap">
                 <span class="shop-nick-sample nick-colored nick-color-${n.id}">${sampleName}</span>
             </div>
@@ -443,7 +500,7 @@ function _achNickCardHtml(n, equipped, sampleName) {
             <div class="shop-item-desc">${n.desc}</div>
             ${owned
                 ? `<button class="shop-equip-btn" data-equip-nick="${n.id}" ${active ? 'disabled' : ''}>${active ? 'Надет' : 'Надеть'}</button>`
-                : `<div class="shop-item-tag">🔒 За ачивку «${n.achName}»</div>`
+                : `<div class="shop-item-tag">${_shopExclusiveReqText(n)}</div>`
             }
         </div>`;
 }
@@ -451,18 +508,23 @@ function _achNickCardHtml(n, equipped, sampleName) {
 function _profileCardHtml(p, equipped, opts = {}) {
     const owned = ShopManager.isProfileThemeOwned(p.id);
     const active = equipped === p.id;
+    const isExclusive = p.price === undefined || p.price === null;
+    const action = owned
+        ? `<button class="shop-equip-btn" data-equip-profile-theme="${p.id}" ${active ? 'disabled' : ''}>${active ? 'Применено' : 'Применить'}</button>`
+        : isExclusive
+            ? `<div class="shop-item-tag">${_shopExclusiveReqText(p)}</div>`
+            : `<button class="shop-buy-btn" data-buy-profile-theme="${p.id}">${p.price} ${_coinSvg}</button>`;
     return `
         <div class="shop-item-card ${active ? 'active' : ''}" data-profile-theme-id="${p.id}">
+            ${_shopInspectBtnHtml('profile', p.id)}
             ${opts.badge || ''}
+            ${p.rarity ? `<span class="shop-rarity-badge shop-rarity-badge--${p.rarity}">${_rarityLabel(p.rarity)}</span>` : ''}
             <div class="shop-profile-deco-preview profile-deco-${p.id}">
                 <div class="shop-profile-deco-avatar"></div>
             </div>
             <div class="shop-item-name">${p.label}</div>
             <div class="shop-item-desc">${p.desc}</div>
-            ${owned
-                ? `<button class="shop-equip-btn" data-equip-profile-theme="${p.id}" ${active ? 'disabled' : ''}>${active ? 'Применено' : 'Применить'}</button>`
-                : `<button class="shop-buy-btn" data-buy-profile-theme="${p.id}">${p.price} ${_coinSvg}</button>`
-            }
+            ${action}
         </div>`;
 }
 
@@ -701,20 +763,33 @@ async function _initShopMarquee() {
 // ── ТЕМЫ ──
 function _renderThemesTab() {
     const currentTheme = customizationState.theme;
-    const allThemes = [...SHOP_FREE_THEMES, ...SHOP_PAID_THEMES];
+    const baseThemes = [...SHOP_FREE_THEMES, ...SHOP_PAID_THEMES];
+    const achThemes = (typeof SHOP_ACH_THEMES !== 'undefined') ? SHOP_ACH_THEMES.map(t => t.name) : [];
+    const allNames = [...baseThemes, ...achThemes];
+    const ownedNames = allNames.filter(name => ShopManager.isThemeOwned(name));
+
+    const visibleBase = _shopOwnedOnly ? baseThemes.filter(n => ShopManager.isThemeOwned(n)) : baseThemes;
+    const visibleAch = _shopOwnedOnly ? achThemes.filter(n => ShopManager.isThemeOwned(n)) : achThemes;
+
     const { pageItems, page, totalPages } = (typeof pagerSlice === 'function')
-        ? pagerSlice('shop-themes', allThemes)
-        : { pageItems: allThemes, page: 0, totalPages: 1 };
+        ? pagerSlice('shop-themes', visibleBase)
+        : { pageItems: visibleBase, page: 0, totalPages: 1 };
 
     const cards = pageItems.map(name => _themeCardHtml(name)).join('');
+    const achHtml = visibleAch.length
+        ? `<div class="shop-exclusive-head">Эксклюзивы · За достижения</div>
+           <div class="shop-grid">${visibleAch.map(name => _themeCardHtml(name)).join('')}</div>`
+        : '';
 
     const customUnlocked = ShopManager.isCustomUnlocked();
     const customActive = currentTheme === 'custom';
 
     return `
+        ${_shopFilterBarHtml(allNames.length, ownedNames.length)}
         <div class="shop-preview-row" id="shop-theme-preview-row"></div>
-        <div class="shop-grid">${cards}</div>
+        ${cards ? `<div class="shop-grid">${cards}</div>` : '<div class="shop-home-empty">Нет открытых тем</div>'}
         ${typeof pagerControlsHtml === 'function' ? pagerControlsHtml('shop-themes', page, totalPages) : ''}
+        ${achHtml}
 
         <div class="shop-section-divider"></div>
 
@@ -739,23 +814,38 @@ function _renderThemesTab() {
 // ── РАМКИ ──
 function _renderFramesTab() {
     const equipped = ShopManager.getState().equipped_frame;
+    const achFrames = (typeof SHOP_ACH_FRAMES !== 'undefined') ? SHOP_ACH_FRAMES : [];
+    const allCount = SHOP_FRAMES.length + achFrames.length;
+    const ownedCount = [...SHOP_FRAMES, ...achFrames].filter(f => ShopManager.isFrameOwned(f.id)).length;
+
+    const visibleShop = _shopOwnedOnly ? SHOP_FRAMES.filter(f => ShopManager.isFrameOwned(f.id)) : SHOP_FRAMES;
+    const visibleAch = _shopOwnedOnly ? achFrames.filter(f => ShopManager.isFrameOwned(f.id)) : achFrames;
+
     const { pageItems, page, totalPages } = (typeof pagerSlice === 'function')
-        ? pagerSlice('shop-frames', SHOP_FRAMES)
-        : { pageItems: SHOP_FRAMES, page: 0, totalPages: 1 };
+        ? pagerSlice('shop-frames', visibleShop)
+        : { pageItems: visibleShop, page: 0, totalPages: 1 };
 
     const cards = pageItems.map(f => _frameCardHtml(f, equipped)).join('');
+    const achHtml = visibleAch.length
+        ? `<div class="shop-exclusive-head">Эксклюзивы · Достижения, премия и колесо</div>
+           <div class="shop-grid">${visibleAch.map(f => _frameCardHtml(f, equipped)).join('')}</div>`
+        : '';
 
     const unequipBtn = equipped
         ? `<button class="shop-unequip-btn" id="shop-unequip-frame">Снять рамку</button>`
         : '';
 
-    return `<div class="shop-preview-row" id="shop-frames-preview"></div>
-        <div class="shop-grid">${cards}</div>
+    return `${_shopFilterBarHtml(allCount, ownedCount)}
+        <div class="shop-preview-row" id="shop-frames-preview"></div>
+        ${cards ? `<div class="shop-grid">${cards}</div>` : (!achHtml ? '<div class="shop-home-empty">У вас пока нет рамок аватара</div>' : '')}
         ${typeof pagerControlsHtml === 'function' ? pagerControlsHtml('shop-frames', page, totalPages) : ''}
+        ${achHtml}
         ${unequipBtn}`;
 }
 
 function _rarityLabel(rarity) {
+    if (rarity === 'legendary') return 'Легендарная';
+    if (rarity === 'secret') return 'Секретная';
     if (rarity === 'unique') return 'Уникальная';
     if (rarity === 'elite') return 'Элитная';
     return 'Обычная';
@@ -764,21 +854,32 @@ function _rarityLabel(rarity) {
 // ── ФОН КАРТОЧКИ ──
 function _renderArtistBgTab() {
     const equipped = ShopManager.getState().equipped_artist_bg;
-    // В магазине только покупаемые фоны; фоны за достижения (SHOP_ACH_BG) выдаются автоматически
-    const artistBgCatalog = SHOP_ARTIST_BG;
+    const achBg = (typeof SHOP_ACH_BG !== 'undefined') ? SHOP_ACH_BG : [];
+    const allCount = SHOP_ARTIST_BG.length + achBg.length;
+    const ownedCount = [...SHOP_ARTIST_BG, ...achBg].filter(b => ShopManager.isArtistBgOwned(b.id)).length;
+
+    const visibleShop = _shopOwnedOnly ? SHOP_ARTIST_BG.filter(b => ShopManager.isArtistBgOwned(b.id)) : SHOP_ARTIST_BG;
+    const visibleAch = _shopOwnedOnly ? achBg.filter(b => ShopManager.isArtistBgOwned(b.id)) : achBg;
+
     const { pageItems, page, totalPages } = (typeof pagerSlice === 'function')
-        ? pagerSlice('shop-bg', artistBgCatalog)
-        : { pageItems: artistBgCatalog, page: 0, totalPages: 1 };
+        ? pagerSlice('shop-bg', visibleShop)
+        : { pageItems: visibleShop, page: 0, totalPages: 1 };
 
     const cards = pageItems.map(b => _bgCardHtml(b, equipped)).join('');
+    const achHtml = visibleAch.length
+        ? `<div class="shop-exclusive-head">Эксклюзивы · Достижения, премия и колесо</div>
+           <div class="shop-grid">${visibleAch.map(b => _bgCardHtml(b, equipped)).join('')}</div>`
+        : '';
 
     const unequipBtn = equipped
         ? `<button class="shop-unequip-btn" id="shop-unequip-bg">Сбросить фон</button>`
         : '';
 
-    return `<div class="shop-preview-row" id="shop-bg-preview"></div>
-        <div class="shop-grid">${cards}</div>
+    return `${_shopFilterBarHtml(allCount, ownedCount)}
+        <div class="shop-preview-row" id="shop-bg-preview"></div>
+        ${cards ? `<div class="shop-grid">${cards}</div>` : (!achHtml ? '<div class="shop-home-empty">У вас пока нет оформлений карточек</div>' : '')}
         ${typeof pagerControlsHtml === 'function' ? pagerControlsHtml('shop-bg', page, totalPages) : ''}
+        ${achHtml}
         ${unequipBtn}<div class="shop-hint">Оформление отображается на вашей карточке во вкладке «Артисты»</div>`;
 }
 
@@ -789,43 +890,66 @@ function _shopEscape(str) {
 
 function _renderNickColorsTab() {
     const equipped = ShopManager.getState().equipped_nick_color;
+    const achNicks = (typeof SHOP_ACH_NICK !== 'undefined') ? SHOP_ACH_NICK : [];
+    const allCount = SHOP_NICK_COLORS.length + achNicks.length;
+    const ownedCount = [...SHOP_NICK_COLORS, ...achNicks].filter(n => ShopManager.isNickColorOwned(n.id)).length;
+
+    const visibleShop = _shopOwnedOnly ? SHOP_NICK_COLORS.filter(n => ShopManager.isNickColorOwned(n.id)) : SHOP_NICK_COLORS;
+    const visibleAch = _shopOwnedOnly ? achNicks.filter(n => ShopManager.isNickColorOwned(n.id)) : achNicks;
+
     const { pageItems, page, totalPages } = (typeof pagerSlice === 'function')
-        ? pagerSlice('shop-nick', SHOP_NICK_COLORS)
-        : { pageItems: SHOP_NICK_COLORS, page: 0, totalPages: 1 };
+        ? pagerSlice('shop-nick', visibleShop)
+        : { pageItems: visibleShop, page: 0, totalPages: 1 };
     const me = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
     const sampleName = _shopEscape(me?.username || 'Никнейм');
 
     const cards = pageItems.map(n => _nickCardHtml(n, equipped, sampleName)).join('');
-    const achCards = SHOP_ACH_NICK.filter(n => !n.annual).map(n => _achNickCardHtml(n, equipped, sampleName)).join('');
+    const achHtml = visibleAch.length
+        ? `<div class="shop-exclusive-head">Эксклюзивы · За достижения и премию</div>
+           <div class="shop-grid">${visibleAch.map(n => _achNickCardHtml(n, equipped, sampleName)).join('')}</div>`
+        : '';
 
     const unequipBtn = equipped
         ? `<button class="shop-unequip-btn" id="shop-unequip-nick">Сбросить цвет ника</button>`
         : '';
 
-    return `<div class="shop-preview-row" id="shop-nick-preview"></div>
-        <div class="shop-grid">${cards}</div>
+    return `${_shopFilterBarHtml(allCount, ownedCount)}
+        <div class="shop-preview-row" id="shop-nick-preview"></div>
+        ${cards ? `<div class="shop-grid">${cards}</div>` : (!achHtml ? '<div class="shop-home-empty">У вас пока нет цветов ника</div>' : '')}
         ${typeof pagerControlsHtml === 'function' ? pagerControlsHtml('shop-nick', page, totalPages) : ''}
-        <div class="shop-hint" style="margin-top:18px">Награды за достижения — не продаются</div>
-        <div class="shop-grid">${achCards}</div>
+        ${achHtml}
         ${unequipBtn}<div class="shop-hint">Цвет ника отображается на вашей карточке во вкладке «Артисты» и в топ-5 артистов на главной</div>`;
 }
 
 // ── ОФОРМЛЕНИЕ ПРОФИЛЯ ──
 function _renderProfileThemesTab() {
     const equipped = ShopManager.getState().equipped_profile_theme;
+    const achProfile = (typeof SHOP_ACH_PROFILE !== 'undefined') ? SHOP_ACH_PROFILE : [];
+    const allCount = SHOP_PROFILE_THEMES.length + achProfile.length;
+    const ownedCount = [...SHOP_PROFILE_THEMES, ...achProfile].filter(p => ShopManager.isProfileThemeOwned(p.id)).length;
+
+    const visibleShop = _shopOwnedOnly ? SHOP_PROFILE_THEMES.filter(p => ShopManager.isProfileThemeOwned(p.id)) : SHOP_PROFILE_THEMES;
+    const visibleAch = _shopOwnedOnly ? achProfile.filter(p => ShopManager.isProfileThemeOwned(p.id)) : achProfile;
+
     const { pageItems, page, totalPages } = (typeof pagerSlice === 'function')
-        ? pagerSlice('shop-profile', SHOP_PROFILE_THEMES)
-        : { pageItems: SHOP_PROFILE_THEMES, page: 0, totalPages: 1 };
+        ? pagerSlice('shop-profile', visibleShop)
+        : { pageItems: visibleShop, page: 0, totalPages: 1 };
 
     const cards = pageItems.map(p => _profileCardHtml(p, equipped)).join('');
+    const achHtml = visibleAch.length
+        ? `<div class="shop-exclusive-head">Эксклюзивы · Достижения и премия</div>
+           <div class="shop-grid">${visibleAch.map(p => _profileCardHtml(p, equipped)).join('')}</div>`
+        : '';
 
     const unequipBtn = equipped
         ? `<button class="shop-unequip-btn" id="shop-unequip-profile-theme">Сбросить оформление</button>`
         : '';
 
-    return `<div class="shop-preview-row" id="shop-profile-preview"></div>
-        <div class="shop-grid">${cards}</div>
+    return `${_shopFilterBarHtml(allCount, ownedCount)}
+        <div class="shop-preview-row" id="shop-profile-preview"></div>
+        ${cards ? `<div class="shop-grid">${cards}</div>` : (!achHtml ? '<div class="shop-home-empty">У вас пока нет оформлений профиля</div>' : '')}
         ${typeof pagerControlsHtml === 'function' ? pagerControlsHtml('shop-profile', page, totalPages) : ''}
+        ${achHtml}
         ${unequipBtn}<div class="shop-hint">Оформление полностью переопределяет вид страницы вашего профиля и профиля, который видят другие (включая шрифты), — независимо от выбранной темы сайта</div>`;
 }
 
@@ -841,6 +965,36 @@ function _renderItemsTab() {
 }
 
 function _bindShopTabEvents(content) {
+    // Фильтр «Все / Мои»
+    content.querySelectorAll('[data-shop-owned]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const next = btn.dataset.shopOwned === '1';
+            if (_shopOwnedOnly === next) return;
+            _shopOwnedOnly = next;
+            _renderShopTab(true);
+        });
+    });
+
+    // Кнопка осмотра предмета + клик по превью карточки
+    content.querySelectorAll('[data-inspect-kind]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            _openShopInspectModal(btn.dataset.inspectKind, btn.dataset.inspectId);
+        });
+    });
+    content.querySelectorAll('.shop-item-card').forEach(card => {
+        const inspectBtn = card.querySelector('[data-inspect-kind]');
+        if (!inspectBtn) return;
+        const preview = card.querySelector('.shop-item-preview, .shop-frame-preview, .shop-profile-deco-preview, .shop-nick-sample-wrap');
+        if (preview) {
+            preview.style.cursor = 'pointer';
+            preview.addEventListener('click', (e) => {
+                e.stopPropagation();
+                _openShopInspectModal(inspectBtn.dataset.inspectKind, inspectBtn.dataset.inspectId);
+            });
+        }
+    });
+
     // Кнопки «Все →» на главной магазина
     content.querySelectorAll('[data-goto-tab]').forEach(btn => {
         btn.addEventListener('click', () => _shopSetTab(btn.dataset.gotoTab));
@@ -1156,6 +1310,283 @@ function _bindShopTabEvents(content) {
             if (res.success) { _shopNotify('Оформление профиля', 'Сброшено'); _renderShopTab(); }
         });
     }
+}
+
+// ══════════════════════════════════════════════════
+//  МОДАЛКА ОСМОТРА ПРЕДМЕТА
+// ══════════════════════════════════════════════════
+function _closeShopInspectModal() {
+    const bd = document.getElementById('shop-inspect-backdrop');
+    if (!bd) return;
+    bd.classList.remove('open');
+    setTimeout(() => bd.remove(), 280);
+}
+
+function _openShopInspectModal(kind, id) {
+    const existing = document.getElementById('shop-inspect-backdrop');
+    if (existing) existing.remove();
+
+    const st = ShopManager.getState();
+    const me = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+    const userAvatar = me?.avatar || 'images/default-avatar.png';
+    const userName = me?.username || 'Вы';
+
+    let kindLabel = '', title = '', desc = '', rarity = null, owned = false, active = false;
+    let actionHtml = '', exclusiveText = '';
+    const stageInner = document.createElement('div');
+    stageInner.className = 'shop-inspect-stage-inner';
+
+    if (kind === 'frame') {
+        const item = [...SHOP_FRAMES, ...(typeof SHOP_ACH_FRAMES !== 'undefined' ? SHOP_ACH_FRAMES : [])].find(x => x.id === id);
+        if (!item) return;
+        kindLabel = 'Рамка аватара';
+        title = item.label;
+        desc = item.desc || '';
+        rarity = item.rarity || 'common';
+        owned = ShopManager.isFrameOwned(id);
+        active = st.equipped_frame === id;
+        if (typeof _buildUserCard === 'function') {
+            const u = { ..._shopMkPreviewUser(), equipped_frame: id };
+            const card = _buildUserCard(u).cloneNode(true);
+            card.classList.add('shop-preview-card');
+            stageInner.appendChild(card);
+        }
+        if (owned) {
+            actionHtml = active
+                ? `<button type="button" class="shop-unequip-btn" id="inspect-unequip">Снять рамку</button>`
+                : `<button type="button" class="shop-equip-btn" id="inspect-equip">Надеть рамку</button>`;
+        } else if (item.price != null) {
+            actionHtml = `<button type="button" class="shop-buy-btn ${item.gem ? 'shop-buy-btn--gem' : ''}" id="inspect-buy">Купить · ${_priceHtml(item.price)}</button>`;
+        } else {
+            exclusiveText = _shopExclusiveReqText(item);
+        }
+    } else if (kind === 'bg') {
+        const item = [...SHOP_ARTIST_BG, ...(typeof SHOP_ACH_BG !== 'undefined' ? SHOP_ACH_BG : [])].find(x => x.id === id);
+        if (!item) return;
+        kindLabel = 'Оформление карточки';
+        title = item.label;
+        desc = item.desc || 'Отображается на вашей карточке на странице «Артисты».';
+        rarity = item.rarity || 'common';
+        owned = ShopManager.isArtistBgOwned(id);
+        active = st.equipped_artist_bg === id;
+        if (typeof _buildUserCard === 'function') {
+            const u = { ..._shopMkPreviewUser(), equipped_artist_bg: id };
+            const card = _buildUserCard(u).cloneNode(true);
+            card.classList.add('shop-preview-card');
+            stageInner.appendChild(card);
+        }
+        if (owned) {
+            actionHtml = active
+                ? `<button type="button" class="shop-unequip-btn" id="inspect-unequip">Сбросить фон</button>`
+                : `<button type="button" class="shop-equip-btn" id="inspect-equip">Применить фон</button>`;
+        } else if (item.price != null) {
+            actionHtml = `<button type="button" class="shop-buy-btn ${item.gem ? 'shop-buy-btn--gem' : ''}" id="inspect-buy">Купить · ${_priceHtml(item.price)}</button>`;
+        } else {
+            exclusiveText = _shopExclusiveReqText(item);
+        }
+    } else if (kind === 'nick') {
+        const item = [...SHOP_NICK_COLORS, ...(typeof SHOP_ACH_NICK !== 'undefined' ? SHOP_ACH_NICK : [])].find(x => x.id === id);
+        if (!item) return;
+        kindLabel = 'Цвет никнейма';
+        title = item.label;
+        desc = item.desc || '';
+        rarity = item.rarity || 'common';
+        owned = ShopManager.isNickColorOwned(id);
+        active = st.equipped_nick_color === id;
+        if (typeof _buildUserCard === 'function') {
+            const u = { ..._shopMkPreviewUser(), equipped_nick_color: id };
+            const card = _buildUserCard(u).cloneNode(true);
+            card.classList.add('shop-preview-card');
+            stageInner.appendChild(card);
+        }
+        if (owned) {
+            actionHtml = active
+                ? `<button type="button" class="shop-unequip-btn" id="inspect-unequip">Сбросить цвет</button>`
+                : `<button type="button" class="shop-equip-btn" id="inspect-equip">Надеть цвет</button>`;
+        } else if (item.price != null) {
+            actionHtml = `<button type="button" class="shop-buy-btn ${item.gem ? 'shop-buy-btn--gem' : ''}" id="inspect-buy">Купить · ${_priceHtml(item.price)}</button>`;
+        } else {
+            exclusiveText = _shopExclusiveReqText(item);
+        }
+    } else if (kind === 'profile') {
+        const item = [...SHOP_PROFILE_THEMES, ...(typeof SHOP_ACH_PROFILE !== 'undefined' ? SHOP_ACH_PROFILE : [])].find(x => x.id === id);
+        if (!item) return;
+        kindLabel = 'Оформление профиля';
+        title = item.label;
+        desc = item.desc || '';
+        rarity = item.rarity || null;
+        owned = ShopManager.isProfileThemeOwned(id);
+        active = st.equipped_profile_theme === id;
+        stageInner.innerHTML = `
+            <div class="shop-profile-deco-preview shop-profile-deco-preview--inspect profile-deco-${id}">
+                <div class="shop-profile-deco-avatar" style="background-image:url('${_shopEscape(userAvatar)}')"></div>
+                <div class="shop-profile-deco-name">${_shopEscape(userName)}</div>
+            </div>`;
+        if (owned) {
+            actionHtml = active
+                ? `<button type="button" class="shop-unequip-btn" id="inspect-unequip">Сбросить оформление</button>`
+                : `<button type="button" class="shop-equip-btn" id="inspect-equip">Применить</button>`;
+        } else if (item.price != null) {
+            actionHtml = `<button type="button" class="shop-buy-btn" id="inspect-buy">Купить · ${item.price} ${_coinSvg}</button>`;
+        } else {
+            exclusiveText = _shopExclusiveReqText(item);
+        }
+    } else if (kind === 'theme') {
+        const achMeta = (typeof SHOP_ACH_THEMES !== 'undefined') ? SHOP_ACH_THEMES.find(t => t.name === id) : null;
+        const baseMeta = (typeof THEMES !== 'undefined') ? THEMES.find(t => t.name === id) : null;
+        const item = achMeta || baseMeta;
+        if (!item) return;
+        kindLabel = 'Тема сайта';
+        title = item.label;
+        desc = item.desc || 'Меняет акцентные цвета, градиенты и атмосферу всего сайта.';
+        rarity = item.rarity || null;
+        owned = ShopManager.isThemeOwned(id);
+        active = customizationState.theme === id;
+        if (typeof buildThemeSitePreview === 'function') {
+            const pv = buildThemeSitePreview('shop-inspect-theme-pv');
+            stageInner.appendChild(pv);
+            setTimeout(() => setThemeSitePreview('shop-inspect-theme-pv', id), 0);
+        }
+        if (owned) {
+            actionHtml = active
+                ? `<span class="shop-item-tag shop-item-tag--owned">✓ Активна сейчас</span>`
+                : `<button type="button" class="shop-equip-btn" id="inspect-equip">Применить тему</button>`;
+        } else if (achMeta) {
+            exclusiveText = _shopExclusiveReqText(achMeta);
+        } else {
+            const p = id === 'album' ? 1750 : SHOP_THEME_PRICE;
+            actionHtml = `<button type="button" class="shop-buy-btn" id="inspect-buy">Купить · ${p} ${_coinSvg}</button>`;
+        }
+    } else if (kind === 'release') {
+        const item = ReleaseThemes.catalog.find(t => t.id === id);
+        if (!item) return;
+        kindLabel = 'Тема релиза';
+        title = item.label;
+        desc = 'Оформляет страницу и карточки ваших альбомов. Покупается один раз навсегда.';
+        owned = (st.owned_release_themes || []).includes(id);
+        stageInner.innerHTML = `<div class="shop-release-inspect-box" data-release-look="${id}"></div>`;
+        actionHtml = owned
+            ? `<span class="shop-item-tag shop-item-tag--owned">✓ Куплено</span>`
+            : `<button type="button" class="shop-buy-btn" id="inspect-buy">Купить · ${_priceHtml(item.price)}</button>`;
+    } else {
+        return;
+    }
+
+    const bd = document.createElement('div');
+    bd.id = 'shop-inspect-backdrop';
+    bd.className = 'shop-inspect-backdrop';
+    bd.innerHTML = `
+        <div class="shop-inspect-modal" role="dialog" aria-modal="true" aria-label="${_shopEscape(title)}">
+            <button type="button" class="shop-inspect-close" aria-label="Закрыть">×</button>
+            <div class="shop-inspect-stage"></div>
+            <div class="shop-inspect-info">
+                <span class="shop-inspect-kind">${kindLabel}</span>
+                <h3 class="shop-inspect-title">${_shopEscape(title)}</h3>
+                ${rarity ? `<div class="shop-inspect-meta"><span class="shop-rarity-badge shop-rarity-badge--${rarity}">${_rarityLabel(rarity)}</span></div>` : ''}
+                ${desc ? `<p class="shop-inspect-desc">${_shopEscape(desc)}</p>` : ''}
+                ${exclusiveText ? `<div class="shop-item-tag">${exclusiveText}</div>` : ''}
+                <div class="shop-inspect-actions">${actionHtml}</div>
+            </div>
+        </div>`;
+
+    const stage = bd.querySelector('.shop-inspect-stage');
+    stage.appendChild(stageInner);
+
+    // Мягкий 3D-наклон сцены осмотра за курсором
+    if (window.matchMedia('(hover: hover)').matches) {
+        stage.addEventListener('pointermove', (e) => {
+            if (document.documentElement.classList.contains('perf-mode')) return;
+            const r = stage.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width;
+            const y = (e.clientY - r.top) / r.height;
+            stageInner.style.setProperty('--rx', `${((0.5 - y) * 10).toFixed(2)}deg`);
+            stageInner.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`);
+        });
+        stage.addEventListener('pointerleave', () => {
+            stageInner.style.setProperty('--rx', '0deg');
+            stageInner.style.setProperty('--ry', '0deg');
+        });
+    }
+
+    bd.addEventListener('click', (e) => { if (e.target === bd) _closeShopInspectModal(); });
+    bd.querySelector('.shop-inspect-close').addEventListener('click', _closeShopInspectModal);
+    const onKey = (e) => {
+        if (e.key === 'Escape') {
+            _closeShopInspectModal();
+            document.removeEventListener('keydown', onKey);
+        }
+    };
+    document.addEventListener('keydown', onKey);
+
+    // Действия из модалки осмотра
+    const buyBtn = bd.querySelector('#inspect-buy');
+    if (buyBtn) {
+        buyBtn.addEventListener('click', async () => {
+            buyBtn.disabled = true;
+            let res = { success: false };
+            if (kind === 'frame') res = await ShopManager.buyFrame(id);
+            else if (kind === 'bg') res = await ShopManager.buyArtistBg(id);
+            else if (kind === 'nick') res = await ShopManager.buyNickColor(id);
+            else if (kind === 'profile') res = await ShopManager.buyProfileTheme(id);
+            else if (kind === 'theme') res = await ShopManager.buyTheme(id);
+            else if (kind === 'release') res = await ShopManager.releaseThemeAction('buy', id);
+            buyBtn.disabled = false;
+            if (res && res.success) {
+                _shopNotify('Покупка', `«${title}» теперь в вашей коллекции`);
+                _refreshShopBalance();
+                _renderShopTab();
+                _openShopInspectModal(kind, id);
+            } else if (!res?.silent) {
+                _shopNotify('Магазин', res?.error === 'not_enough_coins' ? 'Недостаточно монет или бриллиантов' : 'Не удалось купить', 'warning');
+            }
+        });
+    }
+
+    const equipBtn = bd.querySelector('#inspect-equip');
+    if (equipBtn) {
+        equipBtn.addEventListener('click', async () => {
+            if (kind === 'theme') {
+                if (typeof applyTheme === 'function') applyTheme(id);
+                customizationState.theme = id;
+                localStorage.setItem('theme', id);
+                localStorage.removeItem('accentColor');
+                if (typeof saveAccountTheme === 'function') saveAccountTheme(id, null);
+                _shopNotify('Тема', 'Применена');
+                _renderShopTab();
+                _openShopInspectModal(kind, id);
+                return;
+            }
+            let res = { success: false };
+            if (kind === 'frame') res = await ShopManager.equipFrame(id);
+            else if (kind === 'bg') res = await ShopManager.equipArtistBg(id);
+            else if (kind === 'nick') res = await ShopManager.equipNickColor(id);
+            else if (kind === 'profile') res = await ShopManager.equipProfileTheme(id);
+            if (res && res.success) {
+                _shopNotify(kindLabel, 'Применено');
+                _renderShopTab();
+                _openShopInspectModal(kind, id);
+            }
+        });
+    }
+
+    const unequipBtn = bd.querySelector('#inspect-unequip');
+    if (unequipBtn) {
+        unequipBtn.addEventListener('click', async () => {
+            let res = { success: false };
+            if (kind === 'frame') res = await ShopManager.equipFrame(null);
+            else if (kind === 'bg') res = await ShopManager.equipArtistBg(null);
+            else if (kind === 'nick') res = await ShopManager.equipNickColor(null);
+            else if (kind === 'profile') res = await ShopManager.equipProfileTheme(null);
+            if (res && res.success) {
+                _shopNotify(kindLabel, 'Сброшено');
+                _renderShopTab();
+                _openShopInspectModal(kind, id);
+            }
+        });
+    }
+
+    document.body.appendChild(bd);
+    requestAnimationFrame(() => bd.classList.add('open'));
 }
 
 window.openShopPage = function() {

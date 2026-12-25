@@ -17,6 +17,14 @@ function initCustomization() {
 
     // Настраиваем обработчики
     setupCustomizationHandlers();
+
+    // Включаем плавную интерполяцию цветовых переменных темы только после
+    // первой отрисовки, чтобы при старте страницы не было лишнего мигания.
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            document.documentElement.classList.add('theme-transitions-ready');
+        });
+    });
 }
 
 // Создание элементов кастомизации
@@ -1295,7 +1303,11 @@ function isCoverThemeEnabled() {
 
 function setCoverThemeSource(source, cover) {
     cover = cover || null;
-    if (coverThemeCovers[source] === cover) return;
+    const prev = coverThemeCovers[source];
+    if (prev === cover) return;
+    if (Array.isArray(prev) && Array.isArray(cover) && prev.length === cover.length && prev.every((v, i) => v === cover[i])) {
+        return;
+    }
     coverThemeCovers[source] = cover;
     refreshCoverTheme();
 }
@@ -1306,7 +1318,12 @@ function refreshCoverTheme() {
     const fromProfile = !coverThemeCovers.player && !coverThemeCovers.album && !!coverThemeCovers.profile;
     const value = coverThemeCovers.player || coverThemeCovers.album || coverThemeCovers.profile;
     if (!value || (!fromProfile && !isCoverThemeEnabled())) {
-        restoreSiteThemeAfterCover();
+        // Небольшая задержка (~120мс), чтобы обратный перелив к теме сайта
+        // был виден уже после начала закрытия фулл-плеера/модалки, а не прятался за ней.
+        setTimeout(() => {
+            if (request !== coverThemeRequest) return;
+            restoreSiteThemeAfterCover();
+        }, 120);
         return;
     }
     // Профиль отдаёт готовую пару цветов, альбом/плеер — URL обложки
@@ -1320,6 +1337,17 @@ function refreshCoverTheme() {
         console.warn('Тема по обложке: не удалось прочитать цвета', err);
     });
 }
+
+// Палитры встроенных оформлений профиля, чтобы не вызывать синхронный
+// getComputedStyle(el) на каждом открытии профиля.
+const PROFILE_DECO_PALETTES = {
+    'profile-deco-noir':     ['#f2f2f2', '#9a9a9a'],
+    'profile-deco-aurum':    ['#d4af37', '#f5e1a4'],
+    'profile-deco-bloom':    ['#ff8fc7', '#c9a6ff'],
+    'profile-deco-abyss':    ['#21e6c1', '#0072ff'],
+    'profile-deco-ember':    ['#ff4d1c', '#ffb700'],
+    'profile-deco-gas_haze': ['#ff3b3b', '#ffb199'],
+};
 
 // Тема по оформлению профиля: два основных цвета выставленного фона (profile-deco).
 // Работает всегда, без настройки; только если фон реально выставлен.
@@ -1335,6 +1363,10 @@ function updateProfileCoverTheme() {
     if (!el) { setCoverThemeSource('profile', null); return; }
     const deco = Array.from(el.classList).find(c => c.startsWith('profile-deco-'));
     if (!deco) { setCoverThemeSource('profile', null); return; }
+    if (PROFILE_DECO_PALETTES[deco]) {
+        setCoverThemeSource('profile', PROFILE_DECO_PALETTES[deco]);
+        return;
+    }
     const cs = getComputedStyle(el);
     const primary = cs.getPropertyValue('--accent-primary').trim();
     const secondary = cs.getPropertyValue('--accent-secondary').trim();

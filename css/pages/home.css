@@ -1584,7 +1584,6 @@ html #gsky26button svg {
   margin: 0 0 10px;
   line-height: 1;
   text-shadow: 0 0 40px var(--accent-glow);
-  animation: slideInLeft 0.6s ease-out;
 }
 
 .hero-artist {
@@ -1592,7 +1591,6 @@ html #gsky26button svg {
   color: var(--text-on-primary);
   margin-bottom: 20px;
   font-family: var(--font-primary);
-  animation: slideInLeft 0.6s ease-out 0.1s both;
 }
 
 .hero-meta {
@@ -1603,7 +1601,6 @@ html #gsky26button svg {
   color: var(--text-on-primary);
   opacity: 0.7;
   font-size: 18px;
-  animation: slideInLeft 0.6s ease-out 0.2s both;
 }
 
 .hero-separator {
@@ -1614,7 +1611,50 @@ html #gsky26button svg {
 .hero-actions {
   display: flex;
   gap: 20px;
-  animation: slideInLeft 0.6s ease-out 0.3s both;
+}
+
+/* Единая плавная анимация входа на главную страницу: мягкое проявление
+   и аккуратный каскадный подъём секций без «улетающих» вбок кусков текста */
+@keyframes homePageFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes homeSectionIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.perf-mode) #main-page.page-transition {
+    animation: homePageFade 0.28s ease-out forwards;
+  }
+
+  html:not(.perf-mode) #main-page.page-transition .home-header {
+    animation: homeSectionIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  }
+
+  html:not(.perf-mode) #main-page.page-transition .home-row--top {
+    animation: homeSectionIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.045s both;
+  }
+
+  html:not(.perf-mode) #main-page.page-transition .home-row--mid {
+    animation: homeSectionIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.09s both;
+  }
+
+  html:not(.perf-mode) #main-page.page-transition .charts-grid {
+    animation: homeSectionIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.135s both;
+  }
+
+  html:not(.perf-mode) #main-page.page-transition :is(.recent-ratings-section, .recent-achievements-section, .shared-playlists-section) {
+    animation: homeSectionIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  }
 }
 
 .hero-play-btn {

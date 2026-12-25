@@ -519,9 +519,13 @@ function umSwitchMode(mode) {
     const albumSection = document.getElementById('addAlbum');
     const addBtn = document.getElementById('add-another-track');
     const uploadBtn = document.getElementById('upload-tracks-btn');
+    const sectionLabel = document.querySelector('#upload-modal .um-section-label');
+    const modalHeading = document.querySelector('#upload-modal .modal-header h2.gradient-text');
     if (albumSection) albumSection.style.display = mode === 'album' ? '' : 'none';
     if (addBtn) addBtn.style.display = mode === 'album' ? '' : 'none';
-    if (uploadBtn) uploadBtn.textContent = mode === 'album' ? 'UPLOAD ALBUM' : 'UPLOAD TRACK';
+    if (uploadBtn) uploadBtn.textContent = mode === 'album' ? 'ЗАГРУЗИТЬ АЛЬБОМ' : 'ЗАГРУЗИТЬ ТРЕК';
+    if (sectionLabel) sectionLabel.textContent = mode === 'album' ? 'Параметры альбома' : 'Детали трека';
+    if (modalHeading) modalHeading.textContent = mode === 'album' ? 'ЗАГРУЗИТЬ АЛЬБОМ' : 'ЗАГРУЗИТЬ ТРЕК';
     if (mode === 'album' && typeof renderUploadSinglesPicker === 'function') renderUploadSinglesPicker();
     if (typeof renderUploadOrderPicker === 'function') renderUploadOrderPicker();
 }
@@ -790,7 +794,7 @@ function createTrackUploadForm(trackNumber) {
 }
 
 function clearUploadForm() {
-    if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+    if (confirm('Очистить все поля формы? Это действие нельзя отменить.')) {
         ReleaseThemes.uploadPicker();
 
         // Сбрасываем все превью изображений (включая обрезанный файл и обработчик клика,
@@ -879,7 +883,7 @@ function clearUploadForm() {
         clearSavedFormData();
 
         // Показываем уведомление
-        showPlayNotification('Form cleared', 'All data has been cleared');
+        showPlayNotification('Форма очищена', 'Все введённые данные сброшены');
 
     }
 }

@@ -56,116 +56,327 @@
 
 /* ========== ОБЩЕЕ СТРАНИЦЫ ПОЛЬЗОВАТЕЛЕЙ ========== */
 #users-page {
+  position: relative;
   width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 22px 24px 120px;
   box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.users-shell {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+
+.users-ambient {
+  position: absolute;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(980px, 100%);
+  height: 360px;
+  background:
+    radial-gradient(ellipse 55% 65% at 50% 25%, var(--accent-20), transparent 72%),
+    radial-gradient(ellipse 40% 50% at 20% 45%, rgba(168, 85, 247, 0.14), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 80% 45%, rgba(56, 189, 248, 0.12), transparent 70%);
+  filter: blur(24px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Открытая шапка + плавающая капсула поиска ── */
+.users-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.users-kicker {
+  margin: 0;
+  font-family: var(--font-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  opacity: 0.85;
+}
+
+.users-title {
+  margin: 0;
+  font-family: var(--font-heading, var(--font-primary));
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.users-search-bar {
+  width: 100%;
+  max-width: 540px;
+  margin-top: 14px;
+}
+
+.users-search-bar .releases-search-row,
+#albums-page .releases-search-row {
+  margin: 0;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.users-search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.users-search-icon {
+  position: absolute;
+  left: 15px;
+  z-index: 2;
+  color: rgba(255, 255, 255, 0.52);
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.users-search-field:focus-within .users-search-icon {
+  color: var(--accent-primary);
+}
+
+.users-search-bar .search-input,
+#albums-page .releases-search-row .search-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px 0 42px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(12, 14, 26, 0.82) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.users-search-bar .search-input::placeholder,
+#albums-page .releases-search-row .search-input::placeholder {
+  color: rgba(255, 255, 255, 0.44);
+}
+
+.users-search-bar .search-input:focus,
+#albums-page .releases-search-row .search-input:focus {
+  outline: none;
+  border-color: var(--accent-primary) !important;
+  background: rgba(14, 17, 32, 0.94) !important;
+  box-shadow: 0 0 0 3px var(--accent-15), 0 8px 24px rgba(0, 0, 0, 0.34) !important;
+}
+
+.users-search-bar .releases-sort-toggle-btn,
+#albums-page .releases-sort-toggle-btn,
+#albums-page .releases-tags-toggle-btn {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 14, 26, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.22s ease, background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.users-search-bar .releases-sort-toggle-btn:hover,
+#albums-page .releases-sort-toggle-btn:hover,
+#albums-page .releases-tags-toggle-btn:hover {
+  border-color: var(--accent-primary);
+  background: rgba(16, 20, 36, 0.92);
 }
 
 #users-page .search-info {
-  margin-top: 15px;
+  margin: 4px 0 0;
+  min-height: 16px;
+  font-size: 12.5px;
+  color: var(--text-secondary, rgba(255, 255, 255, 0.58));
 }
 
-.users-search-container {
-  margin: 0 auto;
-}
-
-/* ========== ТОП-5 АРТИСТОВ (всегда сверху, не зависит от поиска) ========== */
-.users-top5-section {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 26px 20px 30px;
-  margin-bottom: 10px;
-  margin-top: 20px;
-  border-radius: 22px;
-  background:
-    radial-gradient(ellipse at top, var(--accent-10) 0%, transparent 60%),
-    var(--bg-secondary);
-  border: 1px solid var(--accent-20);
-  position: relative;
-  overflow: hidden;
-}
-
-.users-top5-label {
+/* ── Тонкий разделитель секций ── */
+.users-section-divider {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 22px;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.users-section-divider::before,
+.users-section-divider::after {
+  content: '';
+  flex: 1;
+  max-width: 240px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+}
+
+.users-section-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-25, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.035);
   color: var(--accent-primary);
-  font-family: var(--font-primary);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-family: var(--font-heading, var(--font-primary));
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  opacity: 0.85;
+}
+
+/* ========== ПОДИУМ ТОП-5 АРТИСТОВ ========== */
+.users-top5-section {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 0 10px;
 }
 
 .users-top5-container {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 20px;
   width: 100%;
   box-sizing: border-box;
+  padding-top: 18px;
+}
+
+/* Симметричный подиум на широких экранах: 4 — 2 — [1] — 3 — 5 */
+@media (min-width: 1060px) {
+  .users-top5-container {
+    flex-wrap: nowrap;
+    gap: 18px;
+  }
+
+  .users-top5-card {
+    flex: 1 1 0;
+    max-width: 222px;
+  }
+
+  .users-top5-card--4 { order: 1; }
+  .users-top5-card--2 { order: 2; transform: translateY(-10px); }
+  .users-top5-card--1 { order: 3; max-width: 248px; transform: translateY(-22px); z-index: 2; }
+  .users-top5-card--3 { order: 4; transform: translateY(-10px); }
+  .users-top5-card--5 { order: 5; }
+
+  .users-top5-card--2:hover { transform: translateY(-17px) perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .users-top5-card--1:hover { transform: translateY(-30px) perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .users-top5-card--3:hover { transform: translateY(-17px) perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 }
 
 .users-top5-card {
   position: relative;
 }
 
-/* Лёгкое золотое сияние у 1-го места, чтобы выделялся как лидер витрины */
+/* Лидер подиума (1-е место) */
 .users-top5-card--1 {
-  border-color: rgba(212, 160, 23, 0.55) !important;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), 0 0 22px rgba(212, 160, 23, 0.18) !important;
+  padding-top: 28px !important;
+  padding-bottom: 24px !important;
+  border-color: rgba(250, 204, 21, 0.55) !important;
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.52),
+    0 0 42px rgba(250, 204, 21, 0.22),
+    inset 0 1px 0 rgba(255, 244, 194, 0.35) !important;
+}
+
+.users-top5-card--1 .user-avatar {
+  width: 106px;
+  height: 106px;
+  border-color: rgba(250, 204, 21, 0.7);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 24px rgba(250, 204, 21, 0.3);
 }
 
 .users-top5-card--1:hover {
-  box-shadow: 0 15px 35px rgba(212, 160, 23, 0.28) !important;
+  box-shadow:
+    0 30px 64px rgba(0, 0, 0, 0.6),
+    0 0 54px rgba(250, 204, 21, 0.36),
+    inset 0 1px 0 rgba(255, 244, 194, 0.45) !important;
+}
+
+.users-top5-card--2 {
+  border-color: rgba(203, 213, 225, 0.36) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4), 0 0 22px rgba(203, 213, 225, 0.12) !important;
+}
+
+.users-top5-card--3 {
+  border-color: rgba(217, 138, 78, 0.4) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4), 0 0 22px rgba(217, 138, 78, 0.14) !important;
 }
 
 .users-top5-badge {
   position: absolute;
-  top: 6px;
-  left: 6px;
+  top: 10px;
+  left: 10px;
   width: 30px;
   height: 30px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-primary);
+  font-family: var(--font-heading, var(--font-primary));
   font-weight: 800;
   font-size: 13px;
-  border: 2px solid var(--bg-secondary);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   pointer-events: none;
-  background: var(--bg-secondary);
+  background: rgba(14, 14, 24, 0.86);
   color: var(--accent-primary);
-  z-index: 2;
+  z-index: 3;
 }
 
 .users-top5-badge--1 {
-  background: linear-gradient(145deg, #ffe37a, #d4a017);
-  color: #4a3200;
-  box-shadow: 0 4px 14px rgba(212, 160, 23, 0.5);
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(145deg, #fff4b8, #eab308, #b45309);
+  color: #3a2200;
+  border-color: rgba(255, 248, 210, 0.9);
+  box-shadow: 0 6px 20px rgba(234, 179, 8, 0.65);
 }
 
 .users-top5-badge--2 {
-  background: linear-gradient(145deg, #eef2f5, #b9c2c9);
-  color: #33383c;
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1, #94a3b8);
+  color: #1e293b;
+  border-color: rgba(255, 255, 255, 0.8);
 }
 
 .users-top5-badge--3 {
-  background: linear-gradient(145deg, #e3ad7c, #9c5e2e);
-  color: #3a2110;
+  background: linear-gradient(145deg, #f3c499, #c2783e, #8c4a1c);
+  color: #2f1505;
+  border-color: rgba(255, 219, 184, 0.7);
 }
 
 .users-top5-empty {
   width: 100%;
   text-align: center;
   color: var(--accent-primary);
-  opacity: 0.4;
-  font-size: 13px;
-  padding: 10px 0;
+  opacity: 0.5;
+  font-size: 14px;
+  padding: 20px 0;
 }
 
 /* Карточки топ-5 — общий hover для chart-item */
@@ -186,44 +397,48 @@
 }
 
 /* ========== СПИСОК ПОЛЬЗОВАТЕЛЕЙ ========== */
-.users-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
+.users-directory {
+  position: relative;
+  z-index: 1;
+}
 
+.users-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
+  gap: 20px;
   width: 100%;
   box-sizing: border-box;
 }
 
 /* --- Кнопка «Загрузить ещё» --- */
 .users-load-more-btn {
-  display: flex;
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: inline-flex;
   flex-direction: row;
   flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  flex-basis: 100%;
   white-space: nowrap;
-  margin: 14px 40% 0;
-  padding: 13px 30px;
+  margin-top: 12px;
+  padding: 13px 34px;
   background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
   border: none;
-  border-radius: 16px;
+  border-radius: 999px;
   color: var(--btn-text-color, #000);
   font-family: var(--font-primary);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
   cursor: pointer;
-  box-shadow: 0 6px 20px var(--accent-30);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 8px 26px var(--accent-30);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.2s ease;
 }
 
 .users-load-more-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 28px var(--accent-40, var(--accent-30));
+  box-shadow: 0 12px 32px var(--accent-40, var(--accent-30));
   filter: brightness(1.08);
 }
 
@@ -248,7 +463,7 @@
 }
 
 .users-load-more-count {
-  opacity: 0.75;
+  opacity: 0.78;
   font-weight: 600;
 }
 
@@ -276,48 +491,125 @@
 /* --- Карточка пользователя --- */
 .user-card {
   position: relative;
-  width: 190px;
-  background: var(--bg-secondary);
-  border-radius: 20px;
-  padding: 20px 15px;
+  width: 204px;
+  background: linear-gradient(165deg, rgba(22, 22, 36, 0.78), rgba(10, 10, 18, 0.9));
+  border-radius: 24px;
+  padding: 26px 16px 22px;
   text-align: center;
-  border: 1px solid var(--accent-20);
-  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
   font-family: var(--font-primary);
   cursor: pointer;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#users-page .users-container .user-card {
+  width: 100%;
+}
+
+/* Живое размытое свечение от аватарки внутри карточки (только без кастомного artist-bg-*) */
+.user-card-ambient {
+  position: absolute;
+  inset: -12px;
+  background-image: var(--artist-av);
+  background-size: cover;
+  background-position: center;
+  filter: blur(34px) saturate(1.45);
+  opacity: 0.26;
+  transform: scale(1.12);
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.user-card:hover .user-card-ambient {
+  opacity: 0.42;
+  transform: scale(1.18);
+}
+
+.user-card[class*="artist-bg-"] .user-card-ambient {
+  display: none;
+}
+
+/* Мягкий блик за курсором */
+.user-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 20%), rgba(255, 255, 255, 0.12), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.28s ease;
+}
+
+.user-card:hover::after {
+  opacity: 1;
+}
+
+.user-card-inner {
+  position: relative;
+  z-index: 1;
 }
 
 .user-card:hover {
-  transform: translateY(-6px);
-  border-color: var(--accent-glow);
-  box-shadow: 0 15px 35px var(--accent-20);
+  transform: translateY(-7px) perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  border-color: var(--accent-40, var(--accent-primary));
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.5),
+    0 0 28px var(--accent-20);
 }
 
 .user-avatar {
-  width: 90px;
-  height: 90px;
+  width: 92px;
+  height: 92px;
   border-radius: 50%;
-  margin: 0 auto 12px;
+  margin: 0 auto 14px;
   background-size: cover;
   background-position: center;
-  border: 2px solid var(--accent-30);
-  box-shadow: 0 0 15px var(--accent-20);
-  transition: all 0.3s ease;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 18px var(--accent-15);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .user-card:hover .user-avatar {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 20px var(--accent-glow);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.56), 0 0 24px var(--accent-glow);
 }
 
 .user-username {
-  font-size: 16px;
-  font-family: var(--font-primary);
-  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 800;
+  font-family: var(--font-heading, var(--font-primary));
+  margin-bottom: 10px;
   color: white;
   word-break: break-word;
+  letter-spacing: 0.01em;
+}
+
+.user-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(6, 6, 14, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.user-meta .meta-separator {
+  opacity: 0.4;
 }
 
 .user-rating {
@@ -328,48 +620,95 @@
 }
 
 .user-rating-value {
-  font-weight: bold;
+  font-weight: 800;
   font-family: var(--font-primary);
   color: var(--accent-primary);
-  font-size: 12px
+  font-size: 12.5px;
 }
 
 .user-songs-count {
   font-size: 12px;
-  color: white;
+  color: rgba(255, 255, 255, 0.86);
   font-family: var(--font-primary);
 }
 
 .user-reg-date {
   font-size: 11px;
-  color: var(--accent-primary);
-  margin-top: 6px;
-  opacity: 0.7;
+  color: rgba(255, 255, 255, 0.52);
+  margin-top: 9px;
+  letter-spacing: 0.03em;
 }
 
 /* Своя карточка */
 .user-card--me {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 16px var(--accent-glow);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.42),
+    0 0 24px var(--accent-glow);
   position: relative;
 }
 
 .user-card--me:hover {
-  box-shadow: 0 0 28px var(--accent-glow);
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.52),
+    0 0 34px var(--accent-glow);
 }
 
 .user-card-me-badge {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  background: var(--accent-primary);
+  top: 10px;
+  right: 10px;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
   color: var(--btn-text-color, #000);
   font-size: 10px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 20px;
-  letter-spacing: 0.03em;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 12px var(--accent-30);
   pointer-events: none;
+  z-index: 3;
+}
+
+@media (max-width: 768px) {
+  #users-page {
+    padding: 16px 14px 120px;
+  }
+
+  .users-shell {
+    gap: 22px;
+  }
+
+  .users-search-bar {
+    max-width: 100%;
+  }
+
+  .users-top5-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 0;
+  }
+
+  .user-card-ambient {
+    display: none;
+  }
+}
+
+html.perf-mode .user-card,
+html.perf-mode .users-search-bar .search-input,
+html.perf-mode .users-search-bar .releases-sort-toggle-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.perf-mode .user-card-ambient,
+html.perf-mode .user-card::after {
+  display: none !important;
+}
+
+html.perf-mode .user-card:hover {
+  transform: translateY(-4px) !important;
 }
 
 /* ======================================================

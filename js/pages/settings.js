@@ -70,59 +70,13 @@ function _renderSettingsPage(page) {
             </div>
         </div>
 
-        <!-- Темы -->
-        <div class="settings-section">
-            <div class="settings-section-title">${ICO.palette} Тема оформления</div>
-            <div class="settings-preview-row" id="settings-theme-preview-row"></div>
-            <div class="settings-themes-grid" id="settings-themes-grid"></div>
-            <div id="settings-themes-pager"></div>
-
-            <div class="settings-color-row">
-                <span class="settings-color-label">Свой цвет ${(typeof ShopManager !== 'undefined' && !ShopManager.isCustomUnlocked()) ? `<span class="settings-locked-badge">🔒 3125 ${_coinSvg}</span>` : ''}</span>
-                <div class="settings-color-pickers">
-                    <div class="settings-color-picker-wrap">
-                        <input type="color" id="settings-accent-picker" value="${customizationState.accentColor || '#00ff9d'}">
-                        <span>основной</span>
-                    </div>
-                    <div class="settings-color-picker-wrap">
-                        <input type="color" id="settings-secondary-picker" value="${localStorage.getItem('secondaryColor') || '#7a04eb'}">
-                        <span>доп.</span>
-                    </div>
-                </div>
-                <button class="settings-apply-color-btn" id="settings-apply-color">Применить</button>
+        <!-- Косметика переехала в Магазин -->
+        <div class="settings-shop-banner">
+            <div class="settings-shop-banner-info">
+                <div class="settings-shop-banner-title">${ICO.palette} Темы, рамки, фоны и оформление</div>
+                <div class="settings-shop-banner-desc">Вся косметика (включая награды за достижения, премию и колесо удачи) теперь в одном месте — в разделе «Магазин» с фильтром «Мои».</div>
             </div>
-        </div>
-
-        <!-- Рамки аватара -->
-        <div class="settings-section">
-            <div class="settings-section-title">${ICO.palette} Рамка аватара</div>
-            <div class="settings-preview-row" id="settings-frames-preview"></div>
-            <div class="settings-items-grid" id="settings-frames-grid"></div>
-            <div id="settings-frames-pager"></div>
-        </div>
-
-        <!-- Оформление карточки -->
-        <div class="settings-section">
-            <div class="settings-section-title">${ICO.palette} Оформление карточки</div>
-            <div class="settings-preview-row" id="settings-cards-preview"></div>
-            <div class="settings-items-grid settings-items-grid--wide" id="settings-cards-grid"></div>
-            <div id="settings-cards-pager"></div>
-        </div>
-
-        <!-- Цвет ника -->
-        <div class="settings-section">
-            <div class="settings-section-title">${ICO.palette} Цвет ника</div>
-            <div class="settings-preview-row" id="settings-nick-preview"></div>
-            <div class="settings-items-grid settings-items-grid--wide" id="settings-nick-grid"></div>
-            <div id="settings-nick-pager"></div>
-        </div>
-
-        <!-- Оформление профиля -->
-        <div class="settings-section">
-            <div class="settings-section-title">${ICO.palette} Оформление профиля</div>
-            <div class="settings-preview-row" id="settings-profile-preview"></div>
-            <div class="settings-items-grid settings-items-grid--wide" id="settings-profile-theme-grid"></div>
-            <div id="settings-profile-pager"></div>
+            <button type="button" class="settings-shop-banner-btn" id="settings-goto-shop-btn">Открыть Магазин →</button>
         </div>
 
         <!-- Интерфейс -->
@@ -179,12 +133,13 @@ function _renderSettingsPage(page) {
         </div>
     `;
 
-    _renderThemeSitePreview();
-    _renderThemeGrid();
-    _renderFramesGrid();
-    _renderCardsGrid();
-    _renderNickGrid();
-    _renderProfileThemeGrid();
+    const gotoShopBtn = document.getElementById('settings-goto-shop-btn');
+    if (gotoShopBtn) {
+        gotoShopBtn.addEventListener('click', () => {
+            if (typeof navigateTo === 'function') navigateTo('shop');
+        });
+    }
+
     _bindSettingsEvents();
 }
 

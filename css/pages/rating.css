@@ -5,13 +5,15 @@
 /* ── Страница рейтинга ── */
 
 .rating-page {
+  width: 100%;
+  max-width: 1400px;
   padding: 20px 30px 180px;
   color: white;
   font-family: var(--font-primary);
-  max-width: 1400px;
   margin: 0 auto;
   overflow: visible;
   box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 /* ── Hero ── */

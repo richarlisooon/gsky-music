@@ -211,16 +211,25 @@ function getUsersRankMap() {
     return map;
 }
 
+function _ruPlural(n, one, few, many) {
+    const abs = Math.abs(n) % 100;
+    const mod = abs % 10;
+    if (abs > 10 && abs < 20) return many;
+    if (mod === 1) return one;
+    if (mod >= 2 && mod <= 4) return few;
+    return many;
+}
+
 async function loadUsers() {
     const container = document.getElementById('users-container');
     try {
-        container.innerHTML = '<div class="loading">Loading users...</div>';
+        container.innerHTML = '<div class="loading">Загрузка артистов...</div>';
         const users = await apiGetUsers();
         allUsersCache = users;
         renderTop5Users();
         filterUsers();
     } catch (error) {
-        container.innerHTML = '<div class="error-message">Failed to load users</div>';
+        container.innerHTML = '<div class="error-message">Не удалось загрузить список артистов</div>';
     }
 }
 
@@ -247,15 +256,12 @@ function renderTop5Users() {
 function filterUsers() {
     const input = document.getElementById('users-search');
     const info = document.getElementById('users-search-info');
+    const top5Sec = document.getElementById('users-top5-section');
+    const allDivider = document.getElementById('users-all-divider');
     const term = input ? input.value.toLowerCase().trim() : '';
 
     if (!term) {
-        // По умолчанию: показываем ВЕСЬ список (без обрезки) — подгрузка
-        // порциями идёт через displayUsers (скролл + кнопка "Показать ещё").
-        // Топ-5 из основного списка убираем только при сортировке по рейтингу,
-        // т.к. они уже показаны отдельной витриной сверху. При других
-        // сортировках (треки/имя) порядок другой, так что топ-5 тоже
-        // возвращаются в общий список.
+        if (top5Sec) top5Sec.style.display = '';
         let list = allUsersCache;
         if (usersSortMode === 'rating') {
             const top5Ids = new Set(getTop5Users().map(u => u.id));
@@ -264,20 +270,22 @@ function filterUsers() {
         const fullList = getSortedUsers(list);
 
         displayUsers(fullList, getUsersRankMap());
-
-        if (info) info.textContent = `Showing ${fullList.length} artist${fullList.length !== 1 ? 's' : ''}`;
+        if (allDivider) allDivider.style.display = fullList.length ? '' : 'none';
+        if (info) info.textContent = '';
         return;
     }
 
-    // При поиске: показываем ВСЕХ подходящих артистов (включая топ-5)
+    // При поиске скрываем подиум топ-5, чтобы сразу видеть результаты
+    if (top5Sec) top5Sec.style.display = 'none';
+    if (allDivider) allDivider.style.display = 'none';
     const filtered = allUsersCache.filter(u => u.username.toLowerCase().includes(term));
     displayUsers(getSortedUsers(filtered), getUsersRankMap());
 
     if (info) {
         if (filtered.length > 0) {
-            info.textContent = `Found ${filtered.length} user${filtered.length !== 1 ? 's' : ''} for "${term}"`;
+            info.textContent = `Найдено: ${filtered.length} ${_ruPlural(filtered.length, 'артист', 'артиста', 'артистов')}`;
         } else {
-            info.textContent = `No users found for "${term}"`;
+            info.textContent = `По запросу «${term}» никого не найдено`;
         }
     }
 }
@@ -662,23 +670,27 @@ function _buildUserCard(user, rank) {
     const frameClass = user.equipped_frame ? ` avatar-frame-${user.equipped_frame}` : '';
     const bgClass = (user.equipped_artist_bg ? ` artist-bg-${user.equipped_artist_bg}` : '');
     const isLuckySpark = user.equipped_artist_bg === 'lucky_spark';
+    const safeAv = String(user.avatar || 'images/default-avatar.png').replace(/'/g, "%27");
+    const absAv = /^(https?:|data:|\/)/i.test(safeAv) ? safeAv : '/' + safeAv;
     userCard.className = 'user-card' + (isMe ? ' user-card--me' : '') + bgClass;
+    userCard.style.setProperty('--artist-av', `url('${absAv}')`);
     userCard.innerHTML = `
+        <div class="user-card-ambient" aria-hidden="true"></div>
         <div class="user-card-inner">
             ${user.equipped_artist_bg === 'blockblast_legend' ? window.buildBlockBlastRainMarkup() : ''}
             ${isLuckySpark
-                ? (typeof buildLuckySlotHTML === 'function' ? buildLuckySlotHTML(user.avatar, 46, 90, true, frameClass) : `<div class="user-cover-wrapper${frameClass}"><div class="user-avatar" style="background-image:url('${user.avatar}')"></div></div>`)
+                ? (typeof buildLuckySlotHTML === 'function' ? buildLuckySlotHTML(user.avatar, 46, 90, true, frameClass) : `<div class="user-cover-wrapper${frameClass}"><div class="user-avatar" style="background-image:url('${safeAv}')"></div></div>`)
                 : `<div class="user-cover-wrapper${frameClass}">
-                <div class="user-avatar" style="background-image:url('${user.avatar}')"></div>
+                <div class="user-avatar" style="background-image:url('${safeAv}')"></div>
             </div>`}
             <div class="user-info">
                 <div class="user-username gradient-text${typeof nickColorClasses === 'function' ? nickColorClasses(user.equipped_nick_color) : ''}">${user.username}</div>
                 <div class="user-meta">
-                    <span class="user-songs-count">${user.songs_count} track${user.songs_count !== 1 ? 's' : ''}</span>
+                    <span class="user-songs-count">${user.songs_count} ${_ruPlural(user.songs_count || 0, 'трек', 'трека', 'треков')}</span>
                     <span class="meta-separator">•</span>
                     <span class="user-rating-value ${ratingClass}">${finalRating.toFixed(1)}</span>
                 </div>
-                ${regDate ? `<div class="user-reg-date">joined ${regDate}</div>` : ''}
+                ${regDate ? `<div class="user-reg-date">с ${regDate}</div>` : ''}
             </div>
             ${isMe ? '<div class="user-card-me-badge">YOU</div>' : ''}
         </div>
@@ -687,9 +699,26 @@ function _buildUserCard(user, rank) {
         const badge = document.createElement('div');
         const rankModifier = rank <= 3 ? ` users-top5-badge--${rank}` : '';
         badge.className = `users-top5-badge${rankModifier}`;
-        badge.innerHTML = `<span>${rank}</span>`;
+        badge.innerHTML = rank === 1
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-label="1 место"><path d="M3 18h18v2H3v-2zm0-2L1 6l6 4 5-6 5 6 6-4-2 10H3z"/></svg>'
+            : `<span>${rank}</span>`;
         userCard.querySelector('.user-card-inner')?.appendChild(badge);
     }
+
+    userCard.addEventListener('pointermove', (e) => {
+        if (document.documentElement.classList.contains('perf-mode') || e.pointerType === 'touch') return;
+        const r = userCard.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        userCard.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        userCard.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+        userCard.style.setProperty('--rx', `${((0.5 - py) * 9).toFixed(2)}deg`);
+        userCard.style.setProperty('--ry', `${((px - 0.5) * 9).toFixed(2)}deg`);
+    });
+    userCard.addEventListener('pointerleave', () => {
+        userCard.style.removeProperty('--rx');
+        userCard.style.removeProperty('--ry');
+    });
 
     userCard.addEventListener('click', () => openUserProfile(user.id));
     return userCard;
