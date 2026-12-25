@@ -1133,7 +1133,7 @@ function displayRecentAchievements(achievements) {
                 <div class="ra-username">${ach.user.username}</div>
             </div>
             <div class="ra-main">
-                <div class="ra-icon">${ach.icon}</div>
+                <div class="ra-icon">${metalAchievementIcon(ach.icon, ach.rarity)}</div>
                 <div class="ra-body">
                     <div class="ra-rarity">${ { bronze:'Bronze', silver:'Silver', gold:'Gold', legendary:'Legendary', secret:'Secret' }[ach.rarity] || '' }</div>
                     <div class="ra-name">${ach.name}</div>
