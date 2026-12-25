@@ -150,7 +150,7 @@ window.AnnualPrizes = (() => {
   const host = document.createElement('div');
   const root = host.attachShadow({ mode: 'open' });
   root.innerHTML = `<link rel="stylesheet" href="css/cosmetics/annual-dialog.css?v=1">
-<dialog aria-label="Награды премии GSKY"><svg style="position:absolute;width:0;height:0"><defs>
+<dialog aria-label="Награды премии G-SKY MUSIC"><svg style="position:absolute;width:0;height:0"><defs>
 <linearGradient id="ice" x2="1" y2="1"><stop stop-color="#baffea"/><stop offset=".32" stop-color="#57d8ff"/><stop offset=".58" stop-color="#7077ff"/><stop offset=".85" stop-color="#ffabf4"/><stop offset="1" stop-color="#49ddeb"/></linearGradient>
 <linearGradient id="wave" x2="1" y2=".3"><stop stop-color="#40ffca"/><stop offset=".4" stop-color="#dffffe"/><stop offset=".7" stop-color="#985dff"/><stop offset="1" stop-color="#ff92de"/></linearGradient>
 <radialGradient id="planet" cx=".28" cy=".2" r=".8"><stop stop-color="#eefffa"/><stop offset=".25" stop-color="#56e2fa"/><stop offset=".63" stop-color="#4c4fea"/><stop offset="1" stop-color="#140d47"/></radialGradient>
@@ -301,7 +301,7 @@ window.AnnualPrizes = (() => {
       hero +
       '<div class="eyebrow">' +
       trophy +
-      'Ежегодная премия GSKY · ' +
+      'Ежегодная премия G-SKY MUSIC · ' +
       active.year +
       '</div><h1>Выберите награду</h1><p>За победу в номинации <b>«' +
       active.name +
