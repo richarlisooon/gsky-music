@@ -1,0 +1,58 @@
+:root {
+  --tier-secret: linear-gradient(105deg, #9952bf, #eedcff, #b676ff, #fff1ff, #9150ce);
+}
+
+:is(.pp-ach-card, .ra-card).bronze, .notif-ach-rarity--bronze { --alloy: var(--tier-bronze); --tint: #dc9857; }
+:is(.pp-ach-card, .ra-card).silver, .notif-ach-rarity--silver { --alloy: var(--tier-silver); --tint: #bfd0e1; }
+:is(.pp-ach-card, .ra-card).gold, .notif-ach-rarity--gold { --alloy: var(--tier-gold); --tint: #ffc944; }
+:is(.pp-ach-card, .ra-card).legendary, .notif-ach-rarity--legendary { --alloy: var(--tier-legendary); --tint: #77dcff; }
+:is(.pp-ach-card, .ra-card).secret, .notif-ach-rarity--secret { --alloy: var(--tier-secret); --tint: #be83ff; }
+
+body :is(.pp-ach-card, .ra-card)[class] {
+  border: 1px solid transparent;
+  background:
+    repeating-linear-gradient(0deg, #ffffff04 0 1px, transparent 1px 3px) padding-box,
+    linear-gradient(118deg, transparent 12%, #ffffff0f 32%, transparent 46%) padding-box,
+    linear-gradient(160deg, color-mix(in srgb, var(--tint) 20%, #111322), #0c101c 65%, #151928) padding-box,
+    var(--alloy) border-box;
+  box-shadow: inset 0 1px #ffffff38, inset 0 -3px #0005, 0 5px 12px #0003;
+  animation: none;
+}
+
+body .pp-ach-card[class]::before { background: none; }
+body :is(.pp-ach-card, .ra-card)[class]:not(.locked):hover {
+  box-shadow: inset 0 1px #ffffff70, 0 4px 18px color-mix(in srgb, var(--tint) 24%, transparent);
+}
+
+body :is(.pp-ach-card, .ra-card)[class] :is(.pp-ach-rarity, .ra-rarity),
+body .notif-ach-rarity[class] {
+  background: var(--alloy);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  letter-spacing: .12em;
+  animation: none;
+}
+
+body .pp-ach-card[class] .pp-ach-icon,
+body .pp-ach-card[class] .pp-ach-icon svg {
+  width: 52px;
+  height: 52px;
+  background: none;
+  mask: none;
+  animation: none;
+}
+body :is(.pp-ach-card, .ra-card)[class] :is(.pp-ach-icon, .ra-icon) svg {
+  background: none;
+  mask: none;
+  filter: drop-shadow(0 3px 3px #0009);
+}
+
+body :is(.pp-ach-card, .ra-card).secret:not(.secret-hidden) :is(.pp-ach-name, .ra-name) {
+  background: none;
+  color: #e2c6ff;
+  -webkit-text-fill-color: currentColor;
+  animation: none;
+}

@@ -801,7 +801,7 @@ async function loadProfileAchievements(currentUser) {
 }
 
 function getAchievementIcon(ach) {
-    return ach.icon;
+    return metalAchievementIcon(ach.icon, ach.rarity);
 }
 
 function buildAchCard(ach, forceAward) {
