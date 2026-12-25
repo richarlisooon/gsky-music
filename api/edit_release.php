@@ -86,13 +86,19 @@ function edit_move_single(mysqli $db, array $album, array $item): int {
 
 $inTx = false;
 try {
-    edit_require($_SERVER['REQUEST_METHOD'] === 'POST' &&
-        strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) === 'application/json', 'Нужен POST JSON', 405);
-    session_start(['read_and_close'=>true]);
-    $input = json_decode($_POST['payload'] ?? file_get_contents('php://input'), true);
-    if (isset($_POST['payload'])) {
-        edit_require(($_SERVER['HTTP_X_RELEASE_EDIT'] ?? '') === '1' && ($input['action'] ?? '') === 'details', 'Неверный запрос');
+    edit_require($_SERVER['REQUEST_METHOD'] === 'POST', 'Нужен POST', 405);
+    $type = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0]));
+    if ($type === 'multipart/form-data') {
+        edit_require(($_SERVER['HTTP_X_RELEASE_EDIT'] ?? '') === '1', 'Неверный запрос');
+        edit_require(!empty($_POST) || !empty($_FILES), 'Обложка слишком большая для сервера', 413);
+        edit_require(is_string($_POST['payload'] ?? null), 'Нет данных релиза');
+        $input = json_decode($_POST['payload'], true);
+        edit_require(($input['action'] ?? '') === 'details' && ($input['change_cover'] ?? false) === true, 'Неверный запрос');
+    } else {
+        edit_require($type === 'application/json', 'Неподдерживаемый формат запроса', 415);
+        $input = json_decode(file_get_contents('php://input'), true);
     }
+    session_start(['read_and_close'=>true]);
     $uid = (int)($_SESSION['user_id'] ?? 0);
     edit_require($uid && $uid === (int)($input['user_id'] ?? 0), 'Подтвердите вход в аккаунт', 401);
     $aid = (int)($input['album_id'] ?? 0);
