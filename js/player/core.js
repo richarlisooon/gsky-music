@@ -2731,7 +2731,7 @@ function updateMediaSessionMetadata(trackData) {
     navigator.mediaSession.metadata = new MediaMetadata({
         title: trackData?.trackTitle || 'Неизвестный трек',
         artist: trackData?.artist || 'Неизвестный исполнитель',
-        album: trackData?.albumTitle || 'GAYSKY MUSIC',
+        album: trackData?.albumTitle || 'G-SKY MUSIC',
         artwork: artwork
     });
 

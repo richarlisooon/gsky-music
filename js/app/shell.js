@@ -105,8 +105,8 @@ const _lazyPageResources = {
     rate: { templateId: 'rate-page' },
     rewards: { templateId: 'rewards-page' },
     chat: { templateId: 'chat-page' },
-    settings: { scripts: ['js/pages/settings.js?v=annual-1'] },
-    shop: { scripts: ['js/pages/settings.js?v=annual-1', 'js/pages/shop-page.js?v=annual-1'] },
+    settings: { scripts: ['js/pages/settings.js?v=brand-1'] },
+    shop: { scripts: ['js/pages/settings.js?v=brand-1', 'js/pages/shop-page.js?v=annual-1'] },
     premia: { scripts: ['js/pages/premia.js?v=release-looks-1'] }
 };
 
@@ -1038,7 +1038,7 @@ window.refreshMobileUI = function() {
    ============================================================================ */
 
 // =============================================
-//  GAYSKY MUSIC — NAVBAR SEARCH
+//  G-SKY MUSIC — NAVBAR SEARCH
 //  navbar.js
 // =============================================
 

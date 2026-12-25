@@ -44,7 +44,7 @@ const ReleaseThemes = (() => {
             option.disabled = locked;
             option.setAttribute('aria-pressed', String(theme.id === field.dataset.selected));
             if(theme===annual){
-                const hint='Разблокируется за победу на ежегодной премии GSKY';
+                const hint='Разблокируется за победу на ежегодной премии G-SKY MUSIC';
                 option.classList.add('rarity-legendary');
                 option.setAttribute('aria-label','Огранка, легендарная тема. '+(locked?hint:'Доступна'));
                 option.innerHTML='<span>Огранка</span><b class="settings-item-rarity settings-item-rarity--legendary">Легендарная</b>'+
