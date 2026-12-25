@@ -423,6 +423,7 @@
                 if (el) el.remove();
             }
 
+            img.onerror = reader.onerror = () => { closeModal(); reject(new Error('crop_invalid')); };
             const doCancel = () => { closeModal(); reject(new Error('crop_cancelled')); };
             cancelBtn.onclick = doCancel;
             closeBtn.onclick  = doCancel;

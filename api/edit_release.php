@@ -89,12 +89,15 @@ try {
     edit_require($_SERVER['REQUEST_METHOD'] === 'POST' &&
         strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) === 'application/json', 'Нужен POST JSON', 405);
     session_start(['read_and_close'=>true]);
-    $input = json_decode(file_get_contents('php://input'), true);
+    $input = json_decode($_POST['payload'] ?? file_get_contents('php://input'), true);
+    if (isset($_POST['payload'])) {
+        edit_require(($_SERVER['HTTP_X_RELEASE_EDIT'] ?? '') === '1' && ($input['action'] ?? '') === 'details', 'Неверный запрос');
+    }
     $uid = (int)($_SESSION['user_id'] ?? 0);
     edit_require($uid && $uid === (int)($input['user_id'] ?? 0), 'Подтвердите вход в аккаунт', 401);
     $aid = (int)($input['album_id'] ?? 0);
     $action = $input['action'] ?? '';
-    edit_require($aid > 0 && in_array($action, ['check','add','order','delete','theme'], true), 'Неизвестное действие');
+    edit_require($aid > 0 && in_array($action, ['check','add','order','delete','theme','details'], true), 'Неизвестное действие');
 
     $db = db_connect();
     if ($action === 'check' || $action === 'theme') {
@@ -122,7 +125,24 @@ try {
     if ($action === 'check' || $action === 'theme') {
         $owned = release_themes_owned($db, (int)$album['owner_id']);
     }
-    if ($action === 'theme') {
+    if ($action === 'details') {
+        edit_require(($input['previous_cover'] ?? '') === ($album['cover'] ?? ''), 'Обложка уже изменилась. Откройте редактор заново', 409);
+        $title = is_string($input['new_title'] ?? null) ? trim($input['new_title']) : '';
+        edit_require($title !== '' && mb_strlen($title) <= 255 && !preg_match('/[<>\x00-\x1f]/', $title), 'Проверьте название релиза');
+        $cover = $album['cover'];
+        if (!empty($input['change_cover'])) {
+            $file = $_FILES['cover'] ?? null;
+            edit_require(($file['error'] ?? null) === UPLOAD_ERR_OK && $file['size'] <= 10485760, 'Не удалось загрузить обложку. Максимум 10 МБ');
+            $info = @getimagesize($file['tmp_name']);
+            $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_GIF => 'gif'][$info[2] ?? 0] ?? null;
+            edit_require($ext !== null, 'Неверный формат обложки');
+            $cover = 'images/arts/release_' . bin2hex(random_bytes(16)) . '.' . $ext;
+            edit_query($db, "UPDATE tracks SET cover=? WHERE album_id=? AND (cover IS NULL OR cover='' OR BINARY cover=?)",
+                'sis', $cover, $aid, $album['cover']);
+            edit_require(move_uploaded_file($file['tmp_name'], __DIR__ . '/../' . $cover), 'Не удалось сохранить обложку');
+        }
+        edit_query($db, 'UPDATE albums SET title=?, cover=? WHERE id=?', 'ssi', $title, $cover, $aid);
+    } elseif ($action === 'theme') {
         $theme = $input['release_theme'] ?? null;
         edit_require(is_string($theme) && ($theme === '' || in_array($theme, $owned, true)), 'Эта тема не куплена автором', 403);
         edit_require(($input['previous_theme'] ?? null) === ($album['release_theme'] ?? ''), 'Тема уже изменилась. Откройте редактор заново', 409);
@@ -192,11 +212,13 @@ try {
     }
     $response = [
         'success' => true,
+        'details_updated' => $action === 'details',
         'deleted' => $action === 'delete' && !$order,
         'coins' => (int)$user['coins'] - $cost,
         'owner_id' => (int)$album['owner_id'],
     ];
     if ($action === 'check') {
+        $response['cover'] = $album['cover'] ?? '';
         $response['owned_release_themes'] = $owned;
         $response['release_theme'] = $album['release_theme'];
     } elseif ($action === 'theme') {

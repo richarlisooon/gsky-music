@@ -8,9 +8,11 @@ window.ReleaseTracks = (() => {
     document.body.append(dialog);
     // Редактор привязан к открытому релизу, включая возврат кнопкой браузера.
     let editingId = null;
+    let cropping = false;
     let closeUpload = null;
     function leaveRelease() {
         editingId = null;
+        if (cropping) byId('crop-cancel-btn')?.click();
         if (dialog.open) dialog.close();
         closeUpload?.();
     }
@@ -78,15 +80,20 @@ window.ReleaseTracks = (() => {
         return { body, error };
     }
 
-    async function request(album, user, action, changes = {}) {
-        const res = await fetch('api/edit_release.php', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                user_id: Number(user.id), album_id: Number(album.id), action,
-                title: album.title, artist: album.artist,
-                snapshot: album.tracks.map(t => [Number(t.id), t.audio, t.title]), ...changes
-            })
+    async function request(album, user, action, changes = {}, cover = null) {
+        const payload = JSON.stringify({
+            user_id: Number(user.id), album_id: Number(album.id), action,
+            title: album.title, artist: album.artist,
+            snapshot: album.tracks.map(t => [Number(t.id), t.audio, t.title]), ...changes
         });
+        const headers = cover ? { 'X-Release-Edit': '1' } : { 'Content-Type': 'application/json' };
+        const body = cover ? new FormData() : payload;
+        if (cover) {
+            body.append('payload', payload);
+            body.append('cover', cover);
+        }
+        const res = await fetch('api/edit_release.php', { method: 'POST', headers, body });
+        if (res.status === 413) throw new Error('Обложка слишком большая для сервера');
         const data = await res.json();
         if (!data.success) throw Object.assign(new Error(data.error), { status: res.status });
         return data;
@@ -109,6 +116,7 @@ window.ReleaseTracks = (() => {
             order.disabled = album.tracks.length < 2;
             if (order.disabled) order.title = 'В релизе только один трек';
             body.replaceChildren(
+                choice('✎', 'Название и обложка', () => changeDetails(album, user, data)),
                 choice('−', 'Удаление треков', () => selectTracks(album, user)),
                 choice('+', 'Добавление треков', () => upload(album, user, data.owner_id, 'add')),
                 order,
@@ -135,6 +143,85 @@ window.ReleaseTracks = (() => {
             body.append(node('p', '', 'Для редактирования подтвердите вход в аккаунт ' + user.username), input, login);
             input.focus();
         }
+    }
+
+    function changeDetails(album, user, data) {
+        const { body, error } = panel(album, 'Название и обложка');
+        const label = node('label', '', 'Название релиза');
+        const title = node('input', 'release-tracks-input');
+        title.id = label.htmlFor = 'release-edit-title';
+        title.maxLength = 255;
+        title.value = album.title;
+        const preview = node('img', 'release-cover-preview');
+        preview.alt = 'Обложка релиза';
+        preview.src = data.cover || album.cover;
+        const file = node('input', '');
+        file.type = 'file';
+        file.accept = 'image/jpeg,image/png,image/webp,image/gif';
+        file.style.display = 'none';
+        let cover = null;
+        const pick = button('Выбрать обложку', '', () => file.click());
+        const undo = button('Вернуть исходную', '', () => {
+            cover = null;
+            preview.src = data.cover || album.cover;
+            update();
+        });
+        const save = button('Сохранить изменения', 'release-tracks-primary', async () => {
+            if (busy || save.disabled) return;
+            error.textContent = '';
+            busy = title.disabled = pick.disabled = undo.disabled = save.disabled = true;
+            save.textContent = 'Сохраняем…';
+            try {
+                const result = await request(album, user, 'details', {
+                    new_title: title.value.trim(), previous_cover: data.cover, change_cover: !!cover
+                }, cover);
+                dialog.close();
+                await refresh({ ...album, title: title.value.trim() }, user, result);
+            } catch (e) { error.textContent = e.message; }
+            finally {
+                busy = title.disabled = pick.disabled = undo.disabled = false;
+                save.textContent = 'Сохранить изменения';
+                update();
+            }
+        });
+        function update() {
+            const name = title.value.trim();
+            undo.style.display = cover ? '' : 'none';
+            save.disabled = !name || /[<>]/.test(name) || (!cover && name === album.title);
+        }
+        title.oninput = update;
+        file.onchange = async () => {
+            const image = file.files[0];
+            file.value = '';
+            if (!image) return;
+            error.textContent = '';
+            if (!file.accept.split(',').includes(image.type) || image.size > 10485760) {
+                error.textContent = 'Выберите JPG, PNG, WebP или GIF до 10 МБ';
+                return;
+            }
+            // The shared cropper is outside the native dialog's modal layer.
+            dialog.close();
+            cropping = true;
+            try {
+                const cropped = await openCropModal(image);
+                const reader = new FileReader();
+                preview.src = await new Promise((resolve, reject) => {
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(reader.error);
+                    reader.readAsDataURL(cropped);
+                });
+                cover = cropped;
+                update();
+            } catch (e) {
+                if (e.message !== 'crop_cancelled') error.textContent = 'Не удалось открыть изображение';
+            } finally {
+                cropping = false;
+                if (editingId == album.id && body.isConnected) dialog.showModal();
+            }
+        };
+        body.append(label, title, preview, file, pick, undo, save);
+        update();
+        title.focus();
     }
 
     function changeTheme(album, user, data) {
@@ -364,6 +451,7 @@ window.ReleaseTracks = (() => {
                 const idx = updated?.tracks.findIndex(t => t.id == currentTrackData.trackId) ?? -1;
                 if (idx >= 0) {
                     Object.assign(currentTrackData, {albumId:album.id, albumTitle:album.title, trackIndex:idx, cover:updated.tracks[idx].cover});
+                    if (result.details_updated) updatePlayerUI(currentTrackData);
                     if (currentContext === 'album') {
                         currentAlbumId = album.id;
                         currentTrackIndex = idx;
