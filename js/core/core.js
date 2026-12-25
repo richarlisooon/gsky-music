@@ -4,7 +4,7 @@
 
 /**
  * ============================================================
- *  GAYSKY MUSIC — EventBus (реактивное обновление страниц)
+ *  G-SKY MUSIC — EventBus (реактивное обновление страниц)
  * ============================================================
  *
  *  Подключите этот файл ПЕРВЫМ из всех JS-скриптов в index.html:
@@ -548,9 +548,10 @@ function updateElementColor(element, colorClass, rating) {
     // Обновляем title (подсказку) с рейтингом
     element.title = rating > 0 ? `Рейтинг: ${rating.toFixed(1)}` : 'Рейтинг не доступен';
 }
-// «Премия 2026» доступна всем авторизованным пользователям.
+// Сезонная вкладка. Архив победителей и выдача наград работают независимо.
+const PREMIA_TAB_ENABLED = false;
 function canSeePremia() {
-    return !!getCurrentUser()?.id;
+    return PREMIA_TAB_ENABLED && !!getCurrentUser()?.id;
 }
 
 function updatePremiaAccess() {

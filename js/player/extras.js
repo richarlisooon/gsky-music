@@ -4,7 +4,7 @@
 
 /**
  * ============================================================
- *  GAYSKY MUSIC — Document Picture-in-Picture (авто-режим)
+ *  G-SKY MUSIC — Document Picture-in-Picture (авто-режим)
  * ============================================================
  *
  *  ПОВЕДЕНИЕ:
@@ -85,7 +85,7 @@
 
     <div class="pip-brand">
         <span class="pip-eq"><i></i><i></i><i></i><i></i></span>
-        <span>GAYSKY MUSIC</span>
+        <span>G-SKY MUSIC</span>
     </div>
 
     <div class="pip-cover" id="pip-cover"></div>
@@ -886,7 +886,7 @@ button{font:inherit;color:inherit}
         doc.head.appendChild(style);
 
         const titleTag = doc.createElement('title');
-        titleTag.textContent = 'GAYSKY — Мини-плеер';
+        titleTag.textContent = 'G-SKY MUSIC — Мини-плеер';
         doc.head.appendChild(titleTag);
 
         doc.body.innerHTML = buildMiniPlayerHTML();

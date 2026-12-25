@@ -1133,7 +1133,7 @@ function displayRecentAchievements(achievements) {
                 <div class="ra-username">${ach.user.username}</div>
             </div>
             <div class="ra-main">
-                <div class="ra-icon">${ach.icon}</div>
+                <div class="ra-icon">${metalAchievementIcon(ach.icon, ach.rarity)}</div>
                 <div class="ra-body">
                     <div class="ra-rarity">${ { bronze:'Bronze', silver:'Silver', gold:'Gold', legendary:'Legendary', secret:'Secret' }[ach.rarity] || '' }</div>
                     <div class="ra-name">${ach.name}</div>
@@ -1240,7 +1240,7 @@ function openSiteInfo() {
             <button type="button" class="site-info-close" aria-label="Закрыть">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
-            <h2 class="site-info-title gradient-text" id="site-info-title">GAYSKY MUSIC</h2>
+            <h2 class="site-info-title gradient-text" id="site-info-title">G-SKY MUSIC</h2>
             <p class="site-info-lead">
                 Музыкальная платформа сообщества: здесь выходят релизы артистов,
                 а слушатели оценивают треки, собирают плейлисты и соревнуются в мини-играх.

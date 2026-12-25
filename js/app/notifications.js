@@ -496,7 +496,7 @@ async function loadAchievementNotifications() {
                 : '';
 
             el.innerHTML = `
-                <div class="notif-ach-icon" style="background:${String(notif.icon).includes('<svg') ? 'transparent' : gradient}">${notif.icon}</div>
+                <div class="notif-ach-icon" style="background:${String(notif.icon).includes('<svg') ? 'transparent' : gradient}">${metalAchievementIcon(notif.icon, notif.rarity)}</div>
                 <div class="notif-body">
                     <div class="notif-text"><b>${notif.name}</b></div>
                     <div class="notif-track">
@@ -1089,7 +1089,7 @@ function _showNotifToast(type, data) {
         toast.style.borderColor = color;
         toast.style.borderLeftColor = color;
         toast.innerHTML = `
-            <div class="notif-toast-ach-icon" style="background:${String(data.icon || '').includes('<svg') ? 'transparent' : `linear-gradient(135deg,${color}cc,${color}66)`}">${data.icon || '🏆'}</div>
+            <div class="notif-toast-ach-icon" style="background:${String(data.icon || '').includes('<svg') ? 'transparent' : `linear-gradient(135deg,${color}cc,${color}66)`}">${metalAchievementIcon(data.icon, data.rarity) || '🏆'}</div>
             <div style="flex:1;min-width:0">
                 <div class="notif-toast-label">Новое достижение</div>
                 <div class="notif-toast-title" style="color:${color}">${data.name}</div>

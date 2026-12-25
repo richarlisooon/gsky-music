@@ -105,8 +105,8 @@ const _lazyPageResources = {
     rate: { templateId: 'rate-page' },
     rewards: { templateId: 'rewards-page' },
     chat: { templateId: 'chat-page' },
-    settings: { scripts: ['js/pages/settings.js?v=shop-redesign-1'] },
-    shop: { scripts: ['js/pages/settings.js?v=shop-redesign-1', 'js/pages/shop-page.js?v=shop-redesign-2'] },
+    settings: { scripts: ['js/pages/settings.js?v=merge-1'] },
+    shop: { scripts: ['js/pages/settings.js?v=merge-1', 'js/pages/shop-page.js?v=shop-redesign-2'] },
     premia: { scripts: ['js/pages/premia.js?v=release-looks-1'] }
 };
 
@@ -153,6 +153,15 @@ function ensurePageResources(pageId) {
 
     _lazyPageResourceCache[pageId] = promise;
     return promise;
+}
+
+function readPageHash() {
+    const hash = window.location.hash.substring(1);
+    if (!PREMIA_TAB_ENABLED && hash.split('?')[0] === 'premia') {
+        history.replaceState(history.state, '', '#main');
+        return 'main';
+    }
+    return hash;
 }
 
 async function transitionToPage(pageId, params = null) {
@@ -382,7 +391,7 @@ function updateUrlWithParams(page, params) {
     }
 }
 window.addEventListener('popstate', function(event) {
-    const hash = window.location.hash.substring(1);
+    const hash = readPageHash();
 
     // Если модалка деталей альбома открыта и URL уже НЕ указывает на альбом с id —
     // просто закрываем модалку, страница под ней уже на месте
@@ -728,7 +737,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     loadSelectedTagsFromStorage();
 
     // 3. Получаем целевую страницу из hash (единственное место чтения хэша)
-    const hash = window.location.hash.substring(1);
+    const hash = readPageHash();
     let targetPage = 'main';
     let targetParams = null;
 
@@ -1041,7 +1050,7 @@ window.refreshMobileUI = function() {
    ============================================================================ */
 
 // =============================================
-//  GAYSKY MUSIC — NAVBAR SEARCH
+//  G-SKY MUSIC — NAVBAR SEARCH
 //  navbar.js
 // =============================================
 

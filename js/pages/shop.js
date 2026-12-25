@@ -3,7 +3,7 @@
    ============================================================================ */
 
 /**
- * shop.js — магазин монеток GAYSKY MUSIC
+ * shop.js — магазин монеток G-SKY MUSIC
  *
  * Вкладки:
  *   1. Темы          — часть бесплатна, часть по 1000 монет, свой цвет — 5000
@@ -99,7 +99,7 @@ const SHOP_NICK_COLORS = [
 // Цвета ника за достижения (выдаются автоматически, не продаются —
 // см. api/shop.php → $ACH_NICK; градиент и анимация — css/cosmetics/cosmetics.css)
 const SHOP_ACH_NICK = [
-    { id: 'annual_nick', label: 'Легенда', annual: true, rarity: 'legendary', desc: 'За победу на ежегодной премии GSKY' },
+    { id: 'annual_nick', label: 'Легенда', annual: true, rarity: 'legendary', desc: 'За победу на ежегодной премии G-SKY MUSIC' },
     { id: 'rainbow', label: 'Радужный ник', achievement: 'm3_triple_crown', achName: 'Тройная корона', rarity: 'unique', gradient: 'linear-gradient(90deg, #ff4d4d, #ffa63d, #ffe53d, #4dff88, #3dc8ff, #6a6dff, #c24dff)', desc: 'Плавно переливается всеми цветами радуги — награда за рекорды на всех трёх уровнях в «Три в ряд»' },
 ];
 
@@ -122,7 +122,7 @@ function applyNickColorClass(el, id) {
 //  rarity — common | elite | unique (влияет на визуал)
 // ══════════════════════════════════════════════════
 const SHOP_ACH_FRAMES = [
-    { id: 'annual_frame', label: 'Корона света', annual: true, rarity: 'legendary', desc: 'За победу на ежегодной премии GSKY' },
+    { id: 'annual_frame', label: 'Корона света', annual: true, rarity: 'legendary', desc: 'За победу на ежегодной премии G-SKY MUSIC' },
     { id: 'oracle_taste',  label: 'Оракул вкуса',       achievement: 'rate_500',           achName: 'Оракул Вкуса',      rarity: 'common', desc: 'За глубокое чувство музыкального вкуса' },
     { id: 'oldtimer',      label: 'Старожил',           achievement: 'anniversary_1y',     achName: 'Старожил',          rarity: 'common', desc: 'За год на платформе' },
     { id: 'immortal',      label: 'Бессмертный',        achievement: 'streak_120',         achName: 'Бессмертный',       rarity: 'unique', desc: 'За 120 дней непрерывного стрика' },
@@ -143,7 +143,7 @@ const SHOP_ACH_FRAMES = [
 ];
 
 const SHOP_ACH_BG = [
-    { id: 'annual_bg', label: 'Алмазная пыль', annual: true, rarity: 'legendary', desc: 'За победу на ежегодной премии GSKY' },
+    { id: 'annual_bg', label: 'Алмазная пыль', annual: true, rarity: 'legendary', desc: 'За победу на ежегодной премии G-SKY MUSIC' },
     { id: 'eternal_listener', label: 'Вечный слушатель',       achievement: 'listen_2500', achName: 'Вечный Слушатель',      rarity: 'common', desc: 'За 2500 прослушанных треков' },
     { id: 'stage_legend',     label: 'Легенда сцены',          achievement: 'upload_250',  achName: 'Легенда Сцены',         rarity: 'elite',  desc: 'За 250 выложенных треков' },
     { id: 'living_legend',    label: 'Живая легенда',          achievement: 'plays_2500',  achName: 'Живая Легенда',         rarity: 'elite',  desc: 'За 2500 прослушиваний твоих треков' },
@@ -163,7 +163,7 @@ const SHOP_ACH_BG = [
 // Оформления профиля за достижения (выдаются автоматически, аналогично
 // SHOP_ACH_FRAMES/SHOP_ACH_BG — см. css/cosmetics/cosmetics.css классы .profile-deco-*)
 const SHOP_ACH_PROFILE = [
-    { id: 'annual_profile', label: 'Хрустальный пик', annual: true, rarity: 'legendary', desc: 'За победу на ежегодной премии GSKY' },
+    { id: 'annual_profile', label: 'Хрустальный пик', annual: true, rarity: 'legendary', desc: 'За победу на ежегодной премии G-SKY MUSIC' },
     { id: 'gas_haze', label: 'Газуем', achievement: 'secret_gas_addiction', achName: 'На всех парах', rarity: 'secret', desc: 'Прослушать все треки со словом газ' },
     { id: 'arcade', label: 'Аркада', achievement: 'mg_any_500', achName: 'Король Аркады', rarity: 'unique', desc: 'Неоновый зал игровых автоматов — за 500 партий в одной мини-игре' },
 ];

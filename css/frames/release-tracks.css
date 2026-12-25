@@ -67,3 +67,12 @@ dialog.release-tracks-dialog:not([open]) { display: none !important; }
   #upload-modal.release-edit .um-order-badge { display: none; }
   #upload-modal.release-edit .um-order-item { gap: 5px; padding: 6px; }
 }
+
+.release-tracks-dialog .release-cover-preview {
+    width: min(190px, 55%, 28vh);
+    aspect-ratio: 1;
+    object-fit: cover;
+    justify-self: center;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px #0005;
+}
